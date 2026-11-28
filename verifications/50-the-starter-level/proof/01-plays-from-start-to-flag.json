@@ -29,11 +29,11 @@
       "y": 0
     },
     "flagAt": {
-      "x": 72,
+      "x": 73,
       "y": 0
     },
     "postAt": {
-      "x": 61,
+      "x": 62,
       "y": 0
     },
     "ids": {
@@ -43,7 +43,7 @@
     },
     "stickManWidth": 0.65
   },
-  "spearReach": 2.1000000000000014,
+  "spearReach": 2.0733333333333306,
   "results": [
     {
       "name": "dev server up, started by this run",
@@ -67,7 +67,7 @@
     {
       "name": "a jump clears the small gap, and the note about jumping is rubbed out",
       "pass": true,
-      "details": "feet 14.80, notes Stickworld, a spear is longer than a club"
+      "details": "feet 14.72, notes Stickworld, a spear is longer than a club"
     },
     {
       "name": "a jump with the key held clears the larger gap",
@@ -87,12 +87,12 @@
     {
       "name": "set down at the long gap, the airplane sits on the edge and K would board it",
       "pass": true,
-      "details": "{\"state\":\"resting\",\"isOnEdge\":true,\"x\":28.639999999999688}"
+      "details": "{\"state\":\"resting\",\"isOnEdge\":true,\"x\":28.603333333333023}"
     },
     {
       "name": "the flight crosses: seated over the gap, then on its feet on the far side, short of the spear’s letter and out of the enemy’s sight",
       "pass": true,
-      "details": "landed at 39.75, far edge 37, letter at 44, enemy waiting"
+      "details": "landed at 39.38, far edge 37, letter at 44, enemy waiting"
     },
     {
       "name": "K reads the second letter: it teaches the spear, says it gives a sheet of paper, and the paper is in the hand",

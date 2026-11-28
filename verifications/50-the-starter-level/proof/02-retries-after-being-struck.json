@@ -1,9 +1,9 @@
 {
   "struck": {
-    "tick": 1502,
+    "tick": 1530,
     "level": 5,
     "feet": {
-      "x": 58.80499999999999,
+      "x": 59.79657943526651,
       "y": 0
     },
     "action": "struck",
@@ -18,12 +18,12 @@
     "airplane": {
       "state": "resting",
       "isOnEdge": false,
-      "x": 39.71342761019901
+      "x": 40.10824610193203
     },
     "flyingHint": null,
     "enemies": [
       {
-        "x": 59.529999999999994,
+        "x": 60.52157943526651,
         "action": "swinging",
         "isTorn": false
       }
@@ -34,7 +34,7 @@
     ],
     "flag": {
       "position": {
-        "x": 72,
+        "x": 73,
         "y": 0
       },
       "height": 2.2,
@@ -49,7 +49,7 @@
     }
   },
   "again": {
-    "tick": 1649,
+    "tick": 1677,
     "level": 5,
     "feet": {
       "x": 2,
@@ -78,7 +78,7 @@
     "flyingHint": "takeToEdge",
     "enemies": [
       {
-        "x": 61,
+        "x": 62,
         "action": "waiting",
         "isTorn": false
       }
@@ -91,7 +91,7 @@
     ],
     "flag": {
       "position": {
-        "x": 72,
+        "x": 73,
         "y": 0
       },
       "height": 2.2,
@@ -113,12 +113,12 @@
     {
       "name": "first try: both letters read, the spear in the hand, on the far side",
       "pass": true,
-      "details": "slot 202, letters 0, feet 44.00"
+      "details": "slot 202, letters 0, feet 44.07"
     },
     {
       "name": "walking into the enemy without thrusting gets the stick man struck down, short of its post",
       "pass": true,
-      "details": "struck at 58.80, post at 61"
+      "details": "struck at 59.80, post at 62"
     },
     {
       "name": "the level starts again from its beginning: no checkpoint",
@@ -138,17 +138,17 @@
     {
       "name": "the enemy is back at its post, and the notes are there again",
       "pass": true,
-      "details": "[{\"x\":61,\"action\":\"waiting\",\"isTorn\":false}]; notes Stickworld, walk, jump, a spear is longer than a club"
+      "details": "[{\"x\":62,\"action\":\"waiting\",\"isTorn\":false}]; notes Stickworld, walk, jump, a spear is longer than a club"
     },
     {
       "name": "the retry of the flight is walk, jump, jump, set down, board: the airplane sits on the edge",
       "pass": true,
-      "details": "{\"state\":\"resting\",\"isOnEdge\":true,\"x\":28.639999999999688}"
+      "details": "{\"state\":\"resting\",\"isOnEdge\":true,\"x\":28.603333333333023}"
     },
     {
       "name": "it lands on the far side with an empty hand, and nothing has fallen from the sky: the sheet is still the one that lies there",
       "pass": true,
-      "details": "feet 39.42, slot null, sheets 1"
+      "details": "feet 39.71, slot null, sheets 1"
     },
     {
       "name": "K picks the paper up, and J rolls it into the spear with no switch: paper picked up there is for the spear",
