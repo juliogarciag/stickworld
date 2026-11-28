@@ -1,5 +1,5 @@
 {
-  "build": "packages/client build: - Using dynamic import() to code-split the application | packages/client build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting | packages/client build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit. | packages/client build: ✓ built in 527ms | packages/client build: Done",
+  "build": "packages/client build: (!) Some chunks are larger than 500 kB after minification. Consider: | packages/client build: - Using dynamic import() to code-split the application | packages/client build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting | packages/client build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit. | packages/client build: Done",
   "files": [
     "dist/assets/index-DoSd2FQB.js",
     "dist/index.html"

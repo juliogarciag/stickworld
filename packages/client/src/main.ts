@@ -43,7 +43,8 @@ function boot(): void {
   });
   keepCanvasAtWindowSize(game);
   if (import.meta.env.DEV) {
-    exposeDebugApi({ loop, game, pageTurn, frameRate: showFrameRate(game) });
+    const frameRate = showFrameRate(game);
+    exposeDebugApi({ loop, game, pageTurn, frameRate });
     // Loaded only here, so that a production build has neither the panel nor the library that draws
     // it.
     void import('./movementPanel').then((movementPanel) => movementPanel.showMovementPanel(loop));

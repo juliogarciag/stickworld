@@ -79,8 +79,9 @@ export interface GameDebugApi {
    */
   readonly maxFrameSeconds: number;
   /**
-   * The frames a second the game drew over the last half second, as the reading at the top of the
-   * page has them before rounding, or null until the first half second was measured.
+   * The frames a second the game drew over the last window measured (half a second, or more when
+   * frames are slow), as the reading in the movement panel's title bar has them before rounding,
+   * or null until the first window was measured.
    */
   getFramesPerSecond(): number | null;
   takeSnapshot(): SimSnapshot;

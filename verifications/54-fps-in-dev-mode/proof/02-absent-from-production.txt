@@ -1,5 +1,5 @@
 PASS  every mark searched for is in the source
-(node:72001) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(node:76435) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS  pnpm build wrote a bundle  (dist/assets/index-DoSd2FQB.js, dist/index.html)
 PASS  no file of the bundle has a mark of the reading  (2 files searched for 4 marks)

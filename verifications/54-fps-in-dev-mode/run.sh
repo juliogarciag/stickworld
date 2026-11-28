@@ -10,7 +10,6 @@ if [ ! -d node_modules ]; then
 fi
 mkdir -p proof
 status=0
-# List your scripts here, in the order they should run.
 for script in 01-reading-in-dev 02-absent-from-production; do
   echo
   echo "=== $script ==="

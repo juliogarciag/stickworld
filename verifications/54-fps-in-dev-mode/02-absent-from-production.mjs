@@ -26,7 +26,7 @@ const CLIENT = path.join(ROOT, 'packages/client');
  * What the reading would leave in a bundle: its element's id, the debug API's name for it, the
  * words it shows, and the function that counts. Minifying keeps the first three as they are.
  */
-const MARKS = ['frame-rate', 'getFramesPerSecond', ' fps', 'measuredOverMs'];
+const MARKS = ['frame-rate', 'getFramesPerSecond', ' fps', 'windowMs'];
 const results = [];
 const report = {};
 const pageErrors = [];

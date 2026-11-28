@@ -1,44 +1,47 @@
 /**
  * How many frames a second are drawn, measured and not assumed: every frame is counted, and each
- * time `measuredOverMs` of real time has passed the count becomes the reading. View detail only,
- * for the dev build's reading on screen (`frameRate.ts`): the sim never hears of it.
+ * time `windowMs` of real time has passed the count becomes the reading. View detail only, for the
+ * dev build's reading on the page (`frameRate.ts`): the sim never hears of it.
  */
 export interface FramesPerSecondCount {
   /** Counts a frame drawn at `nowMs`, a clock in milliseconds that only goes forward. */
   countFrame(nowMs: number): void;
   /**
-   * The frames a second over the last stretch that was measured, or null until the first one is.
+   * The frames a second over the last window that was measured, or null until the first one is. A
+   * window ends with the first frame `windowMs` or more after it began, so with slow frames it is
+   * longer than `windowMs`.
    */
   getFramesPerSecond(): number | null;
   /**
-   * Forgets the stretch being measured, and keeps the reading: after a time in which no frame was
+   * Forgets the window being measured, and keeps the reading: after a time in which no frame was
    * meant to be drawn (a hidden tab), which would otherwise read as a few very slow frames.
    */
   startOver(): void;
 }
 
-export function countFramesPerSecond(options: { measuredOverMs: number }): FramesPerSecondCount {
-  let stretchStartedAtMs: number | undefined;
-  let framesInStretch = 0;
+export function createFramesPerSecondCount(options: { windowMs: number }): FramesPerSecondCount {
+  let windowStartMs: number | undefined;
+  let framesInWindow = 0;
   let framesPerSecond: number | null = null;
   return {
     countFrame(nowMs) {
-      if (stretchStartedAtMs === undefined) {
-        stretchStartedAtMs = nowMs;
-        framesInStretch = 0;
+      // The first frame only opens the window: frames are counted by the time between them.
+      if (windowStartMs === undefined) {
+        windowStartMs = nowMs;
+        framesInWindow = 0;
         return;
       }
-      framesInStretch += 1;
-      const stretchMs = nowMs - stretchStartedAtMs;
-      if (stretchMs >= options.measuredOverMs) {
-        framesPerSecond = (framesInStretch * 1000) / stretchMs;
-        stretchStartedAtMs = nowMs;
-        framesInStretch = 0;
+      framesInWindow += 1;
+      const elapsedMs = nowMs - windowStartMs;
+      if (elapsedMs >= options.windowMs) {
+        framesPerSecond = (framesInWindow * 1000) / elapsedMs;
+        windowStartMs = nowMs;
+        framesInWindow = 0;
       }
     },
     getFramesPerSecond: () => framesPerSecond,
     startOver() {
-      stretchStartedAtMs = undefined;
+      windowStartMs = undefined;
     },
   };
 }
