@@ -16,8 +16,8 @@ import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID } from '../inventory/def
 import { giveItem } from '../inventory/give';
 import { getItemSlots } from '../inventory/view';
 import { getItemUse } from '../item/view';
-import { findLetterPlacedIn } from '../letter';
-import { getLetter } from '../letter/view';
+import { findLettersPlacedIn } from '../letter';
+import { getLetters } from '../letter/view';
 import { PLAYER } from '../player/defs';
 import { getStickMan } from '../player/view';
 import { SPEAR } from './defs';
@@ -297,7 +297,7 @@ describe('dying with the spear', () => {
     stepUntil(sim, () => getStickMan(sim).action !== 'struck');
     expect(getStickMan(sim).feet).toEqual(clubYard.start);
     expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true }]);
-    expect(getLetter(sim)).toBeUndefined();
+    expect(getLetters(sim)[0]).toBeUndefined();
     expect(getItemUse(sim)).toBe('thrust');
     expect(getSpear(sim)!.action).toBe('ready');
     expect(getEnemies(sim)[0]).toMatchObject({
@@ -338,7 +338,7 @@ const USE: Command = { type: 'item/use' };
 const INTERACT: Command = { type: 'world/interact' };
 const SELECT_FIRST: Command = { type: 'inventory/select', slot: 1 };
 
-const LETTER_X = findLetterPlacedIn(clubYard)!.position.x;
+const LETTER_X = findLettersPlacedIn(clubYard)[0]!.position.x;
 const TICKS = Math.round(1 / createSim({ level: clubYard.id }).dt);
 const THRUST_TICKS = Math.round(SPEAR.thrustSeconds * TICKS);
 const RECOVER_TICKS = Math.round(SPEAR.recoverSeconds * TICKS);
@@ -398,7 +398,7 @@ function walkTo(sim: SimHandle, x: number): void {
 function readLetter(sim: SimHandle): void {
   walkTo(sim, LETTER_X - 0.2);
   sim.step([INTERACT]);
-  expect(getLetter(sim)!.isBeingRead).toBe(true);
+  expect(getLetters(sim)[0]!.isBeingRead).toBe(true);
 }
 
 /**

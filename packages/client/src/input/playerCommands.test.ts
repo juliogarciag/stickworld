@@ -1,7 +1,7 @@
 import {
   getAirplane,
   createSim,
-  getLetter,
+  getLetters,
   getLevelById,
   getSteeringAsked,
   getStickMan,
@@ -233,7 +233,7 @@ function createSimSeatedInAirplane(): SimHandle {
     }
     sim.step([{ type: 'player/walk', direction: 0 }]);
   };
-  walkTo(getLetter(sim)!.position.x);
+  walkTo(getLetters(sim)[0]!.position.x);
   // Read the letter, put it away, select the paper, open the recipes, fold, set down, lift.
   for (const command of [interact, interact, useItem, useItem, interact]) {
     sim.step([command]);

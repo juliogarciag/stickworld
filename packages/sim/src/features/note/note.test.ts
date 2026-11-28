@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { levels } from '../../content/levels';
-import { level1 } from '../../content/levels/level1';
-import { level2 } from '../../content/levels/level2';
+import { walkYard } from '../../content/levels/walkYard';
+import { gapYard } from '../../content/levels/gapYard';
 import { TICK_RATE } from '../../content/tuning';
 import { Sim } from '../../core/sim';
 import { features } from '..';
@@ -13,7 +13,7 @@ import { getNotes } from './view';
 describe('the notes of a level', () => {
   it('are there when the level starts, as its data has them', () => {
     const sim = new Sim({ features, start: { seed: 1, level: 1 } });
-    expect(getNotes(sim)).toEqual(level1.notes!.map((note) => ({ ...note, rubbedOutFor: null })));
+    expect(getNotes(sim)).toEqual(walkYard.notes!.map((note) => ({ ...note, rubbedOutFor: null })));
     expect(getNotes(new Sim({ features, start: { seed: 1, level: 3 } }))).toEqual([]);
   });
 
@@ -49,7 +49,7 @@ describe('the notes of a level', () => {
   it('about jumping is still there while the stick man is over the gap, is rubbed out when the stick man lands past it, and is there again after a fall into it', () => {
     const getJumpNote = (sim: Sim): ReturnType<typeof getNotes>[number] =>
       getNotes(sim).find((note) => note.topic === 'jumping')!;
-    const gap = { start: level2.floor[0]!.end.x, end: level2.floor[1]!.start.x };
+    const gap = { start: gapYard.floor[0]!.end.x, end: gapYard.floor[1]!.start.x };
 
     const jumping = new Sim({ features, start: { seed: 1, level: 2 } });
     jumping.step([{ type: 'player/walk', direction: 1 }]);

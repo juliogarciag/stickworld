@@ -7,7 +7,7 @@ import {
   getInteraction,
   getItemSlots,
   getItemUse,
-  getLetter,
+  getLetters,
   getStickMan,
 } from '@stickworld/sim';
 import Phaser from 'phaser';
@@ -71,8 +71,8 @@ export class HudScene extends Phaser.Scene {
     const seen = getWorldSeenBy(camera);
     this.itemSlots.show(buildItemSlotStrokes(getItemSlots(sim), seen));
 
-    const letter = getLetter(sim);
-    const reading = letter?.isBeingRead ? { text: letter.text, teaches: letter.teaches } : null;
+    const letter = getLetters(sim).find((candidate) => candidate.isBeingRead);
+    const reading = letter ? { text: letter.text, teaches: letter.teaches } : null;
     this.heldUp.show(
       this.getHeldUpStrokes(JSON.stringify([reading, seen]), () =>
         reading === null ? [] : buildLetterSheetStrokes(reading, seen),

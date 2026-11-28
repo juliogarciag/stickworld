@@ -13,8 +13,8 @@ export interface Inventory {
 
 /**
  * What the stick man holds. It carries across levels, so starting the next
- * level and restarting one after a death both keep it: the paper from level 2
- * is never lost.
+ * level and restarting one after a death both keep it: a spear is not lost
+ * with a life.
  */
 export const inventorySlice = defineSlice<Inventory>(
   'inventory',

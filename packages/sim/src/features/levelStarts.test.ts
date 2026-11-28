@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getLevelById } from '../content/levels';
 import type { Command } from '../core/commands';
 import type { Feature } from '../core/feature';
@@ -7,6 +7,16 @@ import { features } from './index';
 import { getTickFlagWasReached } from './flag';
 import { getPlayerBody } from './player/body';
 import { PLAYER } from './player/defs';
+
+// The game has one level so far, and these tests need a flag that leads to a next one: here the
+// game is two of the yards, one after the other.
+vi.mock(import('../content/levels'), async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    levels: original.practiceLevels.filter((level) => level.id === 1 || level.id === 2),
+  };
+});
 
 /**
  * The game's own features, with one more after them all that only looks: on

@@ -58,8 +58,12 @@ export const FLIGHT = {
    */
   speedLostPerMetreClimbed: 1.2,
   speedGainedPerMetreDived: 0.8,
-  /** The speed it loses every second whatever it does. */
-  speedLostPerSecond: 0.5,
+  /**
+   * The speed it loses every second whatever it does. It is what ends a flight that is kept level:
+   * from `launchSpeed` to `stallSpeed` takes the difference of the two divided by this, which says
+   * how far the furthest flight gets. The Starter level puts its enemy further than that.
+   */
+  speedLostPerSecond: 1,
   /** Slower than this it no longer glides: it falls, with the stick man in it. */
   stallSpeed: 3,
   /** However far it dives it gets no faster than this. */

@@ -12,7 +12,7 @@ export { hashSnapshot, type SimSnapshot } from './core/snapshot';
 export { getLevel } from './core/view';
 export { FIXED_DT, STICK_MAN_HEIGHT, STICK_MAN_WIDTH, TICK_RATE } from './content/tuning';
 export { defs, getDef, type Def } from './content/defs';
-export { getLevelById, levels, practiceLevels } from './content/levels';
+export { getLevelById, getPageNumber, levels, practiceLevels } from './content/levels';
 export type { FloorSegment, Level, Note, Placement, Point } from './content/levels/types';
 export type {
   JumpCommand,
@@ -42,10 +42,10 @@ export { getInteraction } from './features/world/view';
 export { PAPER_AIRPLANE_RECIPE_ID, SPEAR_RECIPE_ID } from './features/crafting/defs';
 export { getCrafting, type CraftingView, type RecipeView } from './features/crafting/view';
 export {
-  getFallenItem,
-  getLetter,
-  type FallenItemView,
+  getLetters,
+  getSpareItems,
   type LetterView,
+  type SpareItemView,
 } from './features/letter/view';
 export type {
   AirplaneCommand,

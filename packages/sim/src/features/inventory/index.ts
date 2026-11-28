@@ -1,14 +1,11 @@
 import type { Feature } from '../../core/feature';
-import { isFlagReached } from '../flag';
 import { isPlayerStruck } from '../player/body';
-import { giveItem } from './give';
 import { inventorySlice } from './state';
 
 /**
  * What the stick man holds: numbered item slots, one of which can be
- * selected. Reaching the flag of a level whose data names an item
- * (`flagGivesItem`) gives the stick man that item. Other features hand out items
- * through `giveItem` (give.ts).
+ * selected. It hands out nothing itself: the features whose rules do (a
+ * letter, a recipe) go through `giveItem` and `giveItemInHand` (give.ts).
  */
 export const inventoryFeature: Feature = {
   name: 'inventory',
@@ -31,16 +28,5 @@ export const inventoryFeature: Feature = {
       return;
     }
     inventory.selectedSlot = inventory.selectedSlot === slot ? null : slot;
-  },
-
-  update(sim) {
-    const { flagGivesItem } = sim.levelDef;
-    // Asked every tick the flag stands reached: an item the stick man already holds is not given
-    // twice. With every slot taken the item is not given at all; no level can do that yet, and the
-    // one that can has to say what happens to it.
-    const isItemDue = flagGivesItem !== undefined && isFlagReached(sim);
-    if (isItemDue) {
-      giveItem(sim, flagGivesItem);
-    }
   },
 };

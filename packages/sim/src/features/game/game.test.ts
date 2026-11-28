@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { levels } from '../../content/levels';
 import { TICK_RATE } from '../../content/tuning';
 import { Sim } from '../../core/sim';
@@ -15,6 +15,16 @@ import { getItemSlots } from '../inventory/view';
 import { getStickMan } from '../player/view';
 import { GAME_END } from './defs';
 import { getGame } from './view';
+
+// The game has one level so far, and these tests need a flag that leads to a next one: here the
+// game is two of the yards, one after the other.
+vi.mock(import('../../content/levels'), async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    levels: original.practiceLevels.filter((level) => level.id === 1 || level.id === 2),
+  };
+});
 
 describe('the game', () => {
   it('is not over on any level until its last flag is reached', () => {

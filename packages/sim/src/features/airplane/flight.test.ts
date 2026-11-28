@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { level3 } from '../../content/levels/level3';
+import { airplaneYard } from '../../content/levels/airplaneYard';
 import { TICK_RATE } from '../../content/tuning';
 import type { Command } from '../../core/commands';
 import { Sim } from '../../core/sim';
@@ -12,7 +12,7 @@ import { AIRPLANE_ITEM_ID } from '../inventory/defs';
 import { giveItem } from '../inventory/give';
 import { getItemSlots } from '../inventory/view';
 import { LETTER } from '../letter/defs';
-import { getFallenItem, getLetter } from '../letter/view';
+import { getSpareItems, getLetters } from '../letter/view';
 import { PLAYER } from '../player/defs';
 import { getStickMan } from '../player/view';
 import { getInteraction } from '../world/view';
@@ -117,9 +117,11 @@ describe('the glide', () => {
     const after = getAirplane(sim)!;
     const dived = after.position.y - before.position.y;
     expect(dived).toBeGreaterThan(0.2);
-    expect(after.speed).toBeGreaterThan(before.speed);
+    // What the dive gave, with what is lost all the time taken out of it.
+    const lostMeanwhile = (ticks / TICK_RATE) * FLIGHT.speedLostPerSecond;
+    expect(after.speed + lostMeanwhile).toBeGreaterThan(before.speed);
     expect(after.speed - before.speed).toBeCloseTo(
-      dived * FLIGHT.speedGainedPerMetreDived - (ticks / TICK_RATE) * FLIGHT.speedLostPerSecond,
+      dived * FLIGHT.speedGainedPerMetreDived - lostMeanwhile,
       6,
     );
     expect(FLIGHT.speedGainedPerMetreDived).toBeLessThan(FLIGHT.speedLostPerMetreClimbed);
@@ -276,11 +278,11 @@ describe('landing', () => {
   it('does not reach the flag while the stick man is seated: flying or sliding past it does not finish the level, standing next to it does', () => {
     const sim = createSimReadyToBoard();
     sim.step([INTERACT]);
-    const flag = findFlagPlacedIn(level3)!;
+    const flag = findFlagPlacedIn(airplaneYard)!;
     let hasPassedFlagSeated = false;
     for (const command of [
       STEER_UP,
-      ...Array.from({ length: 41 }, () => undefined),
+      ...Array.from({ length: 28 }, () => undefined),
       STEER_LEVEL,
       ...Array.from({ length: 400 }, () => undefined),
     ]) {
@@ -303,7 +305,7 @@ describe('landing', () => {
     expect(Math.abs(getStickMan(sim).feet.x - flag.position.x)).toBeLessThanOrEqual(flagDef.reach);
     sim.step();
     expect(getFlag(sim)!.isReached).toBe(true);
-    expect(sim.level).toBe(level3.id);
+    expect(sim.level).toBe(airplaneYard.id);
   });
 });
 
@@ -323,7 +325,7 @@ describe('a floor line', () => {
       sim.step();
     }
     expect(highest).toBeGreaterThan(0);
-    expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: level3.start });
+    expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: airplaneYard.start });
     expect(getAirplane(sim)).toBeUndefined();
   });
 
@@ -333,14 +335,14 @@ describe('a floor line', () => {
     // A climb too short to cross: it passes under the far edge.
     sim.step([STEER_UP]);
     for (let tick = 1; tick < 600 && getAirplane(sim)!.position.x < FAR_SIDE + 0.5; tick += 1) {
-      sim.step(tick === 14 ? [STEER_LEVEL] : []);
+      sim.step(tick === 8 ? [STEER_LEVEL] : []);
     }
     expect(getAirplane(sim)!.position.y).toBeGreaterThan(0);
     for (let tick = 0; tick < 10 * TICK_RATE && getStickMan(sim).action === 'seated'; tick += 1) {
       sim.step([{ type: 'player/walk', direction: 1 }, JUMP]);
       expect(getStickMan(sim).action).not.toBe('jumping');
     }
-    expect(getStickMan(sim)).toMatchObject({ feet: level3.start });
+    expect(getStickMan(sim)).toMatchObject({ feet: airplaneYard.start });
     expect(getFlag(sim)!.isReached).toBe(false);
     expect(getAirplane(sim)).toBeUndefined();
   });
@@ -348,18 +350,28 @@ describe('a floor line', () => {
   it('is slid off when it comes down too late: past the end of the paper it falls with the stick man still in it, and the level starts again', () => {
     const sim = createSimReadyToBoard();
     sim.step([INTERACT]);
-    const lateLanding = [
-      { atTick: 0, command: STEER_UP },
-      { atTick: 20, command: STEER_LEVEL },
-      { atTick: 95, command: STEER_UP },
-      { atTick: 125, command: STEER_LEVEL },
-    ];
-    const states = collapseRepeats(
-      recordFlight(sim, lateLanding).map((airplane) => airplane.state),
-    );
-    expect(states.slice(-2)).toEqual(['landing', 'falling']);
-    expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: level3.start });
-    expect(getAirplane(sim)).toBeUndefined();
+    for (let tick = 0; tick < 600 && getAirplane(sim)!.state !== 'landing'; tick += 1) {
+      sim.step(
+        FLIGHT_THAT_CROSSES.filter((entry) => entry.atTick === tick).map((entry) => entry.command),
+      );
+    }
+    // The same landing, a step short of the end of the paper: it has more speed than floor left.
+    const snapshot = sim.takeSnapshot();
+    const endOfPaper = airplaneYard.floor[1]!.end.x;
+    const landedLate = new Sim({
+      features,
+      snapshot: {
+        ...snapshot,
+        slices: {
+          ...snapshot.slices,
+          airplane: { ...(snapshot.slices.airplane as object), x: endOfPaper - 0.2 },
+        },
+      },
+    });
+    const states = collapseRepeats(recordFlight(landedLate, []).map((airplane) => airplane.state));
+    expect(states).toEqual(['landing', 'falling']);
+    expect(getStickMan(landedLate)).toMatchObject({ action: 'standing', feet: airplaneYard.start });
+    expect(getAirplane(landedLate)).toBeUndefined();
   });
 });
 
@@ -390,7 +402,7 @@ describe('jumping out', () => {
     for (let tick = 0; tick < 5 * TICK_RATE && getStickMan(sim).action === 'jumping'; tick += 1) {
       sim.step();
     }
-    expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: level3.start });
+    expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: airplaneYard.start });
     expect(getAirplane(sim)).toBeUndefined();
   });
 
@@ -398,12 +410,12 @@ describe('jumping out', () => {
     const sim = createSimReadyToBoard();
     sim.step([INTERACT]);
     sim.step([{ type: 'player/walk', direction: -1 }, { type: 'player/jump' }]);
-    for (let tick = 0; tick < 12 * TICK_RATE && !getFallenItem(sim); tick += 1) {
+    for (let tick = 0; tick < 12 * TICK_RATE && !getSpareItems(sim)[0]; tick += 1) {
       sim.step();
     }
     expect(getStickMan(sim).feet.x).toBeLessThanOrEqual(EDGE);
     expect(hasAirplane(sim)).toBe(false);
-    expect(getFallenItem(sim)!.height).toBeGreaterThan(0);
+    expect(getSpareItems(sim)[0]!.height).toBeGreaterThan(0);
   });
 
   it('leaves an airplane that comes down over the floor lying there, to be lifted again', () => {
@@ -434,12 +446,12 @@ describe('falling while flying', () => {
     let ticks = 0;
     for (; ticks < 10 * TICK_RATE && getStickMan(sim).action === 'seated'; ticks += 1) {
       deepest = Math.max(deepest, getAirplane(sim)!.position.y);
-      expect(getLetter(sim)).toBeUndefined();
+      expect(getLetters(sim)[0]).toBeUndefined();
       sim.step();
     }
     expect(deepest).toBeGreaterThan(FLIGHT.lostBelowFloor - 0.2);
     expect(deepest).toBeLessThanOrEqual(FLIGHT.lostBelowFloor);
-    expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: level3.start });
+    expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: airplaneYard.start });
     expect(sim.level).toBe(3);
     expect(getAirplane(sim)).toBeUndefined();
     // The stick man has read the letter, so it starts again with a new airplane in its hand and no
@@ -448,7 +460,7 @@ describe('falling while flying', () => {
     for (let tick = 0; tick < Math.round(LETTER.fallsAfter * TICK_RATE) + 2; tick += 1) {
       sim.step();
     }
-    expect(getFallenItem(sim)).toBeUndefined();
+    expect(getSpareItems(sim)[0]).toBeUndefined();
   });
 });
 
@@ -473,8 +485,8 @@ describe('a flight', () => {
 
 // ---- Helpers ----
 
-const EDGE = level3.floor[0]!.end.x;
-const FAR_SIDE = level3.floor[1]!.start.x;
+const EDGE = airplaneYard.floor[0]!.end.x;
+const FAR_SIDE = airplaneYard.floor[1]!.start.x;
 
 const INTERACT: Command = { type: 'world/interact' };
 const JUMP: Command = { type: 'player/jump' };
@@ -484,7 +496,8 @@ const STEER_DOWN: Command = { type: 'airplane/steer', direction: -1 };
 
 /**
  * Climb for 24 ticks from the first tick of the flight, then let it glide: one of the flights that
- * crosses level 3's gap (`level3.test.ts` has the whole range).
+ * crosses the yard's gap, which is as long as the Starter level's (`starter.test.ts` has the whole
+ * range).
  */
 const FLIGHT_THAT_CROSSES: readonly { readonly atTick: number; readonly command: Command }[] = [
   { atTick: 0, command: STEER_UP },
@@ -503,10 +516,10 @@ function createSimReadyToBoard(): Sim {
   sim.step([{ type: 'inventory/select', slot: 1 }]);
   // The stick man reads the level's letter and puts it away, as the stick man has by the time the
   // stick man flies: from here on a letter in the level is a new one.
-  walkTo(sim, getLetter(sim)!.position.x);
+  walkTo(sim, getLetters(sim)[0]!.position.x);
   sim.step([INTERACT]);
   sim.step([INTERACT]);
-  expect(getLetter(sim)).toBeUndefined();
+  expect(getLetters(sim)[0]).toBeUndefined();
   walkTo(sim, EDGE - AIRPLANE.putDownAhead - AIRPLANE.length / 4);
   sim.step([{ type: 'item/use' }]);
   expect(getAirplane(sim)).toMatchObject({ state: 'resting', isOnEdge: true });

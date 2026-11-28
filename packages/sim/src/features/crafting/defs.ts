@@ -13,7 +13,7 @@ export interface RecipeDef extends Def {
   readonly makes: number;
 }
 
-/** The paper folded into a paper airplane. Level 3's letter teaches it. */
+/** The paper folded into a paper airplane. The letter about the airplane teaches it. */
 export const PAPER_AIRPLANE_RECIPE_ID = 400;
 
 /** The paper rolled tight into a spear. The letter about the spear teaches it. */

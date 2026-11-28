@@ -1,12 +1,13 @@
 import {
   getAirplane,
   getEnemies,
-  getFallenItem,
   getFlag,
-  getLetter,
+  getLetters,
+  getPageNumber,
   getLevel,
   getNotes,
   getSpear,
+  getSpareItems,
   getStickMan,
   type SimHandle,
 } from '@stickworld/sim';
@@ -19,7 +20,7 @@ import { buildClubEnemyStrokes } from '../render/clubEnemy';
 import { buildFlagStrokes } from '../render/flag';
 import { buildFloorStrokes } from '../render/floor';
 import { buildHeldSpearStrokes, getHeldSpear } from '../render/heldItem';
-import { buildFallenPaperStrokes, buildLetterStrokes } from '../render/letter';
+import { buildLetterStrokes, buildSparePaperStrokes } from '../render/letter';
 import { getZoomAtRest } from '../render/levelCamera';
 import { areNotesStill, buildNoteStrokes } from '../render/notes';
 import { layPaper, type Paper } from '../render/paper';
@@ -114,7 +115,6 @@ export class Sheet {
     const level = getLevel(frame.sim);
     const stickMan = getStickMan(frame.sim);
     const flag = getFlag(frame.sim);
-    const letter = getLetter(frame.sim);
     const notes = getNotes(frame.sim);
     const airplane = this.airplaneShownFor(getAirplane(frame.sim), frame.seconds);
 
@@ -141,16 +141,21 @@ export class Sheet {
     const seen = getWorldSeenBy(camera);
     this.pageNumber.show(
       this.getPageNumberStrokes(JSON.stringify([level.id, seen]), () =>
-        buildPageNumberStrokes({ page: level.id, seen, zoomAtRest: getZoomAtRest(camera) }),
+        buildPageNumberStrokes({
+          page: getPageNumber(level),
+          seen,
+          zoomAtRest: getZoomAtRest(camera),
+        }),
       ),
     );
     this.floor.show(buildFloorStrokes(level));
     this.flag.show(flag ? buildFlagStrokes(flag) : []);
-    // One layer for both: the sheet only ever falls where a letter no longer lies.
-    const fallenItem = getFallenItem(frame.sim);
-    this.letter.show(
-      letter ? buildLetterStrokes(letter) : fallenItem ? buildFallenPaperStrokes(fallenItem) : [],
-    );
+    // One layer for the letters and for the sheets of paper that are there again in place of
+    // those the stick man has read.
+    this.letter.show([
+      ...getLetters(frame.sim).flatMap(buildLetterStrokes),
+      ...getSpareItems(frame.sim).flatMap(buildSparePaperStrokes),
+    ]);
     this.airplane.show(airplane ? buildAirplaneStrokes(airplane) : []);
     // Every enemy is a club enemy so far. A second kind has its own drawing, picked here by the
     // `kind` of each enemy. One the spear reached is drawn torn, as far along as the sim says.

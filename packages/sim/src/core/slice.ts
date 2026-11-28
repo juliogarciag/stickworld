@@ -13,8 +13,8 @@ export interface StateSlice<T> {
   /** The value this slice holds when a level starts. */
   getInitialFor(level: Level): T;
   /**
-   * True when starting or restarting a level keeps this slice's value instead of resetting it (the
-   * paper the player keeps from level 2).
+   * True when starting or restarting a level keeps this slice's value instead of resetting it (what
+   * the stick man holds).
    */
   readonly isCarriedAcrossLevels: boolean;
 }

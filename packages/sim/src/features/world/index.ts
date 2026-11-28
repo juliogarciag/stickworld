@@ -1,7 +1,7 @@
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
 import { getAirplaneInteraction } from '../airplane';
-import { getFallenItemInteraction, getLetterBeingRead, getLetterInteraction } from '../letter';
+import { getLetterBeingRead, getLetterInteraction, getSpareItemInteraction } from '../letter';
 import { isFlagReached } from '../flag';
 import { isPlayerStruck } from '../player/body';
 
@@ -51,13 +51,13 @@ const ANSWERS = [
   getLetterBeingRead,
   getAirplaneInteraction,
   getLetterInteraction,
-  getFallenItemInteraction,
+  getSpareItemInteraction,
 ] as const;
 
 export type Interaction = NonNullable<ReturnType<(typeof ANSWERS)[number]>>;
 
 /**
  * What interacting means: read a letter, put away the one being read, lift the airplane, put it
- * down, board it, or pick up the item that fell from the sky.
+ * down, board it, or pick up an item that a letter gave and that is there again.
  */
 export type InteractionMeaning = Interaction['means'];

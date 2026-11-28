@@ -29,7 +29,7 @@ describe('GameLoop', () => {
   });
 
   it('keeps the level that gave way to the next as it was on its last tick, to be taken once', () => {
-    const loop = new GameLoop(createSim({ level: 1 }));
+    const loop = new GameLoop(createSimThatMovesOn());
     loop.queueCommand({ type: 'player/walk', direction: 1 });
     expect(loop.takeFinishedLevel()).toBeUndefined();
     let lastTickOnLevel1 = 0;
@@ -89,6 +89,38 @@ describe('GameLoop', () => {
 /** No feature has commands yet, so the test sends one the sim will ignore. */
 function makeFakeCommand(name: string): Command {
   return { type: `test/${name}` } as unknown as Command;
+}
+
+/**
+ * A sim that plays yard 1 and, on the tick after its flag is all the way up, is at the start of
+ * yard 2, as a level of the game gives way to the next: the game has one level so far, so no flag
+ * of it leads to another.
+ */
+function createSimThatMovesOn(): SimHandle {
+  let playing = createSim({ level: 1 });
+  return {
+    get tick() {
+      return playing.tick;
+    },
+    get dt() {
+      return playing.dt;
+    },
+    get seed() {
+      return playing.seed;
+    },
+    get level() {
+      return playing.level;
+    },
+    step(commands: readonly Command[] = []) {
+      const isFlagUp = playing.level === 1 && getFlag(playing)?.raised === 1;
+      if (isFlagUp) {
+        playing = createSim({ level: 2 });
+        return;
+      }
+      playing.step(commands);
+    },
+    takeSnapshot: () => playing.takeSnapshot(),
+  };
 }
 
 /** A sim that only counts ticks and records the commands each tick was given. */

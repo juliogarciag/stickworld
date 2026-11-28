@@ -5,10 +5,10 @@ import type { Level } from './types';
 
 /**
  * A yard to try the club enemy and the spear in. It was made before the level they are for
- * existed, and is kept now that level 4 does: the `enemy`, `spear` and `letter` features' own
- * tests play on it, so level 4's layout can change without rewriting them. One floor line, the
- * letter about the spear near the start, out of the enemy's sight, the enemy at its post in the
- * middle of the stretch it guards, and a flag behind it. It is not part of the game
+ * existed, and is kept now that the Starter level has them: the `enemy`, `spear` and `letter`
+ * features' own tests play on it, so that level's layout can change without rewriting them. One
+ * floor line, the letter about the spear near the start, out of the enemy's sight, the enemy at
+ * its post in the middle of the stretch it guards, and a flag behind it. It is not part of the game
  * (`practiceLevels`): its flag leads nowhere, so the stick man who reaches it cheers under it,
  * deaf to the keys, until the level is loaded again. Walking into the enemy's reach gets the stick
  * man struck down. There are two ways to the flag: read the letter, roll the paper and thrust the

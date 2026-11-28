@@ -133,7 +133,8 @@ describe('the club enemy as it is drawn', () => {
 
 // ---- Helpers ----
 
-const YARD = practiceLevels[0]!;
+/** The yard with the club enemy in it. */
+const YARD = practiceLevels.find((level) => (level.enemies ?? []).length > 0)!;
 const WAITING = getEnemies(createSim({ level: YARD.id }))[0]!;
 
 /**

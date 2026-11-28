@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { levels, practiceLevels } from '.';
+import { getPageNumber, levels, practiceLevels } from '.';
 import { findEnemyDef } from '../../features/enemy/defs';
 import { getDef } from '../defs';
 import { STICK_MAN_WIDTH } from '../tuning';
 
 describe('levels', () => {
-  it('have unique ids, counted from 1 in the order they are played', () => {
-    expect(levels.map((level) => level.id)).toEqual(levels.map((_, index) => index + 1));
+  it('have ids of their own, the yards too: an id is forever, and is not a level’s place in the game', () => {
+    const ids = [...levels, ...practiceLevels].map((level) => level.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    // 4 was the last of the four levels the Starter level took the place of, and is not used again.
+    expect(ids).not.toContain(4);
   });
 
-  it('for practice have ids of their own, far from the ids the game counts up through', () => {
-    const ids = practiceLevels.map((level) => level.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.min(...ids)).toBeGreaterThanOrEqual(900);
+  it('are numbered on their sheets by their place in the game, counted from 1, and the yards by their ids', () => {
+    expect(levels.map(getPageNumber)).toEqual(levels.map((_, index) => index + 1));
+    expect(practiceLevels.map(getPageNumber)).toEqual(practiceLevels.map((level) => level.id));
   });
 
   describe.each([...levels, ...practiceLevels].map((level) => [level.id, level] as const))(

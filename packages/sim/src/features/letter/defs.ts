@@ -18,14 +18,14 @@ export interface LetterDef extends Def {
   /**
    * The def id of the item that reading it gives the stick man when the stick man has neither that
    * item nor what the recipe makes of it: in its hand, in place of what it held when it has no
-   * slot free. It is also what falls from the sky, where the stick man
-   * stands, for the stick man who has read it and lost both; a level that starts again for the
-   * stick man gives what the recipe makes instead.
+   * slot free. The letter says that it does. It is also what is there again for the stick man who
+   * has read it: lying where the letter was when the level starts again, or fallen from the sky
+   * where the stick man stands (`index.ts` says when).
    */
   readonly gives: number;
 }
 
-/** Level 3's letter: it teaches the paper airplane. */
+/** The letter about the paper airplane: it teaches folding the paper it gives into one. */
 export const AIRPLANE_LETTER_ID = 300;
 
 /** The letter about the spear: it teaches rolling the paper it gives into one. */
@@ -35,14 +35,14 @@ export const letterDefs: readonly LetterDef[] = [
   {
     id: AIRPLANE_LETTER_ID,
     name: 'the letter about the paper airplane',
-    text: 'A sheet of paper can fly. Fold it into an airplane and carry it to the edge.',
+    text: 'Take this sheet of paper. It can fly. Fold it into an airplane and carry it to the edge.',
     teachesRecipe: PAPER_AIRPLANE_RECIPE_ID,
     gives: PAPER_ITEM_ID,
   },
   {
     id: SPEAR_LETTER_ID,
     name: 'the letter about the spear',
-    text: 'A sheet of paper rolled tight has a point. Roll it into a spear and thrust it at what stands in the way.',
+    text: 'Take this sheet of paper. Rolled tight it has a point. Roll it into a spear and thrust it at what stands in the way.',
     teachesRecipe: SPEAR_RECIPE_ID,
     gives: PAPER_ITEM_ID,
   },
@@ -54,7 +54,7 @@ export function getLetterDef(id: number): LetterDef | undefined {
 }
 
 /**
- * How letters behave, and the item that falls from the sky in place of one the stick man has read.
+ * How letters behave, and the item that is there again in place of one the stick man has read.
  * Metres and seconds.
  */
 export const LETTER = {

@@ -1,10 +1,10 @@
-import type { FallenItemView, LetterView, Point } from '@stickworld/sim';
+import type { LetterView, Point, SpareItemView } from '@stickworld/sim';
 import type { Stroke } from './strokes';
 import { PENCIL } from './strokes/pencil';
 import { convertToPixels } from './units';
 
 /**
- * The level's letter as pencil strokes: an envelope standing on the floor.
+ * One of the level's letters as pencil strokes: an envelope standing on the floor.
  * Nothing while the stick man reads it: then it is in the stick man's hands, and the HUD shows what
  * it says.
  */
@@ -37,19 +37,18 @@ export function buildLetterStrokes(letter: LetterView): Stroke[] {
 }
 
 /**
- * The sheet of paper that falls from the sky for the stick man who has lost its, as pencil strokes:
- * swaying on its way down, and lying on the floor once it is there, a corner of it turned up.
+ * A sheet of paper that is there again for the stick man who has read the letter that gave it, as
+ * pencil strokes: swaying on its way down from the sky, and lying on the floor, a corner of it
+ * turned up, once it is there or where it lay from the start.
  */
-export function buildFallenPaperStrokes(fallenItem: FallenItemView): Stroke[] {
+export function buildSparePaperStrokes(spareItem: SpareItemView): Stroke[] {
   // Paper comes down swinging from side to side, less and less as it nears the floor.
-  const swing = Math.min(1, fallenItem.height / SHEET.settlesBelow);
+  const swing = Math.min(1, spareItem.height / SHEET.settlesBelow);
   const foot = {
-    x:
-      fallenItem.position.x +
-      swing * SHEET.sway * Math.sin(fallenItem.height * SHEET.swaysPerMetre),
-    y: fallenItem.position.y - fallenItem.height,
+    x: spareItem.position.x + swing * SHEET.sway * Math.sin(spareItem.height * SHEET.swaysPerMetre),
+    y: spareItem.position.y - spareItem.height,
   };
-  const lean = SHEET.lean + swing * SHEET.rock * Math.cos(fallenItem.height * SHEET.swaysPerMetre);
+  const lean = SHEET.lean + swing * SHEET.rock * Math.cos(spareItem.height * SHEET.swaysPerMetre);
   // Seen almost edge on as it lies: a sheet is wide and not tall.
   const getCorner = (across: number, up: number): Point =>
     turnAbout(

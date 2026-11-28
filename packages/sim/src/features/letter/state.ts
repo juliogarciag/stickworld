@@ -1,22 +1,22 @@
 import { defineSlice } from '../../core/slice';
 
-export interface LetterState {
+export interface LettersState {
   /**
-   * True while the level's letter is there: lying on the floor, or in the stick man's hands being
-   * read. False once the stick man has read it and put it away.
+   * The def ids of the level's letters that are there: lying on the floor, or in the stick man's
+   * hands being read. One the stick man has read and put away is not among them.
    */
-  isInLevel: boolean;
-  /** True while the stick man reads it. */
-  isBeingRead: boolean;
+  inLevel: number[];
+  /** The def id of the letter the stick man reads, or null while it reads none. */
+  beingRead: number | null;
 }
 
 /**
- * Whether the level's letter lies there at the start depends on whether the stick man has read it
+ * Which of the level's letters lie there at the start depends on which the stick man has read
  * before, so the feature's `init` decides it.
  */
-export const letterSlice = defineSlice<LetterState>(
-  'letter',
-  () => ({ isInLevel: false, isBeingRead: false }),
+export const lettersSlice = defineSlice<LettersState>(
+  'letters',
+  () => ({ inLevel: [], beingRead: null }),
   { isCarriedAcrossLevels: false },
 );
 
@@ -29,26 +29,28 @@ export const lettersReadSlice = defineSlice<number[]>('lettersRead', () => [], {
 });
 
 /**
- * The item a letter gave, given again from the sky to the stick man who has lost it and everything
- * the stick man made of it.
+ * The item a letter gave, there again for the stick man who has read that letter: lying where the
+ * letter was when the level starts again, or come down from the sky where the stick man stood.
  */
-export interface FallenItemState {
-  /** True while it is there: on its way down, or lying on the floor. */
-  isInLevel: boolean;
-  /**
-   * Where it lies, or will lie once it has come down, in metres: where the stick man stood when it
-   * started to fall. Only read while it is there.
-   */
+export interface SpareItemState {
+  /** The def id of the letter it is given again for: what it is, and what it is to be made into. */
+  letterDefId: number;
+  /** Where it lies, or will lie once it has come down, in metres. */
   x: number;
   y: number;
   /** How far above where it will lie it is, in metres. 0 once it lies on the floor. */
   height: number;
+}
+
+export interface SpareItemsState {
+  /** Those that are there: on their way down, or lying on the floor. */
+  inLevel: SpareItemState[];
   /** Ticks left before one starts to fall, or null when none is on its way. */
   ticksUntilFall: number | null;
 }
 
-export const fallenItemSlice = defineSlice<FallenItemState>(
-  'fallenItem',
-  () => ({ isInLevel: false, x: 0, y: 0, height: 0, ticksUntilFall: null }),
+export const spareItemsSlice = defineSlice<SpareItemsState>(
+  'spareItems',
+  () => ({ inLevel: [], ticksUntilFall: null }),
   { isCarriedAcrossLevels: false },
 );

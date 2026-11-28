@@ -1,4 +1,4 @@
-import type { Level } from '@stickworld/sim';
+import { getPageNumber, type Level } from '@stickworld/sim';
 import { buildWriting } from '../hud/handwriting';
 import type { WorldRectangle } from './cameraView';
 import type { Stroke } from './strokes';
@@ -13,8 +13,9 @@ import { convertToPixels } from './units';
  */
 
 /**
- * The level's number and name, "2. A GAP", above where the stick man starts, in world pixels:
- * written stroke by stroke as the sheet arrives, left for a few seconds and then rubbed out.
+ * The level's place in the game and its name, "1. STARTER", above where the stick man starts, in
+ * world pixels: written stroke by stroke as the sheet arrives, left for a few seconds and then
+ * rubbed out.
  * `secondsOnSheet` is how long this sheet has been the one being played.
  */
 export function buildLevelNameStrokes(level: Level, secondsOnSheet: number): readonly Stroke[] {
@@ -23,7 +24,7 @@ export function buildLevelNameStrokes(level: Level, secondsOnSheet: number): rea
   if (!isNameOnSheet) {
     return NOTHING;
   }
-  const words = `${level.id}. ${level.name}`;
+  const words = `${getPageNumber(level)}. ${level.name}`;
   const { width } = buildWriting(words, {
     position: { x: 0, y: 0 },
     letterHeight: LEVEL_NAME.letterHeight,

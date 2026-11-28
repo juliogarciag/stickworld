@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { levels } from '../content/levels';
 import { createSim } from './create';
 import type { Command } from './commands';
 import type { Feature } from './feature';
@@ -95,7 +96,8 @@ describe('a level asked for from inside a tick', () => {
     { asked: [2, 3], starts: 2, because: 'of two other levels the first asked for is kept' },
     {
       asked: [3, 'over' as const, 2],
-      starts: 1,
+      // The level the game starts over on, which is not the yard these tests start on.
+      starts: levels[0]!.id,
       because: 'starting over beats a level asked for before or after it',
     },
   ])('with $asked asked for in one tick level $starts starts: $because', (testCase) => {
@@ -119,7 +121,7 @@ describe('a level asked for from inside a tick', () => {
     expect(sim.getStateOf(levelsStartedSlice)).toBe(2);
     sim.step([askToStartOver()]);
     expect(sim.getStateOf(levelsStartedSlice)).toBe(1);
-    expect(sim.level).toBe(1);
+    expect(sim.level).toBe(levels[0]!.id);
     expect(sim.tick).toBe(2);
   });
 
@@ -193,7 +195,7 @@ describe('a level asked for from inside a tick', () => {
     sim.startLevelAfterThisTick(3);
     expect(sim.level).toBe(3);
     sim.startOverAfterThisTick();
-    expect(sim.level).toBe(1);
+    expect(sim.level).toBe(levels[0]!.id);
   });
 });
 
