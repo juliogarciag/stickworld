@@ -286,18 +286,21 @@ describe('no flight on the Starter level', () => {
     expect(LONG_GAP.start + furthestGlide + DRIFT_AFTER_STALL).toBeLessThan(ENEMY_SIGHT_START);
   });
 
-  it('does, of those tried: held level at every height, with a jump out at the end, the stick man is never seen by the enemy before it stands on the floor, and stands short of its sight', () => {
+  it('does, of those tried: after a dive or none, held level at every height, with a jump out at the end, the stick man is never seen by the enemy, and stands short of its sight', () => {
     let furthestStoodAt = 0;
-    for (const pitchHeld of [-0.08, -0.04, 0, 0.04, 0.08, 0.12, 0.2]) {
-      for (const heightHeld of [0.2, 0.5, 1, 2, 3.5]) {
-        for (const doesJumpOut of [false, true]) {
-          const sim = restore(getSnapshotBoarded());
-          const stoodAt = playLongestFlight(sim, { pitchHeld, heightHeld, doesJumpOut });
-          const context = `pitch ${pitchHeld}, height ${heightHeld}, jump out ${doesJumpOut}`;
-          expect(getEnemies(sim)[0]!.action, context).toBe('waiting');
-          if (stoodAt !== undefined) {
-            expect(stoodAt, context).toBeLessThan(ENEMY_SIGHT_START);
-            furthestStoodAt = Math.max(furthestStoodAt, stoodAt);
+    for (const diveTicks of [0, 6, 12, 18]) {
+      for (const pitchHeld of [-0.08, -0.04, 0, 0.02, 0.04, 0.08, 0.12, 0.2]) {
+        for (const heightHeld of [0.2, 0.5, 1, 2, 3.5]) {
+          for (const doesJumpOut of [false, true]) {
+            const sim = restore(getSnapshotBoarded());
+            const flight = { diveTicks, pitchHeld, heightHeld, doesJumpOut };
+            const { stoodAt, wasSeenByEnemy } = playLongestFlight(sim, flight);
+            const context = JSON.stringify(flight);
+            expect(wasSeenByEnemy, context).toBe(false);
+            if (stoodAt !== undefined) {
+              expect(stoodAt, context).toBeLessThan(ENEMY_SIGHT_START);
+              furthestStoodAt = Math.max(furthestStoodAt, stoodAt);
+            }
           }
         }
       }
@@ -305,6 +308,39 @@ describe('no flight on the Starter level', () => {
     // The flights tried do get most of the way the bound allows: the bound is not slack by much.
     expect(furthestStoodAt).toBeGreaterThan(SPEAR_LETTER_AT.x + 5);
     expect(ENEMY_SIGHT_START - furthestStoodAt).toBeGreaterThan(2);
+  });
+
+  it('cannot go on under the far side: an airplane that dived into the gap falls where it comes under the floor line, the enemy never sees it, and the level starts again', () => {
+    for (const diveTicks of [20, 30, 45]) {
+      const sim = restore(getSnapshotBoarded());
+      let furthestUnderFloor = 0;
+      let deepest = 0;
+      let wasSeenByEnemy = false;
+      sim.step([{ type: 'airplane/steer', direction: -1 }]);
+      for (let tick = 1; tick < 30 * TICK_RATE; tick += 1) {
+        // Down into the gap, then the nose worked to keep it level, under the far side.
+        const airplane = getAirplane(sim);
+        const isSeated = getStickMan(sim).action === 'seated' && airplane !== undefined;
+        if (!isSeated) {
+          break;
+        }
+        const isGlidingUnderFloor = airplane.state === 'flying' && airplane.position.y > 0;
+        if (isGlidingUnderFloor) {
+          furthestUnderFloor = Math.max(furthestUnderFloor, airplane.position.x);
+          deepest = Math.max(deepest, airplane.position.y);
+        }
+        wasSeenByEnemy ||= getEnemies(sim)[0]!.action !== 'waiting';
+        const isLevellingOut = tick >= diveTicks && airplane.pitch < 0;
+        sim.step([{ type: 'airplane/steer', direction: isLevellingOut ? 1 : 0 }]);
+      }
+      const context = `diving for ${diveTicks} ticks`;
+      // It was well below the floor, gliding, and glided no further than the end of the far line.
+      expect(deepest, context).toBeGreaterThan(0.2);
+      expect(furthestUnderFloor, context).toBeGreaterThan(LONG_GAP.end - 1);
+      expect(furthestUnderFloor, context).toBeLessThanOrEqual(LONG_GAP.end);
+      expect(wasSeenByEnemy, context).toBe(false);
+      expectLevelStartedAgainWithAirplaneInHand(sim, context);
+    }
   });
 });
 
@@ -531,6 +567,39 @@ describe('what a letter gave, on the Starter level', () => {
       expect(getSpareItems(sim)).toEqual([]);
     }
     expect(getItemSlots(sim)[0]!.itemDefId).toBe(SPEAR_ITEM_ID);
+  });
+
+  it('is for what is needed where the stick man stands: the paper for the spear, flown back unrolled to the near side, is folded into an airplane there with one press, and rolled into the spear again on the far side', () => {
+    const sim = restore(getSnapshotOnFarSide());
+    walkTo(sim, SPEAR_LETTER_AT.x);
+    sim.step([INTERACT]);
+    sim.step([INTERACT]);
+    expect(getCrafting(sim).canMake!.defId).toBe(SPEAR_RECIPE_ID);
+    // Back to the airplane, lifted, set on the far side's edge with its nose to the left, and
+    // flown back.
+    walkTo(sim, getAirplane(sim)!.position.x);
+    sim.step([INTERACT]);
+    walkTo(sim, LONG_GAP.end + AIRPLANE.putDownAhead + AIRPLANE.length / 4);
+    sim.step([INTERACT]);
+    expect(getInteraction(sim)).toBe('board');
+    sim.step([INTERACT]);
+    playFlight(sim, makeClimbFor(CLIMB_THAT_CROSSES.start + 6));
+    sim.step();
+    expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: { y: 0 } });
+    expect(getStickMan(sim).feet.x).toBeLessThan(LONG_GAP.start);
+    expect(getItemSlots(sim)[0]!.itemDefId).toBe(PAPER_ITEM_ID);
+    expect(getCrafting(sim).canMake!.defId).toBe(PAPER_AIRPLANE_RECIPE_ID);
+
+    // And the paper is for the spear again once it is carried back across.
+    walkTo(sim, getAirplane(sim)!.position.x);
+    sim.step([INTERACT]);
+    walkTo(sim, LONG_GAP.start - AIRPLANE.putDownAhead - AIRPLANE.length / 4);
+    sim.step([INTERACT]);
+    sim.step([INTERACT]);
+    playFlight(sim, makeClimbFor(CLIMB_THAT_CROSSES.start + 6));
+    sim.step();
+    expect(getStickMan(sim).feet.x).toBeGreaterThan(LONG_GAP.end);
+    expect(getCrafting(sim).canMake!.defId).toBe(SPEAR_RECIPE_ID);
   });
 
   it('does not fall on the far side before the spear’s letter is read: the letter that lies there gives it', () => {
@@ -797,30 +866,35 @@ function boardOnEdge(sim: Sim): void {
 /**
  * Flies an airplane that has just been boarded as far as it goes: the nose is worked to hold
  * `pitchHeld` below `heightHeld` metres and level above it, until it stalls or comes down. With
- * `doesJumpOut` the stick man jumps out when it stalls and walks on through the air. Says where
- * the stick man then stands on the floor, or undefined when it died instead.
+ * `doesJumpOut` the stick man jumps out when it stalls and walks on through the air. For its first
+ * `diveTicks` ticks the nose is held down instead, into the gap, for the speed that gives. Says
+ * where the stick man then stands on the floor, or undefined when it died instead, and whether
+ * the enemy saw it at any time.
  */
 function playLongestFlight(
   sim: Sim,
-  flight: { pitchHeld: number; heightHeld: number; doesJumpOut: boolean },
-): number | undefined {
+  flight: { diveTicks: number; pitchHeld: number; heightHeld: number; doesJumpOut: boolean },
+): { stoodAt: number | undefined; wasSeenByEnemy: boolean } {
   let steering: -1 | 0 | 1 = 0;
+  let wasSeenByEnemy = false;
   for (let tick = 0; tick < 60 * TICK_RATE; tick += 1) {
     const airplane = getAirplane(sim);
     const stickMan = getStickMan(sim);
+    wasSeenByEnemy ||= getEnemies(sim)[0]!.action !== 'waiting';
     const hasDied = stickMan.feet.x < LONG_GAP.start - 5;
     if (hasDied) {
-      return undefined;
+      return { stoodAt: undefined, wasSeenByEnemy };
     }
     const isOnOwnFeet = stickMan.action === 'standing' || stickMan.action === 'walking';
     if (isOnOwnFeet) {
-      return stickMan.feet.x;
+      return { stoodAt: stickMan.feet.x, wasSeenByEnemy };
     }
     const commands: Command[] = [];
     const isFlying = stickMan.action === 'seated' && airplane?.state === 'flying';
     if (isFlying) {
       const pitchWanted = -airplane.position.y < flight.heightHeld ? flight.pitchHeld : 0;
-      const wanted = airplane.pitch < pitchWanted ? 1 : 0;
+      const levelSteering = airplane.pitch < pitchWanted ? 1 : 0;
+      const wanted = tick < flight.diveTicks ? -1 : levelSteering;
       if (wanted !== steering) {
         steering = wanted;
         commands.push({ type: 'airplane/steer', direction: wanted });

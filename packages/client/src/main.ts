@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { createSim } from '@stickworld/sim';
+import { createSim, getGame } from '@stickworld/sim';
 import { exposeDebugApi } from './debug';
 import { GameLoop } from './loop/GameLoop';
 import { createPageTurn } from './render/pageTurn';
@@ -15,7 +15,7 @@ function boot(): void {
   const level = import.meta.env.DEV
     ? getStartingLevel(import.meta.env.VITE_LEVEL)
     : getStartingLevel(undefined);
-  const loop = new GameLoop(createSim({ level, seed: 1 }));
+  const loop = new GameLoop(createSim({ level, seed: 1 }), (sim) => getGame(sim).isOver);
   const pageTurn = createPageTurn();
   const game = new Phaser.Game({
     type: Phaser.AUTO,

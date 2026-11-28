@@ -45,6 +45,27 @@ describe('GameLoop', () => {
     expect(loop.takeFinishedLevel()).toBeUndefined();
   });
 
+  it('keeps the last sheet of a game that is started over, though it starts on the level it ended on', () => {
+    const { sim } = createRecordingSim();
+    let isOver = false;
+    const step = sim.step.bind(sim);
+    const loop = new GameLoop(sim, () => isOver);
+    loop.advanceBy(FIXED_DT);
+    // The game ends: a sheet that stays the one being played is not left behind.
+    isOver = true;
+    loop.advanceBy(FIXED_DT);
+    expect(loop.takeFinishedLevel()).toBeUndefined();
+    // It is started over within one tick, on the same level.
+    sim.step = (commands) => {
+      isOver = false;
+      step(commands);
+    };
+    loop.advanceBy(FIXED_DT);
+    expect(loop.sim.level).toBe(1);
+    expect(loop.takeFinishedLevel()).toBeDefined();
+    expect(loop.takeFinishedLevel()).toBeUndefined();
+  });
+
   it('keeps nothing when the stick man dies and the same level starts again', () => {
     const loop = new GameLoop(createSim({ level: 1 }));
     loop.queueCommand({ type: 'player/walk', direction: -1 });

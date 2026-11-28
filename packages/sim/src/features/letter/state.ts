@@ -8,6 +8,11 @@ export interface LettersState {
   inLevel: number[];
   /** The def id of the letter the stick man reads, or null while it reads none. */
   beingRead: number | null;
+  /**
+   * The def id of the letter of the part of the level the stick man last stood on, or null for a
+   * level without letters: how coming on to another letter's part is noticed.
+   */
+  partLetter: number | null;
 }
 
 /**
@@ -16,7 +21,7 @@ export interface LettersState {
  */
 export const lettersSlice = defineSlice<LettersState>(
   'letters',
-  () => ({ inLevel: [], beingRead: null }),
+  () => ({ inLevel: [], beingRead: null, partLetter: null }),
   { isCarriedAcrossLevels: false },
 );
 

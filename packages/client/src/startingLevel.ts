@@ -7,5 +7,5 @@ import { levels, practiceLevels } from '@stickworld/sim';
 export function getStartingLevel(configured: string | undefined): number {
   const requested = Number(configured);
   const found = [...levels, ...practiceLevels].find((level) => level.id === requested);
-  return found ? found.id : (levels[0]?.id ?? 1);
+  return found ? found.id : levels[0]!.id;
 }

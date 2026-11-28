@@ -22,11 +22,12 @@ import type { Level } from './types';
  * - The flag, far enough behind that stretch that the halves of a torn enemy have fallen off the
  *   sheet before the stick man reaches it. No level follows, so it ends the game.
  *
- * No flight skips the fight: the enemy stands further from the long gap than an airplane can be
- * kept in the air, with the stick man jumping out of it at the end, so that nobody comes down
- * where the enemy sees them, or behind it, without having walked past the spear's letter
- * (`starter.test.ts` holds the furthest a flight gets). A death starts the level again from its
- * beginning; what a letter the stick man has read gives again is the `letter` feature's.
+ * No flight skips the fight: an airplane does not glide on under a floor line, and the enemy
+ * stands further from the long gap than one can be kept in the air above it, with the stick man
+ * jumping out of it at the end, so that nobody comes down where the enemy sees them, or behind it,
+ * without having walked past the spear's letter (`starter.test.ts` holds the furthest a flight
+ * gets). A death starts the level again from its beginning; what a letter the stick man has read
+ * gives again is the `letter` feature's.
  */
 export const starter: Level = {
   id: 5,
@@ -35,15 +36,15 @@ export const starter: Level = {
     { start: { x: 0, y: 0 }, end: { x: 13, y: 0 } },
     { start: { x: 13.8, y: 0 }, end: { x: 18, y: 0 } },
     { start: { x: 19.5, y: 0 }, end: { x: 29, y: 0 } },
-    { start: { x: 37, y: 0 }, end: { x: 75, y: 0 } },
+    { start: { x: 37, y: 0 }, end: { x: 76, y: 0 } },
   ],
   start: { x: 2, y: 0 },
   placements: [
     { defId: AIRPLANE_LETTER_ID, position: { x: 22.5, y: 0 } },
     { defId: SPEAR_LETTER_ID, position: { x: 44, y: 0 } },
-    { defId: FLAG_DEF_ID, position: { x: 72, y: 0 } },
+    { defId: FLAG_DEF_ID, position: { x: 73, y: 0 } },
   ],
-  enemies: [{ defId: CLUB_ENEMY_ID, position: { x: 61, y: 0 } }],
+  enemies: [{ defId: CLUB_ENEMY_ID, position: { x: 62, y: 0 } }],
   notes: [
     { position: { x: 2, y: -5.4 }, words: 'Stickworld', isTitle: true },
     { position: { x: 2.2, y: -2.5 }, words: 'walk', topic: 'walking', rubbedOutPast: 4.2 },

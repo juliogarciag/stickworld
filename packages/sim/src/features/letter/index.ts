@@ -32,7 +32,8 @@ import { lettersReadSlice, lettersSlice, spareItemsSlice } from './state';
  *   the stick man stands, to be picked up the same way.
  *
  * An item picked up is for what its letter taught: that recipe is the chosen
- * one from then on.
+ * one from then on. And the stick man that comes on to the part of a letter
+ * it has read has that letter's recipe chosen, whatever it chose before.
  */
 export const letterFeature: Feature = {
   name: 'letter',
@@ -46,12 +47,13 @@ export const letterFeature: Feature = {
       .map((letter) => letter.def.id)
       .filter((id) => !lettersRead.includes(id));
 
-    const atStart = findLetterFor(sim.levelDef, sim.levelDef.start.x);
+    const startLetter = findLetterFor(sim.levelDef, sim.levelDef.start.x);
+    sim.getStateOf(lettersSlice).partLetter = startLetter?.def.id ?? null;
     for (const letter of placed) {
       if (!lettersRead.includes(letter.def.id)) {
         continue;
       }
-      if (letter.def.id !== atStart?.def.id) {
+      if (letter.def.id !== startLetter?.def.id) {
         // The stick man comes to where this one was later, with its hands full of what it needs
         // first: what the letter gave waits there.
         sim.getStateOf(spareItemsSlice).inLevel.push({
@@ -90,6 +92,16 @@ export const letterFeature: Feature = {
     }
     const player = getPlayerBody(sim);
     const here = findLetterFor(sim.levelDef, player.x)?.def;
+    const hasComeToOtherPart =
+      here !== undefined && player.isOnFloor && here.id !== letters.partLetter;
+    if (hasComeToOtherPart) {
+      // What the letter of this part taught is what the paper is for here, as when a level starts
+      // in it: paper carried over from another part is not left meaning what it meant there. And a
+      // sheet that was about to fall for the part that was left does not fall for this one.
+      letters.partLetter = here.id;
+      selectRecipe(sim, here.teachesRecipe);
+      spareItems.ticksUntilFall = null;
+    }
     // A letter that still lies there gives it, and so does one that is there already to be picked
     // up; with the flag reached the stick man needs none.
     const isItemNeeded =

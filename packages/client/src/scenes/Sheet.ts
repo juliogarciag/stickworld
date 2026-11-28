@@ -50,12 +50,12 @@ export interface SheetFrame {
 }
 
 /**
- * One sheet of paper with a level drawn on it, in a scene of its own camera:
- * the paper, what is written on it (the level's name, its notes, the page
- * number), the floor line, the flag, the letter or the sheet of paper that
- * fell in its place, the airplane, the enemies, what the stick man holds in its hand and the
- * stick man, each as the sim it is shown says it is. The level being played is one
- * of these, and so is the sheet that is turned away when a level is finished.
+ * One sheet of paper with a level drawn on it, in a scene of its own camera: the paper, what is
+ * written on it (the level's name, its notes, the page number), the floor line, the flag, the
+ * letters and the sheets of paper that are there again in place of those the stick man has read,
+ * the airplane, the enemies, what the stick man holds in its hand and the stick man, each as the
+ * sim it is shown says it is. The level being played is one of these, and so is the sheet that is
+ * turned away when a level is finished.
  */
 export class Sheet {
   private readonly paper: Paper;
