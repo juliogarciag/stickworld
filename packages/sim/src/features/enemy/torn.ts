@@ -16,16 +16,7 @@ export interface Torn {
 }
 
 /** Which part of being torn an enemy is at, and how much of that part is done. */
-export type TornProgress = Pick<Torn, 'action' | 'progress'>;
-
-/** How many ticks each part of being torn lasts, in order. */
-export function countTornTicks(dt: number): Readonly<Record<TornAction, number>> {
-  return {
-    tearing: Math.round(ENEMY.tearSeconds / dt),
-    lying: Math.round(ENEMY.lieSeconds / dt),
-    leaving: Math.round(ENEMY.leaveSeconds / dt),
-  };
-}
+type TornProgress = Pick<Torn, 'action' | 'progress'>;
 
 /** True once an enemy struck `ticksSinceStruck` ticks ago has left the sheet: it is gone. */
 export function isTornAndGone(ticksSinceStruck: number, dt: number): boolean {
@@ -44,4 +35,15 @@ export function getTornProgress(ticksSinceStruck: number, dt: number): TornProgr
     return { action: 'lying', progress: ticksLying / ticks.lying };
   }
   return { action: 'leaving', progress: Math.min(1, (ticksLying - ticks.lying) / ticks.leaving) };
+}
+
+// ---- Helpers ----
+
+/** How many ticks each part of being torn lasts, in order. */
+function countTornTicks(dt: number): Readonly<Record<TornAction, number>> {
+  return {
+    tearing: Math.round(ENEMY.tearSeconds / dt),
+    lying: Math.round(ENEMY.lieSeconds / dt),
+    leaving: Math.round(ENEMY.leaveSeconds / dt),
+  };
 }
