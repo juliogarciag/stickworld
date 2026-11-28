@@ -1,8 +1,8 @@
 {
-  "name": "verification-template",
+  "name": "verification-45-level-4",
   "private": true,
   "type": "module",
-  "description": "Starting point for a ticket's verification scripts. Not part of the workspace; install with: pnpm install --ignore-workspace",
+  "description": "The verification scripts of issue 45, level 4. Not part of the workspace; install with: pnpm install --ignore-workspace",
   "scripts": {
     "verify": "bash run.sh"
   },

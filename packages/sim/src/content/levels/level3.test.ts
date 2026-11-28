@@ -210,6 +210,38 @@ describe('level 3', () => {
     ]);
   });
 
+  it('gives neither key a use under its flag: the airplane the stick man came in, carried to the flag and put down beside it, is in reach and stays where it lies', () => {
+    const sim = createSim({ level: 3 });
+    putAirplaneOnEdge(sim);
+    sim.step([INTERACT]);
+    playFlight(sim, makeClimbFor(CLIMB_THAT_CROSSES.start + 8));
+    // Lifted, carried to a step before the flag and put down there, between the stick man and it.
+    sim.step([INTERACT]);
+    expect(getStickMan(sim).isCarrying).toBe(true);
+    // From further left, so that it faces the flag wherever the flight came down.
+    walkTo(sim, FLAG_AT.x - 3 * AIRPLANE.putDownAhead);
+    walkTo(sim, FLAG_AT.x - 2 * AIRPLANE.putDownAhead);
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)).toMatchObject({ state: 'resting' });
+
+    sim.step([WALK_RIGHT_AT_0.command]);
+    let interactionBeforeFlag = getInteraction(sim);
+    for (let tick = 0; tick < 3 * TICK_RATE && !getFlag(sim)!.isReached; tick += 1) {
+      interactionBeforeFlag = getInteraction(sim);
+      sim.step();
+    }
+    // One tick before the flag was reached the key would have lifted the airplane; now it would
+    // not, and pressing both keys changes nothing about it.
+    expect(getFlag(sim)!.isReached).toBe(true);
+    expect(interactionBeforeFlag).toBe('lift');
+    expect(getInteraction(sim)).toBeNull();
+    expect(getItemUse(sim)).toBeNull();
+    const airplane = getAirplane(sim);
+    sim.step([INTERACT, USE_ITEM]);
+    expect(getAirplane(sim)).toEqual(airplane);
+    expect(getStickMan(sim)).toMatchObject({ action: 'cheering', isCarrying: false });
+  });
+
   it("is tried again without the chores: after a flight is lost the level starts again with the airplane in the stick man's hand, and a retry is walk, set down, board", () => {
     const sim = createSim({ level: 3 });
     putAirplaneOnEdge(sim);

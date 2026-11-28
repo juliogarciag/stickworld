@@ -1,13 +1,25 @@
 {
   "arrived": {
-    "tick": 1365,
+    "tick": 1392,
     "level": 4,
     "levelName": "A club in the way",
     "levelStart": {
       "x": 2,
       "y": 0
     },
-    "level4Post": 17,
+    "floor": [
+      {
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 31,
+          "y": 0
+        }
+      }
+    ],
+    "enemyPost": 17,
     "stickMan": {
       "feet": {
         "x": 2,
@@ -113,14 +125,26 @@
     }
   },
   "reading": {
-    "tick": 1556,
+    "tick": 1583,
     "level": 4,
     "levelName": "A club in the way",
     "levelStart": {
       "x": 2,
       "y": 0
     },
-    "level4Post": 17,
+    "floor": [
+      {
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 31,
+          "y": 0
+        }
+      }
+    ],
+    "enemyPost": 17,
     "stickMan": {
       "feet": {
         "x": 5.226666666666678,
@@ -226,14 +250,26 @@
     }
   },
   "withPaper": {
-    "tick": 1652,
+    "tick": 1690,
     "level": 4,
     "levelName": "A club in the way",
     "levelStart": {
       "x": 2,
       "y": 0
     },
-    "level4Post": 17,
+    "floor": [
+      {
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 31,
+          "y": 0
+        }
+      }
+    ],
+    "enemyPost": 17,
     "stickMan": {
       "feet": {
         "x": 5.226666666666678,
@@ -331,14 +367,26 @@
     }
   },
   "withSpear": {
-    "tick": 1754,
+    "tick": 1814,
     "level": 4,
     "levelName": "A club in the way",
     "levelStart": {
       "x": 2,
       "y": 0
     },
-    "level4Post": 17,
+    "floor": [
+      {
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 31,
+          "y": 0
+        }
+      }
+    ],
+    "enemyPost": 17,
     "stickMan": {
       "feet": {
         "x": 5.226666666666678,
@@ -448,16 +496,28 @@
       "bottom": 3.024000000000001
     }
   },
-  "apartAtThrust": 2.0866666666665576,
+  "apartAtThrust": 1.9666666666665567,
   "torn": {
-    "tick": 2199,
+    "tick": 2270,
     "level": 4,
     "levelName": "A club in the way",
     "levelStart": {
       "x": 2,
       "y": 0
     },
-    "level4Post": 17,
+    "floor": [
+      {
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 31,
+          "y": 0
+        }
+      }
+    ],
+    "enemyPost": 17,
     "stickMan": {
       "feet": {
         "x": 14.540000000000113,
@@ -517,7 +577,7 @@
       {
         "defId": 500,
         "position": {
-          "x": 15.833333333333329,
+          "x": 15.786666666666662,
           "y": -0.1
         },
         "width": 0.8,
@@ -530,7 +590,7 @@
         },
         "torn": {
           "action": "leaving",
-          "progress": 0.44166666666666665,
+          "progress": 0.49166666666666664,
           "direction": 1
         },
         "kind": "clubEnemy",
@@ -538,15 +598,15 @@
         "progress": 0,
         "club": {
           "shoulder": {
-            "x": 15.833333333333329,
+            "x": 15.786666666666662,
             "y": -0.85
           },
           "grip": {
-            "x": 15.583855466549261,
+            "x": 15.537188799882594,
             "y": -1.3401640480337895
           },
           "tip": {
-            "x": 15.152939151194962,
+            "x": 15.106272484528295,
             "y": -2.186811040092153
           },
           "thickness": 0.26
@@ -572,14 +632,26 @@
     }
   },
   "atFlag": {
-    "tick": 2731,
+    "tick": 2802,
     "level": 4,
     "levelName": "A club in the way",
     "levelStart": {
       "x": 2,
       "y": 0
     },
-    "level4Post": 17,
+    "floor": [
+      {
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 31,
+          "y": 0
+        }
+      }
+    ],
+    "enemyPost": 17,
     "stickMan": {
       "feet": {
         "x": 27.556666666666363,
@@ -655,14 +727,26 @@
     }
   },
   "offered": {
-    "tick": 3108,
+    "tick": 3203,
     "level": 4,
     "levelName": "A club in the way",
     "levelStart": {
       "x": 2,
       "y": 0
     },
-    "level4Post": 17,
+    "floor": [
+      {
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 31,
+          "y": 0
+        }
+      }
+    ],
+    "enemyPost": 17,
     "stickMan": {
       "feet": {
         "x": 27.556666666666363,
@@ -686,7 +770,7 @@
       },
       "height": 2.2,
       "isReached": true,
-      "upFor": 5.783333333333333,
+      "upFor": 6.183333333333334,
       "raised": 1,
       "isFinalFlag": true
     },
@@ -750,7 +834,7 @@
     {
       "name": "level 3: the flight crossed the gap",
       "pass": true,
-      "details": "standing at x = 23.23"
+      "details": "standing at x = 22.95"
     },
     {
       "name": "level 3's flag no longer ends the game",
@@ -798,7 +882,7 @@
     {
       "name": "one thrust from further than the club reaches tears the enemy, and the stick man is not struck",
       "pass": true,
-      "details": "J pressed with the two 2.09 m apart"
+      "details": "J pressed with the two 1.97 m apart"
     },
     {
       "name": "level 4's flag is reached, with the torn enemy off the sheet, and the game is over",

@@ -11,7 +11,7 @@ fi
 mkdir -p proof
 status=0
 # List your scripts here, in the order they should run.
-for script in 01-the-whole-game-ends-at-level-4 02-without-the-spear 03-what-he-arrives-holding; do
+for script in 01-the-whole-game-ends-at-level-4 02-without-the-spear 03-what-the-stick-man-arrives-holding; do
   echo
   echo "=== $script ==="
   # Console output is proof too: keep machine paths out of it, like writeProof does.

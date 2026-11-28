@@ -76,7 +76,7 @@ try {
   results.push(
     check(
       'level 3: the flight crossed the gap',
-      landed.level === 3 && landed.stickMan.feet.x > 19,
+      landed.level === 3 && landed.stickMan.feet.x > landed.floor[1].start.x,
       `standing at x = ${landed.stickMan.feet.x.toFixed(2)}`,
     ),
   );
@@ -122,7 +122,9 @@ try {
   results.push(
     check(
       'a note on the sheet says what the spear is good for, without naming a key',
-      arrived.notes.length === 1 && /spear/.test(arrived.notes[0].words),
+      arrived.notes.length === 1 &&
+        /spear/.test(arrived.notes[0].words) &&
+        !/\b(key|press|arrow|space|enter|[b-z])\b/i.test(arrived.notes[0].words),
       arrived.notes.map((note) => note.words).join(' | '),
     ),
   );
@@ -170,7 +172,7 @@ try {
   );
 
   const apartAtThrust = await walkAndThrustAtEnemy(page);
-  await until(page, () => window.__game.getEnemies()[0]?.torn !== null);
+  await until(page, () => (window.__game.getEnemies()[0]?.torn ?? null) !== null);
   await page.keyboard.up('ArrowRight');
   await waitSimSeconds(page, 0.25);
   await shoot(page, '01-f-the-enemy-is-torn.png');

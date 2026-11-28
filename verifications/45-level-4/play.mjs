@@ -66,7 +66,8 @@ export function readGame(page) {
       level: api.level.id,
       levelName: api.level.name,
       levelStart: api.level.start,
-      level4Post: api.level.enemies?.[0]?.position.x ?? null,
+      floor: api.level.floor,
+      enemyPost: api.level.enemies?.[0]?.position.x ?? null,
       stickMan: api.getStickMan(),
       flag: api.getFlag(),
       ending: api.getEnding(),
@@ -139,7 +140,7 @@ export function shoot(page, name) {
   return page.screenshot({ path: path.join(PROOF, name) });
 }
 
-/** Holds → until the letter can be read, reads it and puts it away. Gives what was read. */
+/** Holds → until the letter can be read and reads it. Gives the game with the letter held up. */
 export async function readLetterAhead(page) {
   await holdUntil(page, 'ArrowRight', () => window.__game.getInteraction() === 'read');
   await press(page, 'k');

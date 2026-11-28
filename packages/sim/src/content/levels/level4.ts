@@ -9,13 +9,14 @@ import type { Level } from './types';
  * the enemy's sight: the stick man has the spear in its hand before the enemy comes for it. The
  * enemy's post is the middle of the stretch it guards; the floor between the letter and that
  * stretch is the room the stick man has to back away in, and a note there says what the spear is
- * good for. The flag is far enough behind the stretch
- * that the halves of a torn enemy have fallen off the sheet before the stick man reaches it.
+ * good for. The flag is far enough behind the stretch that the halves of a torn enemy have fallen
+ * off the sheet before the stick man reaches it.
  *
  * There is no gap, so an airplane folded here by a stick man that kept the fold from level 3 flies
- * nowhere: a new sheet falls for the spear. Without the spear there is one way past, and it is
- * narrow: make the enemy swing at nothing and jump over it while it lifts its club
- * (`level4.test.ts` holds how much time that leaves).
+ * nowhere: a new sheet falls for the spear. Without the spear there is one way past, and it takes
+ * two things done right: make the enemy swing at nothing, then jump over it while it lifts its
+ * club (`level4.test.ts` holds how much time that leaves, and that a jump on a straight run never
+ * clears it).
  */
 export const level4: Level = {
   id: 4,

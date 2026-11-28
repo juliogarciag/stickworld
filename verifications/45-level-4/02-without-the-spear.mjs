@@ -32,22 +32,27 @@ try {
   // Walking at it, past the letter, with nothing in hand.
   await page.keyboard.down('ArrowRight');
   await until(page, () => window.__game.getEnemies()[0].action === 'windingUp');
-  await shoot(page, '02-a-the-club-goes-back.png');
-  await until(page, () => window.__game.getStickMan().action === 'struck');
+  // What the sim has on the frame the stick man is struck, read in that frame: a screenshot takes
+  // long enough for the level to start again before a second look.
+  const seenStruck = await until(page, () => {
+    const api = window.__game;
+    const stickMan = api.getStickMan();
+    const isStruck = stickMan.action === 'struck';
+    return isStruck ? { stickMan, flag: api.getFlag(), enemyPost: api.level.enemies[0].position.x } : false;
+  });
   await page.keyboard.up('ArrowRight');
-  const struck = await readGame(page);
-  await waitSimSeconds(page, 0.5);
-  await shoot(page, '02-b-struck-down.png');
+  const struck = await seenStruck.jsonValue();
+  await shoot(page, '02-a-struck-down.png');
   results.push(
     check(
       'walking at the enemy without the spear, the stick man is struck down before its post',
       struck.stickMan.action === 'struck' &&
-        struck.stickMan.feet.x < struck.level4Post &&
+        struck.stickMan.feet.x < struck.enemyPost &&
         struck.flag.isReached === false,
-      `struck at x = ${struck.stickMan.feet.x.toFixed(2)}, the post is at ${struck.level4Post}`,
+      `struck at x = ${struck.stickMan.feet.x.toFixed(2)}, the post is at ${struck.enemyPost}`,
     ),
   );
-  await until(page, () => window.__game.getStickMan().action !== 'struck');
+  await until(page, () => window.__game.getStickMan().action === 'standing');
   const again = await readGame(page);
   results.push(
     check(
@@ -55,7 +60,7 @@ try {
       again.level === 4 &&
         again.stickMan.feet.x === again.levelStart.x &&
         again.letter !== null &&
-        again.enemies[0].position.x === again.level4Post,
+        again.enemies[0].position.x === again.enemyPost,
       `at x = ${again.stickMan.feet.x}`,
     ),
   );

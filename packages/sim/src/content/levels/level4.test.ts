@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Command } from '../../core/commands';
 import { createSim } from '../../core/create';
 import type { Sim, SimHandle } from '../../core/sim';
-import { getAirplane } from '../../features/airplane/view';
+import { getAirplane, getFlyingHint } from '../../features/airplane/view';
 import { PAPER_AIRPLANE_RECIPE_ID, SPEAR_RECIPE_ID } from '../../features/crafting/defs';
 import { getCrafting } from '../../features/crafting/view';
 import { clubEnemyDef } from '../../features/enemy/clubEnemy/defs';
@@ -34,14 +34,17 @@ describe('level 4', () => {
 
   it('has the letter out of the enemy’s sight, room to back away in before the stretch it guards, and the flag far enough behind it for a torn enemy to be gone', () => {
     // The enemy at its post does not see the stick man that reads the letter.
-    expect(POST.x - LETTER_AT.x).toBeGreaterThan(clubEnemyDef.sightDistance + 2);
+    expect(POST.x - LETTER_AT.x).toBeGreaterThan(clubEnemyDef.sightDistance + SIGHT_MARGIN);
     // From the letter to where the enemy can come is further than its club and the spear reach.
     expect(STRETCH.start - LETTER_AT.x).toBeGreaterThan(2 * SPEAR.reach);
-    // Wherever in its stretch it is torn, its halves are off the sheet before the flag is reached.
+    // Wherever in its stretch it is torn by a stick man that comes from the start, its halves are
+    // off the sheet before the flag is reached.
     const secondsTorn = ENEMY.tearSeconds + ENEMY.lieSeconds + ENEMY.leaveSeconds;
     expect((FLAG_AT.x - STRETCH.end) / PLAYER.walkSpeed).toBeGreaterThan(secondsTorn);
-    // The letter is not read in the sheet's first seconds, over the level's name.
-    expect((LETTER_AT.x - level4.start.x) / PLAYER.walkSpeed).toBeGreaterThan(1.5);
+    // The letter is not read while the level's name is still being written above the start.
+    expect((LETTER_AT.x - level4.start.x) / PLAYER.walkSpeed).toBeGreaterThan(
+      SECONDS_BEFORE_LETTER,
+    );
   });
 
   it('is finished the intended way: the stick man reads the letter, rolls the paper into the spear, tears the enemy that comes for it and walks to the flag, which ends the game', () => {
@@ -80,7 +83,7 @@ describe('level 4', () => {
     expect(getGame(sim)).toEqual({ isOver: true, isPlayAgainOffered: false });
   });
 
-  it.each(ARRIVALS)(
+  it.each(buildArrivals())(
     'reads the same for the stick man that comes from level 3 with %s: the letter gives a sheet for the spear, the airplane is the other thing to make, and the spear gets it to the flag',
     (_, arrive, slotOnArrival) => {
       const sim = createSim({ level: 3 }) as Sim;
@@ -89,6 +92,7 @@ describe('level 4', () => {
       expect(getItemSlots(sim)[0]!.itemDefId).toBe(slotOnArrival);
       expect(getAirplane(sim)).toBeUndefined();
       // With no gap on the sheet, nothing says to take an airplane to an edge.
+      expect(getFlyingHint(sim)).toBeNull();
       walkTo(sim, LETTER_AT.x);
       sim.step([INTERACT]);
       sim.step([INTERACT]);
@@ -231,9 +235,9 @@ describe('level 4', () => {
     }
     expect(getGame(sim)).toEqual({ isOver: true, isPlayAgainOffered: true });
     expect(getStickMan(sim).action).toBe('standing');
-    // Neither key has a use after the end: the spear is not thrust under the flag.
+    // The spear is not thrust under the flag: J has no use after the end. (That K has none with
+    // something in reach is held on level 3, where an airplane can lie beside the flag.)
     expect(getItemUse(sim)).toBeNull();
-    expect(getInteraction(sim)).toBeNull();
 
     // Holding a walk key for as long as the stick man likes, jumping all the way, the stick man
     // ends up at the end of the line and not past it.
@@ -285,6 +289,13 @@ const LETTER_AT = level4.placements.find(
   (placement) => placement.defId === SPEAR_LETTER_ID,
 )!.position;
 const FLAG_AT = level4.placements.find((placement) => placement.defId === FLAG_DEF_ID)!.position;
+/** How much further from the letter than it sees the enemy's post has to be, in metres. */
+const SIGHT_MARGIN = 2;
+/**
+ * The least the walk from the start to the letter takes, in seconds: about how long the view takes
+ * to write the level's name over where the stick man starts, which the sim cannot ask it.
+ */
+const SECONDS_BEFORE_LETTER = 1.5;
 /** The enemy's post, and the stretch of floor it guards and does not leave. */
 const POST = level4.enemies![0]!.position;
 const STRETCH = {
@@ -304,27 +315,29 @@ function readLevel3Letter(sim: SimHandle): void {
  * What the stick man may hold when level 3 is behind it, each as what it does on level 3 before
  * level 4 starts, and what is in its slot when it does. It knows the airplane in every case.
  */
-const ARRIVALS: readonly (readonly [string, (sim: SimHandle) => void, number | null])[] = [
-  ['the paper', readLevel3Letter, PAPER_ITEM_ID],
-  [
-    'an airplane in its slot',
-    (sim) => {
-      readLevel3Letter(sim);
-      sim.step([USE_ITEM]);
-    },
-    AIRPLANE_ITEM_ID,
-  ],
-  [
-    'nothing, the airplane it flew left on the floor',
-    (sim) => {
-      readLevel3Letter(sim);
-      sim.step([USE_ITEM]);
-      sim.step([USE_ITEM]);
-      expect(getAirplane(sim)).toMatchObject({ state: 'resting' });
-    },
-    null,
-  ],
-];
+function buildArrivals(): (readonly [string, (sim: SimHandle) => void, number | null])[] {
+  return [
+    ['the paper', readLevel3Letter, PAPER_ITEM_ID],
+    [
+      'an airplane in its slot',
+      (sim) => {
+        readLevel3Letter(sim);
+        sim.step([USE_ITEM]);
+      },
+      AIRPLANE_ITEM_ID,
+    ],
+    [
+      'nothing, the airplane it flew left on the floor',
+      (sim) => {
+        readLevel3Letter(sim);
+        sim.step([USE_ITEM]);
+        sim.step([USE_ITEM]);
+        expect(getAirplane(sim)).toMatchObject({ state: 'resting' });
+      },
+      null,
+    ],
+  ];
+}
 
 /**
  * After the enemy has swung at nothing and the stick man has started back in, the ticks on which a

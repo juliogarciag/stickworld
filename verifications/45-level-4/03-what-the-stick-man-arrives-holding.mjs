@@ -167,7 +167,7 @@ try {
 }
 
 report.results = results;
-writeProof('03-what-he-arrives-holding.json', report);
+writeProof('03-what-the-stick-man-arrives-holding.json', report);
 process.exit(summarize(results) ? 0 : 1);
 
 // ---- Helpers ----
