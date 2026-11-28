@@ -1,0 +1,12 @@
+PASS  dev server up, started by this run
+PASS  with the paper: level 4 starts with it in the slot, and J would fold the one thing it knows  (holding paper; J makes paper airplane)
+PASS  with the paper: after the letter the same sheet is for the spear, the airplane one switch away  (J makes spear; L paper airplane)
+PASS  L switches what J makes, and J then folds an airplane; nothing says to take it to an edge  (after L, J makes paper airplane; then holding paper airplane, hint null)
+PASS  a new sheet fell where the stick man stands; picked up, it takes the place of the airplane and is for the spear  (holding paper; J makes spear)
+PASS  with the paper: the spear gets the stick man to the flag and the game is over
+PASS  with an airplane: level 4 starts with it in the slot, and nothing says to take it to an edge  (holding paper airplane; J would place; hint null)
+PASS  with an airplane: the sheet the letter gives takes its place in the one slot, and is for the spear  (holding paper; J makes spear)
+PASS  with an airplane: the spear gets the stick man to the flag and the game is over
+PASS  no page errors
+
+ALL 10 CHECKS PASSED

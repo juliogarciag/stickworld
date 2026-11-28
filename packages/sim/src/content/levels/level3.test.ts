@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Command } from '../../core/commands';
 import { createSim } from '../../core/create';
-import type { Sim, SimHandle } from '../../core/sim';
+import type { SimHandle } from '../../core/sim';
 import { AIRPLANE } from '../../features/airplane/defs';
 import { getAirplane } from '../../features/airplane/view';
+import { PAPER_AIRPLANE_RECIPE_ID } from '../../features/crafting/defs';
 import { getCrafting } from '../../features/crafting/view';
 import { FLAG_DEF_ID, LEVEL_END } from '../../features/flag/defs';
 import { getFlag } from '../../features/flag/view';
-import { GAME_END } from '../../features/game/defs';
 import { getGame } from '../../features/game/view';
 import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID } from '../../features/inventory/defs';
 import { getItemSlots } from '../../features/inventory/view';
@@ -16,10 +16,10 @@ import { getFallenItem, getLetter } from '../../features/letter/view';
 import { PLAYER } from '../../features/player/defs';
 import { getStickMan } from '../../features/player/view';
 import { getInteraction } from '../../features/world/view';
-import { STICK_MAN_HEIGHT, STICK_MAN_WIDTH, TICK_RATE } from '../tuning';
-import { levels } from './index';
+import { STICK_MAN_HEIGHT, TICK_RATE } from '../tuning';
 import { level2 } from './level2';
 import { level3 } from './level3';
+import { level4 } from './level4';
 
 describe('level 3', () => {
   it('has a gap several jumps long, with the flag on the far side and the letter just in front of the start', () => {
@@ -168,7 +168,7 @@ describe('level 3', () => {
     expect(getLetter(sim)).toBeUndefined();
   });
 
-  it('is finished the intended way: the stick man boards the airplane on the edge, climbs for a moment, glides across, lands and walks to the flag, which ends the game', () => {
+  it('is finished the intended way: the stick man boards the airplane on the edge, climbs for a moment, glides across, lands and walks to the flag, and level 4 starts with the airplane left behind', () => {
     const sim = createSim({ level: 3 });
     putAirplaneOnEdge(sim);
     expect(getInteraction(sim)).toBe('board');
@@ -187,73 +187,59 @@ describe('level 3', () => {
     expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: { y: 0 } });
     expect(getStickMan(sim).feet.x).toBeGreaterThan(GAP.end);
     expect(getAirplane(sim)).toMatchObject({ state: 'resting', position: getStickMan(sim).feet });
-    expect(getFlag(sim)).toMatchObject({ isReached: false, isFinalFlag: true });
+    expect(getFlag(sim)).toMatchObject({ isReached: false, isFinalFlag: false });
 
     walkUntilFlagIsReached(sim);
-    // No level follows: the game is over. The stick man stays where it is, cheering, until playing
-    // again is offered.
-    const stoodAt = getStickMan(sim).feet;
-    for (let tick = 0; tick < Math.round(GAME_END.playAgainAfter * TICK_RATE) - 5; tick += 1) {
-      sim.step([WALK_RIGHT_AT_0.command]);
-    }
     expect(sim.level).toBe(3);
-    expect(getFlag(sim)).toMatchObject({ isReached: true, raised: 1, isFinalFlag: true });
-    expect(getStickMan(sim)).toMatchObject({ action: 'cheering', feet: stoodAt });
-    expect(getGame(sim)).toEqual({ isOver: true, isPlayAgainOffered: false });
+    expect(getGame(sim)).toEqual({ isOver: false, isPlayAgainOffered: false });
+    for (
+      let tick = 0;
+      tick < Math.ceil(LEVEL_END.pauseBeforeNextLevel * TICK_RATE) + 1;
+      tick += 1
+    ) {
+      sim.step();
+    }
+    // The airplane the stick man came in lay on the floor and stays on the sheet that is turned:
+    // level 4 starts with nothing in the slot, and with the fold known.
+    expect(sim.level).toBe(4);
+    expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: level4.start });
+    expect(getAirplane(sim)).toBeUndefined();
+    expect(getItemSlots(sim)).toMatchObject([{ slot: 1, itemDefId: null }]);
+    expect(getCrafting(sim).knownRecipes.map((recipe) => recipe.defId)).toEqual([
+      PAPER_AIRPLANE_RECIPE_ID,
+    ]);
   });
 
-  it('is not a dead end: after the end the stick man walks and jumps about on the far side, cannot leave it, and playing again starts the game over', () => {
+  it('gives neither key a use under its flag: the airplane the stick man came in, carried to the flag and put down beside it, is in reach and stays where it lies', () => {
     const sim = createSim({ level: 3 });
     putAirplaneOnEdge(sim);
     sim.step([INTERACT]);
     playFlight(sim, makeClimbFor(CLIMB_THAT_CROSSES.start + 8));
-    walkUntilFlagIsReached(sim);
-    sim.step([{ type: 'game/playAgain' }]);
-    expect(sim.level).toBe(3);
-    for (let tick = 0; tick < Math.round(GAME_END.playAgainAfter * TICK_RATE) + 1; tick += 1) {
+    // Lifted, carried to a step before the flag and put down there, between the stick man and it.
+    sim.step([INTERACT]);
+    expect(getStickMan(sim).isCarrying).toBe(true);
+    // From further left, so that it faces the flag wherever the flight came down.
+    walkTo(sim, FLAG_AT.x - 3 * AIRPLANE.putDownAhead);
+    walkTo(sim, FLAG_AT.x - 2 * AIRPLANE.putDownAhead);
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)).toMatchObject({ state: 'resting' });
+
+    sim.step([WALK_RIGHT_AT_0.command]);
+    let interactionBeforeFlag = getInteraction(sim);
+    for (let tick = 0; tick < 3 * TICK_RATE && !getFlag(sim)!.isReached; tick += 1) {
+      interactionBeforeFlag = getInteraction(sim);
       sim.step();
     }
-    expect(getGame(sim)).toEqual({ isOver: true, isPlayAgainOffered: true });
-    expect(getStickMan(sim).action).toBe('standing');
-
-    // Holding a walk key for as long as the stick man likes, jumping all the way, the stick man
-    // ends up at the end of the line and not past it.
-    const farSide = level3.floor[1]!;
-    for (const [direction, end] of [
-      [1, farSide.end.x],
-      [-1, farSide.start.x],
-    ] as const) {
-      sim.step([{ type: 'player/walk', direction }]);
-      const actions = new Set<string>();
-      for (let tick = 0; tick < 12 * TICK_RATE; tick += 1) {
-        sim.step(tick % 40 === 0 ? [{ type: 'player/jump' }] : []);
-        actions.add(getStickMan(sim).action);
-        expect(getStickMan(sim).feet.y).toBeLessThanOrEqual(0);
-      }
-      expect([...actions].sort()).toEqual(['jumping', 'walking']);
-      expect(Math.abs(getStickMan(sim).feet.x - end)).toBeCloseTo(STICK_MAN_WIDTH / 2, 9);
-      expect(sim.level).toBe(3);
-      expect(getFlag(sim)!.isReached).toBe(true);
-    }
-
-    // Neither key has a use after the end: the airplane the stick man came in stays where it lies.
-    walkTo(sim, getAirplane(sim)!.position.x);
+    // One tick before the flag was reached the key would have lifted the airplane; now it would
+    // not, and pressing both keys changes nothing about it.
+    expect(getFlag(sim)!.isReached).toBe(true);
+    expect(interactionBeforeFlag).toBe('lift');
     expect(getInteraction(sim)).toBeNull();
     expect(getItemUse(sim)).toBeNull();
-
-    sim.step([{ type: 'game/playAgain' }]);
-    expect(sim.level).toBe(1);
-    expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: levels[0]!.start });
-    expect(getGame(sim)).toEqual({ isOver: false, isPlayAgainOffered: false });
-    // Nothing is kept from the game before: no item, and the fold is not known.
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: null, isSelected: false }]);
-    expect(getCrafting(sim).knownRecipes).toEqual([]);
-    expect(getAirplane(sim)).toBeUndefined();
-    // The letter the stick man read in the game before is not remembered: on level 3 it lies there
-    // again.
-    (sim as Sim).startLevel(3);
-    expect(getLetter(sim)).toMatchObject({ isBeingRead: false });
-    expect(getItemSlots(sim)[0]?.itemDefId).toBeNull();
+    const airplane = getAirplane(sim);
+    sim.step([INTERACT, USE_ITEM]);
+    expect(getAirplane(sim)).toEqual(airplane);
+    expect(getStickMan(sim)).toMatchObject({ action: 'cheering', isCarrying: false });
   });
 
   it("is tried again without the chores: after a flight is lost the level starts again with the airplane in the stick man's hand, and a retry is walk, set down, board", () => {
@@ -385,7 +371,7 @@ describe('level 3', () => {
     saved.step([INTERACT]);
     const jumpAtTick = ticksToFarEdge - Math.round(JUMPS_OUT_BEFORE_EDGE * TICK_RATE);
     let jumpedFrom: { x: number; y: number } | undefined;
-    for (let tick = 0; tick < 6 * TICK_RATE; tick += 1) {
+    for (let tick = 0; tick < 6 * TICK_RATE && !getFlag(saved)!.isReached; tick += 1) {
       if (tick === jumpAtTick) {
         jumpedFrom = getStickMan(saved).feet;
       }

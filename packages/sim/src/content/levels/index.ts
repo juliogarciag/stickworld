@@ -2,13 +2,14 @@ import { clubYard } from './clubYard';
 import { level1 } from './level1';
 import { level2 } from './level2';
 import { level3 } from './level3';
+import { level4 } from './level4';
 import type { Level } from './types';
 
 /**
  * Every level, in the order they are played. Add a new level by adding one line here; the level
  * itself is a new file next to this one.
  */
-export const levels: readonly Level[] = [level1, level2, level3];
+export const levels: readonly Level[] = [level1, level2, level3, level4];
 
 /**
  * Levels that are not part of the game: no level leads to one and its flag leads nowhere. Each is

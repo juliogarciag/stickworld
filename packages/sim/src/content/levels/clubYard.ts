@@ -4,14 +4,16 @@ import { SPEAR_LETTER_ID } from '../../features/letter/defs';
 import type { Level } from './types';
 
 /**
- * A yard to try the club enemy and the spear in, before the level they are for exists (#45): one
- * floor line, the letter about the spear near the start, out of the enemy's sight, the enemy at
- * its post in the middle of the stretch it guards, and a flag behind it. It is not part
- * of the game (`practiceLevels`): its flag leads nowhere, so the stick man who reaches it cheers
- * under it, deaf to the keys, until the level is loaded again. Walking into the enemy's reach gets
- * the stick man struck down. There are two ways to the flag: read the letter, roll the paper
- * and thrust the spear at the enemy from further than its club reaches; or, without the spear,
- * make it swing at nothing and jump over it while it lifts its club (`clubYard.test.ts`).
+ * A yard to try the club enemy and the spear in. It was made before the level they are for
+ * existed, and is kept now that level 4 does: the `enemy`, `spear` and `letter` features' own
+ * tests play on it, so level 4's layout can change without rewriting them. One floor line, the
+ * letter about the spear near the start, out of the enemy's sight, the enemy at its post in the
+ * middle of the stretch it guards, and a flag behind it. It is not part of the game
+ * (`practiceLevels`): its flag leads nowhere, so the stick man who reaches it cheers under it,
+ * deaf to the keys, until the level is loaded again. Walking into the enemy's reach gets the stick
+ * man struck down. There are two ways to the flag: read the letter, roll the paper and thrust the
+ * spear at the enemy from further than its club reaches; or, without the spear, make it swing at
+ * nothing and jump over it while it lifts its club (`clubYard.test.ts`).
  */
 export const clubYard: Level = {
   id: 900,

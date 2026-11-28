@@ -298,8 +298,12 @@ describe('landing', () => {
     }
     expect(hasPassedFlagSeated).toBe(true);
     expect(getStickMan(sim).action).toBe('standing');
-    walkTo(sim, flag.position.x);
+    // It came to a stop within the flag's reach: on its feet, the next tick reaches it. No walk to
+    // the flag here: under a reached flag it does not walk, and the next level starts a moment on.
+    expect(Math.abs(getStickMan(sim).feet.x - flag.position.x)).toBeLessThanOrEqual(flagDef.reach);
+    sim.step();
     expect(getFlag(sim)!.isReached).toBe(true);
+    expect(sim.level).toBe(level3.id);
   });
 });
 
