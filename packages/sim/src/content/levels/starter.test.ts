@@ -621,8 +621,10 @@ const CLIMB_THAT_CROSSES = { start: 14, end: 33 };
 /**
  * After the enemy has swung at nothing and the stick man has started back in, the ticks on which a
  * jump clears it, counted from the tick the stick man starts walking back: from `start` to `end`.
+ * Either end moves by a tick with where exactly the stick man stood when it turned back, which
+ * moves with the floor in front of the enemy: a level laid out anew may shift them by one.
  */
-const JUMP_THAT_CLEARS = { start: 41, end: 90 };
+const JUMP_THAT_CLEARS = { start: 42, end: 90 };
 /** Every tick tried for that jump: from the stick man starting back until it is at the body. */
 const TICKS_BACK_IN = Array.from({ length: 120 }, (_, tick) => tick);
 /** Every wait tried between the end of the swing and going back in, in ticks. */
@@ -631,7 +633,7 @@ const WAITS = Array.from({ length: 81 }, (_, ticks) => ticks);
  * The longest the stick man may stand still after the club has come down, in ticks, and still get
  * past, jumping as early as clears the enemy.
  */
-const LONGEST_WAIT_THAT_PASSES = 46;
+const LONGEST_WAIT_THAT_PASSES = 45;
 
 function createSim(): Sim {
   return new Sim({ features, start: { seed: 1, level: starter.id } });

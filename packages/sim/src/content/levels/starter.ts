@@ -6,7 +6,8 @@ import type { Level } from './types';
 /**
  * The Starter level: everything the game has, taught in one go on one sheet, from left to right.
  *
- * - A stretch to walk, with the game's name over it and a note about walking.
+ * - A stretch to walk, with the game's name over it and a note about walking: long enough that
+ *   the note about jumping is not on the screen yet when the level starts.
  * - Two gaps to jump, with a note about jumping before the first: a small one that any jump
  *   clears, then a larger one that asks for the key to be held and the jump to start near the
  *   edge (`starter.test.ts` holds how near).
@@ -31,22 +32,22 @@ export const starter: Level = {
   id: 5,
   name: 'Starter',
   floor: [
-    { start: { x: 0, y: 0 }, end: { x: 9, y: 0 } },
-    { start: { x: 9.8, y: 0 }, end: { x: 14, y: 0 } },
-    { start: { x: 15.5, y: 0 }, end: { x: 25, y: 0 } },
-    { start: { x: 33, y: 0 }, end: { x: 71, y: 0 } },
+    { start: { x: 0, y: 0 }, end: { x: 13, y: 0 } },
+    { start: { x: 13.8, y: 0 }, end: { x: 18, y: 0 } },
+    { start: { x: 19.5, y: 0 }, end: { x: 29, y: 0 } },
+    { start: { x: 37, y: 0 }, end: { x: 75, y: 0 } },
   ],
   start: { x: 2, y: 0 },
   placements: [
-    { defId: AIRPLANE_LETTER_ID, position: { x: 18.5, y: 0 } },
-    { defId: SPEAR_LETTER_ID, position: { x: 40, y: 0 } },
-    { defId: FLAG_DEF_ID, position: { x: 68, y: 0 } },
+    { defId: AIRPLANE_LETTER_ID, position: { x: 22.5, y: 0 } },
+    { defId: SPEAR_LETTER_ID, position: { x: 44, y: 0 } },
+    { defId: FLAG_DEF_ID, position: { x: 72, y: 0 } },
   ],
-  enemies: [{ defId: CLUB_ENEMY_ID, position: { x: 57, y: 0 } }],
+  enemies: [{ defId: CLUB_ENEMY_ID, position: { x: 61, y: 0 } }],
   notes: [
     { position: { x: 2, y: -5.4 }, words: 'Stickworld', isTitle: true },
     { position: { x: 2.2, y: -2.5 }, words: 'walk', topic: 'walking', rubbedOutPast: 4.2 },
-    { position: { x: 8, y: -2.5 }, words: 'jump', topic: 'jumping', rubbedOutPast: 9.8 },
-    { position: { x: 46, y: -2.5 }, words: 'a spear is longer than a club' },
+    { position: { x: 12.6, y: -2.5 }, words: 'jump', topic: 'jumping', rubbedOutPast: 13.8 },
+    { position: { x: 50, y: -2.5 }, words: 'a spear is longer than a club' },
   ],
 };
