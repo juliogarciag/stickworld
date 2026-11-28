@@ -44,6 +44,7 @@ import {
   getStickMan,
 } from '@stickworld/sim';
 import type Phaser from 'phaser';
+import type { FrameRateReading } from './frameRate';
 import { getItemSlotBox, type Rectangle } from './hud/itemSlots';
 import { MAX_FRAME_SECONDS } from './loop/frameSeconds';
 import type { GameLoop } from './loop/GameLoop';
@@ -77,6 +78,12 @@ export interface GameDebugApi {
    * is dropped, not played.
    */
   readonly maxFrameSeconds: number;
+  /**
+   * The frames a second the game drew over the last window measured (half a second, or more when
+   * frames are slow), as the reading in the movement panel's title bar has them before rounding,
+   * or null until the first window was measured.
+   */
+  getFramesPerSecond(): number | null;
   takeSnapshot(): SimSnapshot;
   hash(): string;
   /** The level camera right now, or undefined until the level scene runs. */
@@ -201,6 +208,7 @@ export function exposeDebugApi(sources: {
   loop: GameLoop;
   game: Phaser.Game;
   pageTurn: PageTurn;
+  frameRate: FrameRateReading;
 }): void {
   const getCameraOf = (scene: string): CameraView | undefined => {
     if (!sources.game.scene.isActive(scene)) {
@@ -223,6 +231,7 @@ export function exposeDebugApi(sources: {
     stickManHeight: STICK_MAN_HEIGHT,
     stickManWidth: STICK_MAN_WIDTH,
     maxFrameSeconds: MAX_FRAME_SECONDS,
+    getFramesPerSecond: () => sources.frameRate.getFramesPerSecond(),
     takeSnapshot: () => sources.loop.sim.takeSnapshot(),
     hash: () => hashSnapshot(sources.loop.sim.takeSnapshot()),
     getCamera: () => getCameraOf(LEVEL_SCENE),

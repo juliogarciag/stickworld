@@ -1,0 +1,57 @@
+{
+  "build": "packages/client build: (!) Some chunks are larger than 500 kB after minification. Consider: | packages/client build: - Using dynamic import() to code-split the application | packages/client build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting | packages/client build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit. | packages/client build: Done",
+  "files": [
+    "dist/assets/index-DoSd2FQB.js",
+    "dist/index.html"
+  ],
+  "onThePage": {
+    "hasCanvas": true,
+    "hasReading": false,
+    "hasDebugApi": false,
+    "wordsOnThePage": "",
+    "elementsBesideTheGame": []
+  },
+  "results": [
+    {
+      "name": "every mark searched for is in the source",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "pnpm build wrote a bundle",
+      "pass": true,
+      "details": "dist/assets/index-DoSd2FQB.js, dist/index.html"
+    },
+    {
+      "name": "no file of the bundle has a mark of the reading",
+      "pass": true,
+      "details": "2 files searched for 4 marks"
+    },
+    {
+      "name": "the same search finds what the bundle does have",
+      "pass": true
+    },
+    {
+      "name": "the production bundle is served, by this run",
+      "pass": true
+    },
+    {
+      "name": "the game is on the page",
+      "pass": true
+    },
+    {
+      "name": "no reading is on the page",
+      "pass": true,
+      "details": "{\"hasCanvas\":true,\"hasReading\":false,\"hasDebugApi\":false,\"wordsOnThePage\":\"\",\"elementsBesideTheGame\":[]}"
+    },
+    {
+      "name": "nor is window.__game",
+      "pass": true
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "details": ""
+    }
+  ]
+}

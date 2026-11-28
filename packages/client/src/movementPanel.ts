@@ -7,6 +7,7 @@ import {
   type SimHandle,
 } from '@stickworld/sim';
 import GUI from 'lil-gui';
+import { MOVEMENT_PANEL_WIDTH } from './devCorner';
 import type { GameLoop } from './loop/GameLoop';
 
 /**
@@ -33,7 +34,7 @@ export function showMovementPanel(loop: GameLoop): void {
     keep(chosen);
   };
 
-  const panel = new GUI({ title: 'Movement (dev)', width: 280 });
+  const panel = new GUI({ title: 'Movement (dev)', width: MOVEMENT_PANEL_WIDTH });
   panel.domElement.style.left = '0';
   panel.domElement.style.right = 'auto';
   // The game's keys are read from the window: pressed in the panel, they are the panel's and do not

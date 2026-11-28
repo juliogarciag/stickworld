@@ -1,0 +1,22 @@
+PASS  dev server up, started by this run
+PASS  a reading is on the page  ("-- fps")
+PASS  it shows the frames a second the debug API gives, rounded  (page "10 fps", getFramesPerSecond() 9.9186669330409)
+PASS  at full speed the reading is the rate the browser draws at  (reading 28.7, browser 28.2)
+PASS  slowed down, the reading drops with the browser  (reading 12.0, browser 11.5)
+PASS  and comes back when the frames do  (reading 30.2, browser 27.9)
+PASS  it is within the page  ({"left":224.25,"top":0,"right":280,"bottom":25,"width":55.75,"height":25})
+PASS  it is small  (56 x 25 CSS pixels)
+PASS  there are item slots to be clear of, and it is clear of each  (slots [{"left":900,"top":24,"right":936,"bottom":60}])
+PASS  it is inside the movement panel's title bar while the panel is shut  (title bar {"left":0,"top":0,"right":280,"bottom":25,"width":280,"height":25})
+PASS  a click is not its own  (pointer-events: none)
+PASS  a click on it opens the panel under it, and it is still inside the title bar  (panel {"left":0,"top":0,"right":280,"bottom":317,"width":280,"height":317})
+PASS  with a letter held up, the game draws nothing where the reading is  (0 pencil pixels of 1400)
+PASS  and the same count does find the pencil of the letter in the middle of the page  (198 pencil pixels of 1400)
+PASS  the level's camera has moved and pulled back  (zoom 0.436 -> 0.366, scrollX -100 -> 926)
+PASS  in the narrower window too it is clear of the item slots  (slots [{"left":540,"top":24,"right":576,"bottom":60}])
+PASS  the reading is where it was and as large as it was  ({"left":224.25,"top":0,"right":280,"bottom":25,"width":55.75,"height":25} -> {"left":224.25,"top":0,"right":280,"bottom":25,"width":55.75,"height":25}, font 11px)
+PASS  the sim's snapshot holds nothing about frames  (1095 characters searched)
+PASS  no file of packages/sim differs from origin/main
+PASS  no page errors
+
+ALL 20 CHECKS PASSED
