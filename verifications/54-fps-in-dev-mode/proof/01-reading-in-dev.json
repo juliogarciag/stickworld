@@ -1,0 +1,245 @@
+{
+  "atStart": {
+    "isThere": true,
+    "isVisible": true,
+    "text": "-- fps",
+    "framesPerSecond": null
+  },
+  "measured": {
+    "isThere": true,
+    "isVisible": true,
+    "text": "15 fps",
+    "framesPerSecond": 15.2062345589245
+  },
+  "atFullSpeed": {
+    "browser": 27.99300174956261,
+    "reading": 27.912199362208394
+  },
+  "slowedDown": {
+    "browser": 11.876954748353983,
+    "reading": 11.798544069764175
+  },
+  "recovered": {
+    "browser": 29.93563837820059,
+    "reading": 30.669887078291595
+  },
+  "places": {
+    "reading": {
+      "left": 288,
+      "top": 0,
+      "right": 343.359375,
+      "bottom": 24,
+      "width": 55.359375,
+      "height": 24
+    },
+    "fontSize": "12px",
+    "pointerEvents": "none",
+    "panel": {
+      "left": 0,
+      "top": 0,
+      "right": 280,
+      "bottom": 25,
+      "width": 280,
+      "height": 25
+    },
+    "itemSlots": [
+      {
+        "left": 900,
+        "top": 24,
+        "right": 936,
+        "bottom": 60
+      }
+    ],
+    "camera": {
+      "zoom": 0.5,
+      "scrollX": -280
+    }
+  },
+  "withPanelOpen": {
+    "reading": {
+      "left": 288,
+      "top": 0,
+      "right": 343.359375,
+      "bottom": 24,
+      "width": 55.359375,
+      "height": 24
+    },
+    "fontSize": "12px",
+    "pointerEvents": "none",
+    "panel": {
+      "left": 0,
+      "top": 0,
+      "right": 280,
+      "bottom": 317,
+      "width": 280,
+      "height": 317
+    },
+    "itemSlots": [
+      {
+        "left": 900,
+        "top": 24,
+        "right": 936,
+        "bottom": 60
+      }
+    ],
+    "camera": {
+      "zoom": 0.5,
+      "scrollX": -280
+    }
+  },
+  "atRest": {
+    "reading": {
+      "left": 288,
+      "top": 0,
+      "right": 343.359375,
+      "bottom": 24,
+      "width": 55.359375,
+      "height": 24
+    },
+    "fontSize": "12px",
+    "pointerEvents": "none",
+    "panel": {
+      "left": 0,
+      "top": 0,
+      "right": 280,
+      "bottom": 25,
+      "width": 280,
+      "height": 25
+    },
+    "itemSlots": [
+      {
+        "left": 540,
+        "top": 24,
+        "right": 576,
+        "bottom": 60
+      }
+    ],
+    "camera": {
+      "zoom": 0.436476555644581,
+      "scrollX": -100
+    }
+  },
+  "atTheEdge": {
+    "reading": {
+      "left": 288,
+      "top": 0,
+      "right": 343.359375,
+      "bottom": 24,
+      "width": 55.359375,
+      "height": 24
+    },
+    "fontSize": "12px",
+    "pointerEvents": "none",
+    "panel": {
+      "left": 0,
+      "top": 0,
+      "right": 280,
+      "bottom": 25,
+      "width": 280,
+      "height": 25
+    },
+    "itemSlots": [
+      {
+        "left": 540,
+        "top": 24,
+        "right": 576,
+        "bottom": 60
+      }
+    ],
+    "camera": {
+      "zoom": 0.36554490302892123,
+      "scrollX": 925.5876860281292
+    }
+  },
+  "results": [
+    {
+      "name": "dev server up, started by this run",
+      "pass": true
+    },
+    {
+      "name": "a reading is on the page",
+      "pass": true,
+      "details": "\"-- fps\""
+    },
+    {
+      "name": "it shows the frames a second the debug API gives, rounded",
+      "pass": true,
+      "details": "page \"15 fps\", getFramesPerSecond() 15.2062345589245"
+    },
+    {
+      "name": "at full speed the reading is the rate the browser draws at",
+      "pass": true,
+      "details": "reading 27.9, browser 28.0"
+    },
+    {
+      "name": "slowed down, the reading drops with the browser",
+      "pass": true,
+      "details": "reading 11.8, browser 11.9"
+    },
+    {
+      "name": "and comes back when the frames do",
+      "pass": true,
+      "details": "reading 30.7, browser 29.9"
+    },
+    {
+      "name": "it is within the page",
+      "pass": true,
+      "details": "{\"left\":288,\"top\":0,\"right\":343.359375,\"bottom\":24,\"width\":55.359375,\"height\":24}"
+    },
+    {
+      "name": "it is small",
+      "pass": true,
+      "details": "55 x 24 CSS pixels"
+    },
+    {
+      "name": "there are item slots to be clear of, and it is clear of each",
+      "pass": true,
+      "details": "slots [{\"left\":900,\"top\":24,\"right\":936,\"bottom\":60}]"
+    },
+    {
+      "name": "it is clear of the movement panel while that is shut",
+      "pass": true,
+      "details": "panel {\"left\":0,\"top\":0,\"right\":280,\"bottom\":25,\"width\":280,\"height\":25}"
+    },
+    {
+      "name": "and while it is open",
+      "pass": true,
+      "details": "panel {\"left\":0,\"top\":0,\"right\":280,\"bottom\":317,\"width\":280,\"height\":317}"
+    },
+    {
+      "name": "it is in the top half of the page: the prompts and the page number are at the bottom",
+      "pass": true,
+      "details": "bottom at 24"
+    },
+    {
+      "name": "a click where it is goes through to the game",
+      "pass": true,
+      "details": "pointer-events: none"
+    },
+    {
+      "name": "the level's camera has moved and pulled back",
+      "pass": true,
+      "details": "zoom 0.436 -> 0.366, scrollX -100 -> 926"
+    },
+    {
+      "name": "the reading is where it was and as large as it was",
+      "pass": true,
+      "details": "{\"left\":288,\"top\":0,\"right\":343.359375,\"bottom\":24,\"width\":55.359375,\"height\":24} -> {\"left\":288,\"top\":0,\"right\":343.359375,\"bottom\":24,\"width\":55.359375,\"height\":24}, font 12px"
+    },
+    {
+      "name": "the sim's snapshot holds nothing about frames",
+      "pass": true,
+      "details": "1095 characters searched"
+    },
+    {
+      "name": "no file of packages/sim differs from origin/main",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "details": ""
+    }
+  ]
+}

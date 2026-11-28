@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { createSim, getGame } from '@stickworld/sim';
 import { exposeDebugApi } from './debug';
+import { showFrameRate } from './frameRate';
 import { GameLoop } from './loop/GameLoop';
 import { createPageTurn } from './render/pageTurn';
 import { PAPER_COLOUR } from './render/paper';
@@ -42,7 +43,7 @@ function boot(): void {
   });
   keepCanvasAtWindowSize(game);
   if (import.meta.env.DEV) {
-    exposeDebugApi({ loop, game, pageTurn });
+    exposeDebugApi({ loop, game, pageTurn, frameRate: showFrameRate(game) });
     // Loaded only here, so that a production build has neither the panel nor the library that draws
     // it.
     void import('./movementPanel').then((movementPanel) => movementPanel.showMovementPanel(loop));

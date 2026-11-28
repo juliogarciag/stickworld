@@ -1,0 +1,13 @@
+PASS  every mark searched for is in the source
+(node:72001) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+PASS  pnpm build wrote a bundle  (dist/assets/index-DoSd2FQB.js, dist/index.html)
+PASS  no file of the bundle has a mark of the reading  (2 files searched for 4 marks)
+PASS  the same search finds what the bundle does have
+PASS  the production bundle is served, by this run
+PASS  the game is on the page
+PASS  no reading is on the page  ({"hasCanvas":true,"hasReading":false,"hasDebugApi":false,"wordsOnThePage":"","elementsBesideTheGame":[]})
+PASS  nor is window.__game
+PASS  no page errors
+
+ALL 9 CHECKS PASSED
