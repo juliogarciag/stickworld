@@ -1,0 +1,10 @@
+PASS  dev server up, started by this run
+PASS  walking at the enemy without the spear, the stick man is struck down before its post  (struck at x = 14.80, the post is at 17)
+PASS  the level starts again: the stick man at the start, the letter there, the enemy at its post  (at x = 2)
+PASS  a jump over the enemy while it lifts its club clears it: the stick man is never struck  (jumped 50 ticks after starting back in; over it, the enemy was recovering)
+PASS  that way reaches the flag and ends the game with the enemy still standing  (ending {"isOver":true,"isPlayAgainOffered":false})
+PASS  struck down with the spear, the stick man starts again with the spear in hand and no letter to read  (holding spear; letter gone)
+PASS  and the retry is walk, thrust, walk: the flag is reached  (J pressed with the two 1.97 m apart)
+PASS  no page errors
+
+ALL 8 CHECKS PASSED

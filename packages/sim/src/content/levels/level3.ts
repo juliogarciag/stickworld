@@ -3,7 +3,7 @@ import { AIRPLANE_LETTER_ID } from '../../features/letter/defs';
 import type { Level } from './types';
 
 /**
- * Level 3, the last: a gap far too long to jump, with the flag on the far
+ * Level 3: a gap far too long to jump, with the flag on the far
  * side. A letter just in front of the start teaches the stick man to fold its paper
  * into an airplane, which it carries to the edge, boards and flies across.
  * The gap is tuned together with the glide (`FLIGHT` in the airplane's

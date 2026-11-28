@@ -1,0 +1,19 @@
+PASS  dev server up, started by this run
+PASS  level 3: the airplane sits on the edge and K would board it  (interaction board)
+PASS  level 3: the flight crossed the gap  (standing at x = 23.23)
+PASS  level 3's flag no longer ends the game
+PASS  reaching level 3's flag does not end the game  ({"isOver":false,"isPlayAgainOffered":false})
+PASS  level 4 starts after level 3, with nothing in the slot and nothing for J to do  (level 4 "A club in the way", holding null)
+PASS  the enemy waits at its post, out of sight of the start and of the letter  (enemy waiting at x = 17)
+PASS  a note on the sheet says what the spear is good for, without naming a key  (a spear is longer than a club)
+PASS  the letter about the spear is read, and the enemy has not seen the stick man  (A sheet of paper rolled tight has a point. Roll it into a spear and thrust it at what stands in the way.)
+PASS  the letter gave a sheet of paper: J rolls a spear, and L would fold an airplane instead  (holding paper; J makes spear; L paper airplane)
+PASS  nothing tells the stick man to take an airplane to an edge: the sheet has no gap
+PASS  J rolled the paper into the spear, and J is now a thrust  (holding spear; J would thrust)
+PASS  one thrust from further than the club reaches tears the enemy, and the stick man is not struck  (J pressed with the two 2.09 m apart)
+PASS  level 4's flag is reached, with the torn enemy off the sheet, and the game is over  (ending {"isOver":true,"isPlayAgainOffered":false}, enemies 0)
+PASS  the end is written on level 4 and playing again is offered; no level followed
+PASS  Enter plays the game again from level 1 with nothing kept
+PASS  no page errors
+
+ALL 17 CHECKS PASSED

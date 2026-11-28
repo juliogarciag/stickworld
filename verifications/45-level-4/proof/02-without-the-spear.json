@@ -1,0 +1,697 @@
+{
+  "struck": {
+    "tick": 482,
+    "level": 4,
+    "levelName": "A club in the way",
+    "levelStart": {
+      "x": 2,
+      "y": 0
+    },
+    "level4Post": 17,
+    "stickMan": {
+      "feet": {
+        "x": 14.79500000000011,
+        "y": 0
+      },
+      "facing": 1,
+      "action": "struck",
+      "distanceWalked": 0,
+      "verticalSpeed": 0,
+      "horizontalSpeed": 0,
+      "isFallingOffEdge": false,
+      "walkDirectionAsked": 0,
+      "isCarrying": false,
+      "struckFor": 1.1666666666666667,
+      "struckDirection": -1
+    },
+    "flag": {
+      "position": {
+        "x": 28,
+        "y": 0
+      },
+      "height": 2.2,
+      "isReached": false,
+      "upFor": 0,
+      "raised": 0,
+      "isFinalFlag": true
+    },
+    "ending": {
+      "isOver": false,
+      "isPlayAgainOffered": false
+    },
+    "held": null,
+    "itemUse": null,
+    "wouldMake": null,
+    "couldMakeInstead": null,
+    "canSwitchItemUse": false,
+    "interaction": null,
+    "letter": {
+      "position": {
+        "x": 6,
+        "y": 0
+      },
+      "isBeingRead": false,
+      "text": "A sheet of paper rolled tight has a point. Roll it into a spear and thrust it at what stands in the way.",
+      "teaches": "spear"
+    },
+    "fallenItem": null,
+    "flyingHint": null,
+    "airplane": null,
+    "spear": null,
+    "enemies": [
+      {
+        "defId": 500,
+        "position": {
+          "x": 15.52000000000011,
+          "y": -0.1
+        },
+        "width": 0.8,
+        "height": 1.2,
+        "floatHeight": 0.1,
+        "facing": -1,
+        "guardedStretch": {
+          "start": 14,
+          "end": 20
+        },
+        "torn": null,
+        "kind": "clubEnemy",
+        "action": "recovering",
+        "progress": 0.5333333333333333,
+        "club": {
+          "shoulder": {
+            "x": 15.52000000000011,
+            "y": -0.85
+          },
+          "grip": {
+            "x": 14.995660173337283,
+            "y": -1.0160353762762513
+          },
+          "tip": {
+            "x": 14.089982290919671,
+            "y": -1.3028237534806855
+          },
+          "thickness": 0.26
+        }
+      }
+    ],
+    "notes": [
+      {
+        "position": {
+          "x": 11,
+          "y": -2.5
+        },
+        "words": "a spear is longer than a club",
+        "rubbedOutFor": null
+      }
+    ],
+    "pageTurn": null,
+    "inView": {
+      "left": 5.1950000000001095,
+      "right": 24.39500000000011,
+      "top": -7.775999999999999,
+      "bottom": 3.024000000000001
+    }
+  },
+  "again": {
+    "tick": 603,
+    "level": 4,
+    "levelName": "A club in the way",
+    "levelStart": {
+      "x": 2,
+      "y": 0
+    },
+    "level4Post": 17,
+    "stickMan": {
+      "feet": {
+        "x": 2,
+        "y": 0
+      },
+      "facing": 1,
+      "action": "standing",
+      "distanceWalked": 0,
+      "verticalSpeed": 0,
+      "horizontalSpeed": 0,
+      "isFallingOffEdge": false,
+      "walkDirectionAsked": 0,
+      "isCarrying": false,
+      "struckFor": null,
+      "struckDirection": 1
+    },
+    "flag": {
+      "position": {
+        "x": 28,
+        "y": 0
+      },
+      "height": 2.2,
+      "isReached": false,
+      "upFor": 0,
+      "raised": 0,
+      "isFinalFlag": true
+    },
+    "ending": {
+      "isOver": false,
+      "isPlayAgainOffered": false
+    },
+    "held": null,
+    "itemUse": null,
+    "wouldMake": null,
+    "couldMakeInstead": null,
+    "canSwitchItemUse": false,
+    "interaction": null,
+    "letter": {
+      "position": {
+        "x": 6,
+        "y": 0
+      },
+      "isBeingRead": false,
+      "text": "A sheet of paper rolled tight has a point. Roll it into a spear and thrust it at what stands in the way.",
+      "teaches": "spear"
+    },
+    "fallenItem": null,
+    "flyingHint": null,
+    "airplane": null,
+    "spear": null,
+    "enemies": [
+      {
+        "defId": 500,
+        "position": {
+          "x": 17,
+          "y": -0.1
+        },
+        "width": 0.8,
+        "height": 1.2,
+        "floatHeight": 0.1,
+        "facing": -1,
+        "guardedStretch": {
+          "start": 14,
+          "end": 20
+        },
+        "torn": null,
+        "kind": "clubEnemy",
+        "action": "waiting",
+        "progress": 0,
+        "club": {
+          "shoulder": {
+            "x": 17,
+            "y": -0.85
+          },
+          "grip": {
+            "x": 16.75052213321593,
+            "y": -1.3401640480337895
+          },
+          "tip": {
+            "x": 16.319605817861635,
+            "y": -2.186811040092153
+          },
+          "thickness": 0.26
+        }
+      }
+    ],
+    "notes": [
+      {
+        "position": {
+          "x": 11,
+          "y": -2.5
+        },
+        "words": "a spear is longer than a club",
+        "rubbedOutFor": null
+      }
+    ],
+    "pageTurn": null,
+    "inView": {
+      "left": -7.6,
+      "right": 11.6,
+      "top": -7.775999999999999,
+      "bottom": 3.024000000000001
+    }
+  },
+  "jumpedAfterTicks": 50,
+  "over": {
+    "tick": 1086,
+    "level": 4,
+    "levelName": "A club in the way",
+    "levelStart": {
+      "x": 2,
+      "y": 0
+    },
+    "level4Post": 17,
+    "stickMan": {
+      "feet": {
+        "x": 15.603333333333458,
+        "y": -1.97213595499958
+      },
+      "facing": 1,
+      "action": "jumping",
+      "distanceWalked": 1.7966666666666864,
+      "verticalSpeed": 1.0557280900008388,
+      "horizontalSpeed": 2.2,
+      "isFallingOffEdge": false,
+      "walkDirectionAsked": 1,
+      "isCarrying": false,
+      "struckFor": null,
+      "struckDirection": 1
+    },
+    "flag": {
+      "position": {
+        "x": 28,
+        "y": 0
+      },
+      "height": 2.2,
+      "isReached": false,
+      "upFor": 0,
+      "raised": 0,
+      "isFinalFlag": true
+    },
+    "ending": {
+      "isOver": false,
+      "isPlayAgainOffered": false
+    },
+    "held": null,
+    "itemUse": null,
+    "wouldMake": null,
+    "couldMakeInstead": null,
+    "canSwitchItemUse": false,
+    "interaction": null,
+    "letter": {
+      "position": {
+        "x": 6,
+        "y": 0
+      },
+      "isBeingRead": false,
+      "text": "A sheet of paper rolled tight has a point. Roll it into a spear and thrust it at what stands in the way.",
+      "teaches": "spear"
+    },
+    "fallenItem": null,
+    "flyingHint": null,
+    "airplane": null,
+    "spear": null,
+    "enemies": [
+      {
+        "defId": 500,
+        "position": {
+          "x": 15.52000000000011,
+          "y": -0.1
+        },
+        "width": 0.8,
+        "height": 1.2,
+        "floatHeight": 0.1,
+        "facing": -1,
+        "guardedStretch": {
+          "start": 14,
+          "end": 20
+        },
+        "torn": null,
+        "kind": "clubEnemy",
+        "action": "recovering",
+        "progress": 0.7333333333333333,
+        "club": {
+          "shoulder": {
+            "x": 15.52000000000011,
+            "y": -0.85
+          },
+          "grip": {
+            "x": 15.081046836918278,
+            "y": -1.1813911897145954
+          },
+          "tip": {
+            "x": 14.322855009776932,
+            "y": -1.7537941537670783
+          },
+          "thickness": 0.26
+        }
+      }
+    ],
+    "notes": [
+      {
+        "position": {
+          "x": 11,
+          "y": -2.5
+        },
+        "words": "a spear is longer than a club",
+        "rubbedOutFor": null
+      }
+    ],
+    "pageTurn": null,
+    "inView": {
+      "left": 6.003333333333457,
+      "right": 25.203333333333457,
+      "top": -7.775999999999999,
+      "bottom": 3.024000000000001
+    }
+  },
+  "pastIt": {
+    "tick": 1421,
+    "level": 4,
+    "levelName": "A club in the way",
+    "levelStart": {
+      "x": 2,
+      "y": 0
+    },
+    "level4Post": 17,
+    "stickMan": {
+      "feet": {
+        "x": 27.556666666666363,
+        "y": 0
+      },
+      "facing": 1,
+      "action": "cheering",
+      "distanceWalked": 0,
+      "verticalSpeed": 0,
+      "horizontalSpeed": 0,
+      "isFallingOffEdge": false,
+      "walkDirectionAsked": 0,
+      "isCarrying": false,
+      "struckFor": null,
+      "struckDirection": 1
+    },
+    "flag": {
+      "position": {
+        "x": 28,
+        "y": 0
+      },
+      "height": 2.2,
+      "isReached": true,
+      "upFor": 0,
+      "raised": 0.2777777777777778,
+      "isFinalFlag": true
+    },
+    "ending": {
+      "isOver": true,
+      "isPlayAgainOffered": false
+    },
+    "held": null,
+    "itemUse": null,
+    "wouldMake": null,
+    "couldMakeInstead": null,
+    "canSwitchItemUse": false,
+    "interaction": null,
+    "letter": {
+      "position": {
+        "x": 6,
+        "y": 0
+      },
+      "isBeingRead": false,
+      "text": "A sheet of paper rolled tight has a point. Roll it into a spear and thrust it at what stands in the way.",
+      "teaches": "spear"
+    },
+    "fallenItem": null,
+    "flyingHint": null,
+    "airplane": null,
+    "spear": null,
+    "enemies": [
+      {
+        "defId": 500,
+        "position": {
+          "x": 20,
+          "y": -0.1
+        },
+        "width": 0.8,
+        "height": 1.2,
+        "floatHeight": 0.1,
+        "facing": 1,
+        "guardedStretch": {
+          "start": 14,
+          "end": 20
+        },
+        "torn": null,
+        "kind": "clubEnemy",
+        "action": "waiting",
+        "progress": 0,
+        "club": {
+          "shoulder": {
+            "x": 20,
+            "y": -0.85
+          },
+          "grip": {
+            "x": 20.24947786678407,
+            "y": -1.3401640480337895
+          },
+          "tip": {
+            "x": 20.680394182138365,
+            "y": -2.186811040092153
+          },
+          "thickness": 0.26
+        }
+      }
+    ],
+    "notes": [
+      {
+        "position": {
+          "x": 11,
+          "y": -2.5
+        },
+        "words": "a spear is longer than a club",
+        "rubbedOutFor": null
+      }
+    ],
+    "pageTurn": null,
+    "inView": {
+      "left": 17.956666666666365,
+      "right": 37.15666666666637,
+      "top": -7.775999999999999,
+      "bottom": 3.024000000000001
+    }
+  },
+  "retry": {
+    "tick": 573,
+    "level": 4,
+    "levelName": "A club in the way",
+    "levelStart": {
+      "x": 2,
+      "y": 0
+    },
+    "level4Post": 17,
+    "stickMan": {
+      "feet": {
+        "x": 2,
+        "y": 0
+      },
+      "facing": 1,
+      "action": "standing",
+      "distanceWalked": 0,
+      "verticalSpeed": 0,
+      "horizontalSpeed": 0,
+      "isFallingOffEdge": false,
+      "walkDirectionAsked": 0,
+      "isCarrying": false,
+      "struckFor": null,
+      "struckDirection": 1
+    },
+    "flag": {
+      "position": {
+        "x": 28,
+        "y": 0
+      },
+      "height": 2.2,
+      "isReached": false,
+      "upFor": 0,
+      "raised": 0,
+      "isFinalFlag": true
+    },
+    "ending": {
+      "isOver": false,
+      "isPlayAgainOffered": false
+    },
+    "held": "spear",
+    "itemUse": "thrust",
+    "wouldMake": null,
+    "couldMakeInstead": null,
+    "canSwitchItemUse": false,
+    "interaction": null,
+    "letter": null,
+    "fallenItem": null,
+    "flyingHint": null,
+    "airplane": null,
+    "spear": {
+      "action": "ready",
+      "progress": 0,
+      "direction": 1,
+      "butt": {
+        "x": 1.5999999999999999,
+        "y": -1.05
+      },
+      "tip": {
+        "x": 3.3,
+        "y": -1.05
+      },
+      "thickness": 0.08
+    },
+    "enemies": [
+      {
+        "defId": 500,
+        "position": {
+          "x": 17,
+          "y": -0.1
+        },
+        "width": 0.8,
+        "height": 1.2,
+        "floatHeight": 0.1,
+        "facing": -1,
+        "guardedStretch": {
+          "start": 14,
+          "end": 20
+        },
+        "torn": null,
+        "kind": "clubEnemy",
+        "action": "waiting",
+        "progress": 0,
+        "club": {
+          "shoulder": {
+            "x": 17,
+            "y": -0.85
+          },
+          "grip": {
+            "x": 16.75052213321593,
+            "y": -1.3401640480337895
+          },
+          "tip": {
+            "x": 16.319605817861635,
+            "y": -2.186811040092153
+          },
+          "thickness": 0.26
+        }
+      }
+    ],
+    "notes": [
+      {
+        "position": {
+          "x": 11,
+          "y": -2.5
+        },
+        "words": "a spear is longer than a club",
+        "rubbedOutFor": null
+      }
+    ],
+    "pageTurn": null,
+    "inView": {
+      "left": -7.6,
+      "right": 11.6,
+      "top": -7.775999999999999,
+      "bottom": 3.024000000000001
+    }
+  },
+  "finished": {
+    "tick": 1360,
+    "level": 4,
+    "levelName": "A club in the way",
+    "levelStart": {
+      "x": 2,
+      "y": 0
+    },
+    "level4Post": 17,
+    "stickMan": {
+      "feet": {
+        "x": 27.556666666666363,
+        "y": 0
+      },
+      "facing": 1,
+      "action": "cheering",
+      "distanceWalked": 0,
+      "verticalSpeed": 0,
+      "horizontalSpeed": 0,
+      "isFallingOffEdge": false,
+      "walkDirectionAsked": 0,
+      "isCarrying": false,
+      "struckFor": null,
+      "struckDirection": 1
+    },
+    "flag": {
+      "position": {
+        "x": 28,
+        "y": 0
+      },
+      "height": 2.2,
+      "isReached": true,
+      "upFor": 0,
+      "raised": 0.16666666666666669,
+      "isFinalFlag": true
+    },
+    "ending": {
+      "isOver": true,
+      "isPlayAgainOffered": false
+    },
+    "held": "spear",
+    "itemUse": null,
+    "wouldMake": null,
+    "couldMakeInstead": null,
+    "canSwitchItemUse": false,
+    "interaction": null,
+    "letter": null,
+    "fallenItem": null,
+    "flyingHint": null,
+    "airplane": null,
+    "spear": {
+      "action": "ready",
+      "progress": 0,
+      "direction": 1,
+      "butt": {
+        "x": 27.156666666666364,
+        "y": -1.05
+      },
+      "tip": {
+        "x": 28.856666666666364,
+        "y": -1.05
+      },
+      "thickness": 0.08
+    },
+    "enemies": [],
+    "notes": [
+      {
+        "position": {
+          "x": 11,
+          "y": -2.5
+        },
+        "words": "a spear is longer than a club",
+        "rubbedOutFor": null
+      }
+    ],
+    "pageTurn": null,
+    "inView": {
+      "left": 17.956666666666365,
+      "right": 37.15666666666637,
+      "top": -7.775999999999999,
+      "bottom": 3.024000000000001
+    }
+  },
+  "results": [
+    {
+      "name": "dev server up, started by this run",
+      "pass": true
+    },
+    {
+      "name": "walking at the enemy without the spear, the stick man is struck down before its post",
+      "pass": true,
+      "details": "struck at x = 14.80, the post is at 17"
+    },
+    {
+      "name": "the level starts again: the stick man at the start, the letter there, the enemy at its post",
+      "pass": true,
+      "details": "at x = 2"
+    },
+    {
+      "name": "a jump over the enemy while it lifts its club clears it: the stick man is never struck",
+      "pass": true,
+      "details": "jumped 50 ticks after starting back in; over it, the enemy was recovering"
+    },
+    {
+      "name": "that way reaches the flag and ends the game with the enemy still standing",
+      "pass": true,
+      "details": "ending {\"isOver\":true,\"isPlayAgainOffered\":false}"
+    },
+    {
+      "name": "struck down with the spear, the stick man starts again with the spear in hand and no letter to read",
+      "pass": true,
+      "details": "holding spear; letter gone"
+    },
+    {
+      "name": "and the retry is walk, thrust, walk: the flag is reached",
+      "pass": true,
+      "details": "J pressed with the two 1.97 m apart"
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "details": ""
+    }
+  ]
+}
