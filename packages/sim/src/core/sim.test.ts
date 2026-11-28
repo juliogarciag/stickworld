@@ -157,7 +157,7 @@ describe('a level asked for from inside a tick', () => {
       start: { seed: 1, level: 1 },
     });
     expect(() => sim.step([ask(2)])).toThrow('a bug in a feature');
-    // Neither the next tick nor a level asked for between two ticks finds the level 2 that was
+    // Neither the next tick nor a level asked for between two ticks finds the yard 2 that was
     // asked for then.
     sim.startLevelAfterThisTick(1);
     expect(sim.level).toBe(1);

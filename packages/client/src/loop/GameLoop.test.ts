@@ -32,15 +32,15 @@ describe('GameLoop', () => {
     const loop = new GameLoop(createSimThatMovesOn());
     loop.queueCommand({ type: 'player/walk', direction: 1 });
     expect(loop.takeFinishedLevel()).toBeUndefined();
-    let lastTickOnLevel1 = 0;
+    let lastTickOnYard1 = 0;
     for (let frame = 0; frame < 60 * 20 && loop.sim.level === 1; frame += 1) {
-      lastTickOnLevel1 = loop.sim.tick;
+      lastTickOnYard1 = loop.sim.tick;
       loop.advanceBy(FIXED_DT);
     }
     expect(loop.sim.level).toBe(2);
     const finished = loop.takeFinishedLevel()!;
     expect(finished.level).toBe(1);
-    expect(finished.tick).toBe(lastTickOnLevel1);
+    expect(finished.tick).toBe(lastTickOnYard1);
     expect(getFlag(finished)).toMatchObject({ isReached: true, raised: 1 });
     expect(loop.takeFinishedLevel()).toBeUndefined();
   });

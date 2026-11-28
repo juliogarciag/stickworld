@@ -382,8 +382,8 @@ describe('the airplane in a snapshot', () => {
 const EDGE = airplaneYard.floor[0]!.end.x;
 const FAR_SIDE = airplaneYard.floor[1]!.start.x;
 /**
- * A climb of this many ticks from the boarding crosses level 3's gap: well inside the window
- * `airplaneYard.test.ts` holds.
+ * A climb of this many ticks from the boarding crosses the airplane yard's gap: well inside the
+ * window `starter.test.ts` holds for a gap of this length.
  */
 const CLIMB_TICKS_THAT_CROSS = 28;
 
@@ -391,7 +391,7 @@ const SELECT_SLOT_1: Command = { type: 'inventory/select', slot: 1 };
 const USE_ITEM: Command = { type: 'item/use' };
 const INTERACT: Command = { type: 'world/interact' };
 
-/** On level 3, at the start, with the airplane item in the selected slot. */
+/** In the airplane yard, at the start, with the airplane item in the selected slot. */
 function createSimHoldingAirplane(): Sim {
   const sim = new Sim({ features, start: { seed: 1, level: 3 } });
   giveItem(sim, PAPER_ITEM_ID);

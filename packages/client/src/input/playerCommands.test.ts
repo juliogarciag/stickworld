@@ -219,8 +219,8 @@ const RIGHT: HeldKeys = { ...NOTHING, isRightHeld: true };
 const LEFT: HeldKeys = { ...NOTHING, isLeftHeld: true };
 
 /**
- * On level 3 with the airplane the letter teaches, boarded on the edge: the sim is one tick into
- * the flight.
+ * In the airplane yard with the airplane the letter teaches, boarded on the edge: the sim is one
+ * tick into the flight.
  */
 function createSimSeatedInAirplane(): SimHandle {
   const sim = createSim({ level: 3 });

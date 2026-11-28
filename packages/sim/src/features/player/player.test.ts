@@ -330,7 +330,7 @@ describe('keepOverTheLine', () => {
 
 // ---- Helpers ----
 
-/** Two floor lines with a gap between them, as level 3 has. */
+/** Two floor lines with a gap between them, as the airplane yard has. */
 const TWO_LINES = [
   { start: { x: 0, y: 0 }, end: { x: 10, y: 0 } },
   { start: { x: 19, y: 0 }, end: { x: 27, y: 0 } },

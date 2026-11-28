@@ -26,7 +26,7 @@ import { getSpareItems, getLetters } from './view';
 
 describe('reading the letter', () => {
   it('lies on the floor where the level places it, and is read only from within reach', () => {
-    const sim = createSimOnLevel3WithPaper();
+    const sim = createSimInAirplaneYardWithPaper();
     expect(getLetters(sim)[0]).toEqual({
       defId: AIRPLANE_LETTER_ID,
       position: LETTER_AT,
@@ -44,7 +44,7 @@ describe('reading the letter', () => {
   });
 
   it("teaches its recipe, gives nothing to the stick man who has the paper already, and puts that paper in the stick man's hand", () => {
-    const sim = createSimOnLevel3WithPaper();
+    const sim = createSimInAirplaneYardWithPaper();
     expect(getCrafting(sim)).toMatchObject({ knownRecipes: [], canMake: null });
     expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: false }]);
     readLetter(sim);
@@ -53,7 +53,7 @@ describe('reading the letter', () => {
     expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
   });
 
-  it("gives the paper to the stick man who has none, in the stick man's hand: a level 3 started on its own can be played", () => {
+  it("gives the paper to the stick man who has none, in the stick man's hand: the letter is all a level needs to give", () => {
     const sim = new Sim({ features, start: { seed: 1, level: 3 } });
     expect(getItemSlots(sim)[0]?.itemDefId).toBeNull();
     readLetter(sim);
@@ -61,7 +61,7 @@ describe('reading the letter', () => {
   });
 
   it('is put away by interacting again, and then it is gone: what it taught the stick man knows for good', () => {
-    const sim = createSimOnLevel3WithPaper();
+    const sim = createSimInAirplaneYardWithPaper();
     readLetter(sim);
     sim.step([INTERACT]);
     expect(getLetters(sim)[0]).toBeUndefined();
@@ -70,7 +70,7 @@ describe('reading the letter', () => {
   });
 
   it('is put away when the stick man walks out of reach or jumps, and not by using an item', () => {
-    const walking = createSimOnLevel3WithPaper();
+    const walking = createSimInAirplaneYardWithPaper();
     readLetter(walking);
     walking.step([{ type: 'player/walk', direction: 1 }]);
     expect(getLetters(walking)[0]!.isBeingRead).toBe(true);
@@ -79,12 +79,12 @@ describe('reading the letter', () => {
     }
     expect(getLetters(walking)[0]).toBeUndefined();
 
-    const jumping = createSimOnLevel3WithPaper();
+    const jumping = createSimInAirplaneYardWithPaper();
     readLetter(jumping);
     jumping.step([{ type: 'player/jump' }]);
     expect(getLetters(jumping)[0]).toBeUndefined();
 
-    const using = createSimOnLevel3WithPaper();
+    const using = createSimInAirplaneYardWithPaper();
     readLetter(using);
     using.step([{ type: 'item/use' }]);
     expect(getLetters(using)[0]!.isBeingRead).toBe(true);
@@ -92,7 +92,7 @@ describe('reading the letter', () => {
   });
 
   it('does not lie there again when the level starts again, and no new one comes as long as the stick man has what it was for', () => {
-    const sim = createSimOnLevel3WithPaper();
+    const sim = createSimInAirplaneYardWithPaper();
     readLetter(sim);
     sim.step([INTERACT]);
     sim.startLevel(sim.level);
@@ -132,7 +132,7 @@ describe('a level that starts again', () => {
   });
 
   it('takes the letter the stick man was reading with it, and gives the stick man the airplane when the stick man dies while a new sheet of paper is on its way down', () => {
-    const reading = createSimOnLevel3WithPaper();
+    const reading = createSimInAirplaneYardWithPaper();
     readLetter(reading);
     reading.startLevel(reading.level);
     expect(getLetters(reading)[0]).toBeUndefined();
@@ -166,7 +166,7 @@ describe('a level that starts again', () => {
   });
 
   it("gives nothing more to the stick man who still has the paper or the airplane in the stick man's slot", () => {
-    const withPaper = createSimOnLevel3WithPaper();
+    const withPaper = createSimInAirplaneYardWithPaper();
     readLetter(withPaper);
     withPaper.startLevel(withPaper.level);
     expect(getItemSlots(withPaper)).toEqual([
@@ -473,7 +473,7 @@ describe('the letter about the spear', () => {
 
 describe('the yard with the airplane’s letter, for the stick man that knows the spear too', () => {
   it('gives the airplane on a retry in place of a spear in its one slot: what a level gives back takes the place of what it held', () => {
-    const sim = createSimOnLevel3WithPaper();
+    const sim = createSimInAirplaneYardWithPaper();
     readLetter(sim);
     sim.step([INTERACT]);
     teachRecipe(sim, SPEAR_RECIPE_ID);
@@ -484,7 +484,7 @@ describe('the yard with the airplane’s letter, for the stick man that knows th
   });
 
   it('still folds the airplane with one press after its letter is read: the letter read last is what the paper is for', () => {
-    const sim = createSimOnLevel3WithPaper();
+    const sim = createSimInAirplaneYardWithPaper();
     teachRecipe(sim, SPEAR_RECIPE_ID);
     readLetter(sim);
     sim.step([INTERACT]);
@@ -494,7 +494,7 @@ describe('the yard with the airplane’s letter, for the stick man that knows th
   });
 
   it('still gives the airplane on a retry, and the paper is for the airplane again whatever was chosen before', () => {
-    const sim = createSimOnLevel3WithPaper();
+    const sim = createSimInAirplaneYardWithPaper();
     readLetter(sim);
     sim.step([INTERACT]);
     teachRecipe(sim, SPEAR_RECIPE_ID);
@@ -594,15 +594,15 @@ function isSameSpot(one: { x: number; y: number }, other: { x: number; y: number
   return one.x === other.x && one.y === other.y;
 }
 
-function createSimOnLevel3WithPaper(): Sim {
+function createSimInAirplaneYardWithPaper(): Sim {
   const sim = new Sim({ features, start: { seed: 1, level: 3 } });
   giveItem(sim, PAPER_ITEM_ID);
   return sim;
 }
 
 /**
- * A sim in the yard for the stick man that has been through level 3: it knows the airplane and
- * holds `itemDefId` in its slot, not selected.
+ * A sim in the yard for the stick man that has read the airplane's letter before: it knows the
+ * airplane and holds `itemDefId` in its slot, not selected.
  */
 function createSimKnowingAirplaneInYard(itemDefId: number): Sim {
   const sim = new Sim({ features, start: { seed: 1, level: clubYard.id } });
@@ -628,7 +628,7 @@ function readLetter(sim: Sim): void {
  * the stick man's selected slot.
  */
 function createSimHoldingAirplane(): Sim {
-  const sim = createSimOnLevel3WithPaper();
+  const sim = createSimInAirplaneYardWithPaper();
   readLetter(sim);
   for (const command of [INTERACT, USE_ITEM]) {
     sim.step([command]);

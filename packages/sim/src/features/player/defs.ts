@@ -136,7 +136,7 @@ export const MOVEMENT_TUNING_LIMITS: {
  * fall off an edge that keeps the speed it walked off with. `ninetiesPlatformer` is a jump like the
  * platformers of the nineties: about twice the stick man's height, a fast rise and a faster fall,
  * and steering in the air that turns and stops it at once. It is only tried, not played: its jump
- * crosses the gaps of levels 2 and 3 on foot.
+ * crosses the gaps to jump and the long gap of the Starter level on foot.
  */
 export const MOVEMENT_PRESETS = {
   current: {

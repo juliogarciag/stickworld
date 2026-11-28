@@ -505,8 +505,8 @@ const FLIGHT_THAT_CROSSES: readonly { readonly atTick: number; readonly command:
 ];
 
 /**
- * On level 3, standing next to an airplane that sits on the edge with its nose over the gap: the
- * next interaction boards it.
+ * In the airplane yard, standing next to an airplane that sits on the edge with its nose over the
+ * gap: the next interaction boards it.
  */
 function createSimReadyToBoard(): Sim {
   const sim = new Sim({ features, start: { seed: 1, level: 3 } });

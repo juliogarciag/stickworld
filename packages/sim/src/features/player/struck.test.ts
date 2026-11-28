@@ -291,7 +291,7 @@ function walkUntil(sim: Sim, isDone: () => boolean): void {
   }
 }
 
-/** On level 1, standing still a little further from the flag than it is reached from. */
+/** In the walk yard, standing still a little further from the flag than it is reached from. */
 function createSimJustShortOfFlag(): Sim {
   const sim = createSimOn(1);
   const flagX = getFlag(sim)!.position.x;
@@ -318,7 +318,7 @@ function makeBoxAhead(sim: Sim, box: { distance: number; height: number }): Box 
   return { left: x + box.distance, right: x + box.distance + 0.8, top: y - box.height, bottom: y };
 }
 
-/** On level 3 with the airplane folded, put down and lifted over the stick man's head. */
+/** In the airplane yard with the airplane folded, put down and lifted over the stick man's head. */
 function createSimCarryingAirplane(): Sim {
   const sim = createSimOn(3);
   giveItem(sim, PAPER_ITEM_ID);

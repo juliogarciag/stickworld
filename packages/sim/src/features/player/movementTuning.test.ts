@@ -84,7 +84,7 @@ describe('the movement a game nobody tunes plays', () => {
     expect((2 * PLAYER.walkSpeed) / PLAYER.airSteering).toBeLessThan(0.1);
   });
 
-  it("crosses level 2's gap with a running jump and falls into level 3's", () => {
+  it("crosses the gap yard's gap with a running jump and falls into the airplane yard's", () => {
     for (const [level, doesCross] of [
       [2, true],
       [3, false],
