@@ -1,7 +1,7 @@
 import {
   getAirplane,
   createSim,
-  getLetter,
+  getLetters,
   getLevelById,
   getSteeringAsked,
   getStickMan,
@@ -219,8 +219,8 @@ const RIGHT: HeldKeys = { ...NOTHING, isRightHeld: true };
 const LEFT: HeldKeys = { ...NOTHING, isLeftHeld: true };
 
 /**
- * On level 3 with the airplane the letter teaches, boarded on the edge: the sim is one tick into
- * the flight.
+ * In the airplane yard with the airplane the letter teaches, boarded on the edge: the sim is one
+ * tick into the flight.
  */
 function createSimSeatedInAirplane(): SimHandle {
   const sim = createSim({ level: 3 });
@@ -233,7 +233,7 @@ function createSimSeatedInAirplane(): SimHandle {
     }
     sim.step([{ type: 'player/walk', direction: 0 }]);
   };
-  walkTo(getLetter(sim)!.position.x);
+  walkTo(getLetters(sim)[0]!.position.x);
   // Read the letter, put it away, select the paper, open the recipes, fold, set down, lift.
   for (const command of [interact, interact, useItem, useItem, interact]) {
     sim.step([command]);

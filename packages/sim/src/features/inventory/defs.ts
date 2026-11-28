@@ -5,7 +5,7 @@ import type { Def } from '../../content/defs';
  * Ids 200-299 are this feature's block in content/defs.ts.
  */
 
-/** The sheet of paper level 2's flag gives. The stick man keeps it from then on. */
+/** The sheet of paper a letter gives: what the stick man makes things of. */
 export const PAPER_ITEM_ID = 200;
 
 /**

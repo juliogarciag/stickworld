@@ -2,11 +2,13 @@ import type { Point } from '../../content/levels/types';
 import { Sim, type SimHandle } from '../../core/sim';
 import { getRecipeDef } from '../crafting/defs';
 import { getLetterDef } from './defs';
-import { findLetterPlacedIn } from './index';
-import { fallenItemSlice, letterSlice } from './state';
+import { findLettersPlacedIn } from './index';
+import { lettersSlice, spareItemsSlice } from './state';
 
-/** The level's letter as a view needs it. */
+/** One of the level's letters as a view needs it. */
 export interface LetterView {
+  /** The def id of the letter it is. */
+  readonly defId: number;
   /** Where it lies, in metres. */
   readonly position: Point;
   /** True while the stick man reads it: `text` is what to show the stick man. */
@@ -17,30 +19,30 @@ export interface LetterView {
 }
 
 /**
- * The letter in the level being played, or undefined when there is none: the level has no letter,
- * or the stick man has read it and put it away.
+ * The letters that are there in the level being played, from left to right: none for a level
+ * without letters, and not one the stick man has read and put away.
  */
-export function getLetter(handle: SimHandle): LetterView | undefined {
+export function getLetters(handle: SimHandle): LetterView[] {
   if (!(handle instanceof Sim)) {
     throw new TypeError('not a sim made by createSim or restoreSim');
   }
-  const placed = findLetterPlacedIn(handle.levelDef);
-  const def = placed && getLetterDef(placed.defId);
-  const letter = handle.getStateOf(letterSlice);
-  const isLetterShown = placed !== undefined && def !== undefined && letter.isInLevel;
-  if (!isLetterShown) {
-    return undefined;
-  }
-  return {
-    position: placed.position,
-    isBeingRead: letter.isBeingRead,
-    text: def.text,
-    teaches: getRecipeDef(def.teachesRecipe)?.name ?? null,
-  };
+  const letters = handle.getStateOf(lettersSlice);
+  return findLettersPlacedIn(handle.levelDef)
+    .filter((letter) => letters.inLevel.includes(letter.def.id))
+    .map((letter) => ({
+      defId: letter.def.id,
+      position: letter.position,
+      isBeingRead: letters.beingRead === letter.def.id,
+      text: letter.def.text,
+      teaches: getRecipeDef(letter.def.teachesRecipe)?.name ?? null,
+    }));
 }
 
-/** The item that falls from the sky for the stick man who has lost it, as a view needs it. */
-export interface FallenItemView {
+/**
+ * An item a letter gave, there again for the stick man who has read that letter, as a view needs
+ * it: lying where the letter was, or on its way down from the sky.
+ */
+export interface SpareItemView {
   /** Where it lies, or will lie once it has come down, in metres. */
   readonly position: Point;
   /**
@@ -50,19 +52,26 @@ export interface FallenItemView {
   readonly height: number;
   /** The def id of the item it is. */
   readonly itemDefId: number;
+  /** The def id of the recipe it is for: what the stick man makes of it once it is picked up. */
+  readonly recipeDefId: number;
 }
 
-/** The item on its way down or lying on the floor, or undefined when there is none. */
-export function getFallenItem(handle: SimHandle): FallenItemView | undefined {
+/** The items given again that are in the level, lying or on their way down. */
+export function getSpareItems(handle: SimHandle): SpareItemView[] {
   if (!(handle instanceof Sim)) {
     throw new TypeError('not a sim made by createSim or restoreSim');
   }
-  const placed = findLetterPlacedIn(handle.levelDef);
-  const def = placed && getLetterDef(placed.defId);
-  const fallen = handle.getStateOf(fallenItemSlice);
-  const isFallenItemShown = placed !== undefined && def !== undefined && fallen.isInLevel;
-  if (!isFallenItemShown) {
-    return undefined;
-  }
-  return { position: { x: fallen.x, y: fallen.y }, height: fallen.height, itemDefId: def.gives };
+  return handle.getStateOf(spareItemsSlice).inLevel.flatMap((item) => {
+    const def = getLetterDef(item.letterDefId);
+    return def
+      ? [
+          {
+            position: { x: item.x, y: item.y },
+            height: item.height,
+            itemDefId: def.gives,
+            recipeDefId: def.teachesRecipe,
+          },
+        ]
+      : [];
+  });
 }

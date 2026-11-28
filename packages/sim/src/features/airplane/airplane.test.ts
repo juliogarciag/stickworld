@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { level3 } from '../../content/levels/level3';
+import { airplaneYard } from '../../content/levels/airplaneYard';
 import { STICK_MAN_HEIGHT } from '../../content/tuning';
 import type { Command } from '../../core/commands';
 import { Sim } from '../../core/sim';
@@ -8,7 +8,7 @@ import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID } from '../inventory/defs';
 import { giveItem } from '../inventory/give';
 import { getItemSlots } from '../inventory/view';
 import { getItemUse } from '../item/view';
-import { getLetter } from '../letter/view';
+import { getLetters } from '../letter/view';
 import { PLAYER } from '../player/defs';
 import { getStickMan } from '../player/view';
 import { getInteraction } from '../world/view';
@@ -159,7 +159,7 @@ describe('the edge', () => {
 
   it('rests anywhere with floor under its middle, and nowhere further past an end than it is saved from', () => {
     const { findRestingPlace } = __testing__;
-    const { floor } = level3;
+    const { floor } = airplaneYard;
     const findRestFacingRight = (middle: number) => findRestingPlace(floor, { middle, facing: 1 });
     const findRestFacingLeft = (middle: number) => findRestingPlace(floor, { middle, facing: -1 });
     expect(findRestFacingRight(5)).toBe(5);
@@ -253,7 +253,7 @@ describe('losing the airplane', () => {
     }
     expect(getAirplane(sim)).toBeUndefined();
     expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
-    expect(getStickMan(sim).feet).toEqual(level3.start);
+    expect(getStickMan(sim).feet).toEqual(airplaneYard.start);
   });
 
   it("is kept as an item when the stick man dies with it in the stick man's slot", () => {
@@ -263,7 +263,7 @@ describe('losing the airplane', () => {
       sim.step();
     }
     expect(getItemSlots(sim)[0]?.itemDefId).toBe(AIRPLANE_ITEM_ID);
-    expect(getLetter(sim)).toBeUndefined();
+    expect(getLetters(sim)[0]).toBeUndefined();
   });
 });
 
@@ -328,7 +328,7 @@ describe('that the airplane has to be taken to an edge', () => {
     for (
       let tick = 0;
       tick < 600 &&
-      !(getStickMan(sim).action === 'standing' && getStickMan(sim).feet.x === level3.start.x);
+      !(getStickMan(sim).action === 'standing' && getStickMan(sim).feet.x === airplaneYard.start.x);
       tick += 1
     ) {
       sim.step();
@@ -379,11 +379,11 @@ describe('the airplane in a snapshot', () => {
 
 // ---- Helpers ----
 
-const EDGE = level3.floor[0]!.end.x;
-const FAR_SIDE = level3.floor[1]!.start.x;
+const EDGE = airplaneYard.floor[0]!.end.x;
+const FAR_SIDE = airplaneYard.floor[1]!.start.x;
 /**
- * A climb of this many ticks from the boarding crosses level 3's gap: well inside the window
- * `level3.test.ts` holds.
+ * A climb of this many ticks from the boarding crosses the airplane yard's gap: well inside the
+ * window `starter.test.ts` holds for a gap of this length.
  */
 const CLIMB_TICKS_THAT_CROSS = 28;
 
@@ -391,11 +391,11 @@ const SELECT_SLOT_1: Command = { type: 'inventory/select', slot: 1 };
 const USE_ITEM: Command = { type: 'item/use' };
 const INTERACT: Command = { type: 'world/interact' };
 
-/** On level 3, at the start, with the airplane item in the selected slot. */
+/** In the airplane yard, at the start, with the airplane item in the selected slot. */
 function createSimHoldingAirplane(): Sim {
   const sim = new Sim({ features, start: { seed: 1, level: 3 } });
   giveItem(sim, PAPER_ITEM_ID);
-  walkTo(sim, getLetter(sim)!.position.x);
+  walkTo(sim, getLetters(sim)[0]!.position.x);
   // Read the letter, which puts the paper in the stick man's hand, put it away, fold.
   for (const command of [INTERACT, INTERACT, USE_ITEM]) {
     sim.step([command]);

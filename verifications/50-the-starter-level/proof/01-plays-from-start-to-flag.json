@@ -1,0 +1,127 @@
+{
+  "layout": {
+    "levelId": 5,
+    "levelName": "Starter",
+    "start": {
+      "x": 2,
+      "y": 0
+    },
+    "gaps": [
+      {
+        "start": 13,
+        "end": 13.8
+      },
+      {
+        "start": 18,
+        "end": 19.5
+      },
+      {
+        "start": 29,
+        "end": 37
+      }
+    ],
+    "airplaneLetterAt": {
+      "x": 22.5,
+      "y": 0
+    },
+    "spearLetterAt": {
+      "x": 44,
+      "y": 0
+    },
+    "flagAt": {
+      "x": 73,
+      "y": 0
+    },
+    "postAt": {
+      "x": 62,
+      "y": 0
+    },
+    "ids": {
+      "paper": 200,
+      "airplane": 201,
+      "spear": 202
+    },
+    "stickManWidth": 0.65
+  },
+  "spearReach": 2.0733333333333306,
+  "results": [
+    {
+      "name": "dev server up, started by this run",
+      "pass": true
+    },
+    {
+      "name": "the game opens on the Starter level, at its start, with an empty hand and both letters lying",
+      "pass": true,
+      "details": "level 5 \"Starter\", feet 2, slot null, letters 2"
+    },
+    {
+      "name": "three gaps: a small one, a larger one, and one far longer",
+      "pass": true,
+      "details": "0.8 m, 1.5 m, 8.0 m"
+    },
+    {
+      "name": "walking rubs out the note about walking",
+      "pass": true,
+      "details": "before: Stickworld, walk, jump, a spear is longer than a club; after: Stickworld, jump, a spear is longer than a club"
+    },
+    {
+      "name": "a jump clears the small gap, and the note about jumping is rubbed out",
+      "pass": true,
+      "details": "feet 14.72, notes Stickworld, a spear is longer than a club"
+    },
+    {
+      "name": "a jump with the key held clears the larger gap",
+      "pass": true,
+      "details": "feet 19.75"
+    },
+    {
+      "name": "K reads the first letter: it teaches the paper airplane, says it gives a sheet of paper, and the paper is in the hand",
+      "pass": true,
+      "details": "\"Take this sheet of paper. It can fly. Fold it into an airplane and carry it to the edge.\" teaches paper airplane; slot 200"
+    },
+    {
+      "name": "with the letter put away J folds the paper into the airplane, with no switch offered",
+      "pass": true,
+      "details": "J would craft paper airplane; slot 201; hint takeToEdge"
+    },
+    {
+      "name": "set down at the long gap, the airplane sits on the edge and K would board it",
+      "pass": true,
+      "details": "{\"state\":\"resting\",\"isOnEdge\":true,\"x\":28.603333333333023}"
+    },
+    {
+      "name": "the flight crosses: seated over the gap, then on its feet on the far side, short of the spear’s letter and out of the enemy’s sight",
+      "pass": true,
+      "details": "landed at 39.38, far edge 37, letter at 44, enemy waiting"
+    },
+    {
+      "name": "K reads the second letter: it teaches the spear, says it gives a sheet of paper, and the paper is in the hand",
+      "pass": true,
+      "details": "\"Take this sheet of paper. Rolled tight it has a point. Roll it into a spear and thrust it at what stands in the way.\" teaches spear; slot 200"
+    },
+    {
+      "name": "J rolls the paper into the spear without touching L: the spear is what the paper is for here",
+      "pass": true,
+      "details": "J would craft spear; then thrust; enemy waiting"
+    },
+    {
+      "name": "one thrust tears the enemy that comes for the stick man, and the stick man is not struck",
+      "pass": true,
+      "details": "torn true, stick man standing"
+    },
+    {
+      "name": "the flag is reached on the same level it started on, and it ends the game",
+      "pass": true,
+      "details": "ending {\"isOver\":true,\"isPlayAgainOffered\":false}, enemies left 0"
+    },
+    {
+      "name": "nothing fell from the sky on the way: the stick man never lacked what a letter was for",
+      "pass": true
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "details": ""
+    }
+  ]
+}

@@ -108,7 +108,10 @@ function glide(sim: Sim, airplane: AirplaneState): void {
     x: airplane.x + airplane.facing * forward,
     y: airplane.y - climbed,
   });
-  const hasStalled = !hasLanded && airplane.speed < FLIGHT.stallSpeed;
+  // Under a floor line there is no gliding on: it came in below the end of the line, and falls.
+  const floorHeight = getFloorHeightAt(sim.levelDef.floor, airplane.x);
+  const isUnderFloorLine = floorHeight !== undefined && airplane.y > floorHeight;
+  const hasStalled = !hasLanded && (airplane.speed < FLIGHT.stallSpeed || isUnderFloorLine);
   if (hasStalled) {
     stopGliding(airplane);
   }
@@ -141,7 +144,8 @@ function slide(sim: Sim, airplane: AirplaneState): void {
  * Moves it to `to`, or sets it on the floor line when the way there crosses one from above: then it
  * slides on with the sideways speed it had. True when it came down. A floor line is not flown
  * through from below either: under one, it goes no higher than it is, and a glide ends there in a
- * fall. Right for flat floors, which is all the levels have.
+ * fall (`glide` ends one that comes in under the end of a line as well). Right for flat floors,
+ * which is all the levels have.
  */
 function comeDownOrMoveTo(
   sim: Sim,

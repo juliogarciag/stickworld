@@ -4,8 +4,8 @@ import type {
   CraftingView,
   Def,
   EnemyView,
+  SpareItemView,
   SpearView,
-  FallenItemView,
   FlagView,
   FlyingHint,
   GameView,
@@ -26,7 +26,6 @@ import {
   getCrafting,
   defs,
   getEnemies,
-  getFallenItem,
   getFlag,
   getFlyingHint,
   getGame,
@@ -34,10 +33,11 @@ import {
   getInteraction,
   getItemSlots,
   getItemUse,
-  getLetter,
+  getLetters,
   getLevel,
   getMovementTuning,
   getNotes,
+  getSpareItems,
   getSpear,
   STICK_MAN_HEIGHT,
   STICK_MAN_WIDTH,
@@ -115,13 +115,13 @@ export interface GameDebugApi {
    * Empty until the HUD scene runs.
    */
   getItemSlots(): ShownItemSlot[];
-  /** The level's letter as the sim has it right now, or undefined when there is none to read. */
-  getLetter(): LetterView | undefined;
+  /** The level's letters that are there as the sim has them right now, from left to right. */
+  getLetters(): LetterView[];
   /**
-   * The item that fell from the sky for the stick man who lost the stick man's, as the sim has it
-   * right now, or undefined when there is none.
+   * The items a letter gave that are there again for the stick man who has read it, as the sim has
+   * them right now: lying where the letter was, or fallen from the sky.
    */
-  getFallenItem(): FallenItemView | undefined;
+  getSpareItems(): SpareItemView[];
   /**
    * What the stick man knows how to make as the sim has it right now: the recipes the stick man
    * knows, and the one using the held item would make.
@@ -268,8 +268,8 @@ export function exposeDebugApi(sources: {
         };
       });
     },
-    getLetter: () => getLetter(sources.loop.sim),
-    getFallenItem: () => getFallenItem(sources.loop.sim),
+    getLetters: () => getLetters(sources.loop.sim),
+    getSpareItems: () => getSpareItems(sources.loop.sim),
     getCrafting: () => getCrafting(sources.loop.sim),
     getAirplane: () => getAirplane(sources.loop.sim),
     getEnemies: () => getEnemies(sources.loop.sim),

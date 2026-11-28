@@ -18,7 +18,15 @@ export class GameLoop {
   private pendingCommands: Command[] = [];
   private finishedLevel: SimHandle | undefined;
 
-  constructor(private current: SimHandle) {}
+  /**
+   * `isGameOver` says whether the game `sim` plays has ended: how the loop knows the game was
+   * started over, which leaves a sheet behind as a level that gives way to the next does, also when
+   * the first level is the one that was being played. Left out, no game is ever over.
+   */
+  constructor(
+    private current: SimHandle,
+    private readonly isGameOver: (sim: SimHandle) => boolean = () => false,
+  ) {}
 
   /** The sim being played. A new object after `playLevel`. */
   get sim(): SimHandle {
@@ -42,10 +50,15 @@ export class GameLoop {
       // The sim moves to the next level by itself, within one tick. The tick before is kept each
       // time, so the sheet that was left can still be drawn: a snapshot is a few hundred bytes.
       const level = this.current.level;
+      const wasGameOver = this.isGameOver(this.current);
       const tickBefore = this.current.takeSnapshot();
       this.current.step(this.pendingCommands);
       this.pendingCommands = [];
-      if (this.current.level !== level) {
+      // A game that was over and no longer is has been started over: its last sheet is left behind
+      // too, though the level it starts on may be the one it ended on.
+      const hasStartedOver = wasGameOver && !this.isGameOver(this.current);
+      const hasLeftSheet = this.current.level !== level || hasStartedOver;
+      if (hasLeftSheet) {
         this.finishedLevel = restoreSim(tickBefore);
       }
     }
@@ -53,9 +66,9 @@ export class GameLoop {
   }
 
   /**
-   * The level that gave way to another since this was last asked, as it was on its last tick, or
-   * undefined when none did. A sim of its own that is never stepped: it is for drawing the sheet
-   * that was left, once.
+   * The level that gave way to another since this was last asked, or the game's last level when the
+   * game was started over, as it was on its last tick, or undefined when neither happened. A sim of
+   * its own that is never stepped: it is for drawing the sheet that was left, once.
    */
   takeFinishedLevel(): SimHandle | undefined {
     const finishedLevel = this.finishedLevel;

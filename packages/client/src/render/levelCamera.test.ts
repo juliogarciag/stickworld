@@ -20,7 +20,7 @@ describe('getFramingWanted', () => {
     ).toEqual({ metresAhead: 0, metresAcross: 12 });
   });
 
-  it('at the edge of level 3, facing the gap, shows the far side however wide the view is at rest', () => {
+  it('at the edge of the airplane yard, facing the gap, shows the far side however wide the view is at rest', () => {
     for (const [window, metresAcrossAtRest] of WINDOWS) {
       const stickMan = makeStickManStandingAt(GAP.start - 1);
       const { metresAhead, metresAcross } = getFramingWanted({
@@ -129,7 +129,7 @@ describe('getFramingWanted', () => {
     ).toEqual({ metresAhead: (0.5 - FRAMING.trailingViewShare) * 12, metresAcross: 12 });
   });
 
-  it("looks over level 2's gap without pulling back: the far side is in view already", () => {
+  it("looks over the gap yard's gap without pulling back: the far side is in view already", () => {
     const { floor } = getLevelById(2);
     const framing = getFramingWanted({
       stickMan: makeStickManStandingAt(floor[0]!.end.x - 1),

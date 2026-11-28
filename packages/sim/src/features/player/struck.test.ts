@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getLevelById } from '../../content/levels';
-import { level3 } from '../../content/levels/level3';
+import { airplaneYard } from '../../content/levels/airplaneYard';
 import { STICK_MAN_HEIGHT, STICK_MAN_WIDTH } from '../../content/tuning';
 import type { Blow, Box } from '../../core/blow';
 import type { Command } from '../../core/commands';
@@ -14,7 +14,7 @@ import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID } from '../inventory/defs';
 import { giveItem } from '../inventory/give';
 import { getItemSlots } from '../inventory/view';
 import { getItemUse } from '../item/view';
-import { getLetter } from '../letter/view';
+import { getLetters } from '../letter/view';
 import { getInteraction } from '../world/view';
 import {
   getPlayerBody,
@@ -172,7 +172,7 @@ describe('the stick man struck down', () => {
     expect(getInteraction(sim)).toBeNull();
     expect(getItemUse(sim)).toBeNull();
     stepFor(sim, 5, [INTERACT, USE_ITEM, { type: 'inventory/select', slot: 1 }]);
-    expect(getLetter(sim)).toMatchObject({ isBeingRead: false });
+    expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: false });
     expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: false }]);
   });
 
@@ -181,10 +181,10 @@ describe('the stick man struck down', () => {
     giveItem(sim, PAPER_ITEM_ID);
     walkUntil(sim, () => getInteraction(sim) === 'read');
     sim.step([INTERACT]);
-    expect(getLetter(sim)!.isBeingRead).toBe(true);
+    expect(getLetters(sim)[0]!.isBeingRead).toBe(true);
     strikePlayerWith(sim, makeBlowAcross(sim, { direction: 1 }));
     sim.step();
-    expect(getLetter(sim)).toBeUndefined();
+    expect(getLetters(sim)[0]).toBeUndefined();
   });
 
   it('lets go of the airplane it carried, which comes down on the floor', () => {
@@ -199,7 +199,7 @@ describe('the stick man struck down', () => {
 
   it('is knocked out of the airplane it flew in: it falls from its seat, and the airplane falls on without it', () => {
     const sim = createSimCarryingAirplane();
-    const edge = level3.floor[0]!.end.x;
+    const edge = airplaneYard.floor[0]!.end.x;
     walkUntil(sim, () => getStickMan(sim).feet.x >= edge - AIRPLANE.putDownAhead - 0.2);
     sim.step([STOP]);
     sim.step([INTERACT]);
@@ -291,7 +291,7 @@ function walkUntil(sim: Sim, isDone: () => boolean): void {
   }
 }
 
-/** On level 1, standing still a little further from the flag than it is reached from. */
+/** In the walk yard, standing still a little further from the flag than it is reached from. */
 function createSimJustShortOfFlag(): Sim {
   const sim = createSimOn(1);
   const flagX = getFlag(sim)!.position.x;
@@ -318,7 +318,7 @@ function makeBoxAhead(sim: Sim, box: { distance: number; height: number }): Box 
   return { left: x + box.distance, right: x + box.distance + 0.8, top: y - box.height, bottom: y };
 }
 
-/** On level 3 with the airplane folded, put down and lifted over the stick man's head. */
+/** In the airplane yard with the airplane folded, put down and lifted over the stick man's head. */
 function createSimCarryingAirplane(): Sim {
   const sim = createSimOn(3);
   giveItem(sim, PAPER_ITEM_ID);

@@ -16,7 +16,10 @@ export interface FloorSegment {
   readonly end: Point;
 }
 
-/** Something placed in the level at start, by def id (a flag, a letter). */
+/**
+ * Something placed in the level at start, by def id (a flag, a letter). A level may have several
+ * letters, each kind once and each on a floor line of its own (`features/letter`).
+ */
 export interface Placement {
   readonly defId: number;
   readonly position: Point;
@@ -48,7 +51,10 @@ export interface Note {
 }
 
 export interface Level {
-  /** The level's number, as players and `VITE_LEVEL` count it. Never reused. */
+  /**
+   * What the level is known by: `VITE_LEVEL`, `createSim({ level })`, a snapshot. Never reused, and
+   * not its place in the game, which is its place in `levels`.
+   */
   readonly id: number;
   readonly name: string;
   /** Floor segments from left to right. */
@@ -56,11 +62,6 @@ export interface Level {
   /** Where the stick man's feet are when the level starts. */
   readonly start: Point;
   readonly placements: readonly Placement[];
-  /**
-   * The def id of the item the stick man is given when it reaches this level's flag (level 2's
-   * paper). Most levels give none.
-   */
-  readonly flagGivesItem?: number;
   /** What is written on the sheet for the player. Most levels have none. */
   readonly notes?: readonly Note[];
   /**

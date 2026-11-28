@@ -10,7 +10,7 @@ import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID } from '../inventory/defs';
 import { giveItem } from '../inventory/give';
 import { getItemSlots } from '../inventory/view';
 import { getItemUse } from '../item/view';
-import { getLetter } from '../letter/view';
+import { getLetters } from '../letter/view';
 import { getStickMan } from '../player/view';
 import { getInteraction } from './view';
 
@@ -20,29 +20,29 @@ describe("'world/interact' and 'item/use'", () => {
     // In play the stick man cannot have an airplane before it has read the letter, so this one is
     // handed to it.
     giveItem(sim, AIRPLANE_ITEM_ID);
-    walkTo(sim, getLetter(sim)!.position.x - 0.4);
+    walkTo(sim, getLetters(sim)[0]!.position.x - 0.4);
     sim.step([SELECT_SLOT_1]);
     sim.step([USE_ITEM]);
     expect(getAirplane(sim)!.state).toBe('resting');
     expect(getInteraction(sim)).toBe('lift');
     sim.step([INTERACT]);
     expect(getAirplane(sim)!.state).toBe('carried');
-    expect(getLetter(sim)).toMatchObject({ isBeingRead: false });
+    expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: false });
     expect(getInteraction(sim)).toBe('putDown');
   });
 
   it('leave the letter the stick man is reading to the interact key: using an item does nothing until it is put away, and putting it away does nothing more', () => {
     const sim = new Sim({ features, start: { seed: 1, level: 3 } });
     giveItem(sim, PAPER_ITEM_ID);
-    walkTo(sim, getLetter(sim)!.position.x);
+    walkTo(sim, getLetters(sim)[0]!.position.x);
     sim.step([INTERACT]);
     expect(getInteraction(sim)).toBe('putLetterAway');
     expect(getItemUse(sim)).toBeNull();
     sim.step([USE_ITEM]);
-    expect(getLetter(sim)).toMatchObject({ isBeingRead: true });
+    expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: true });
     expect(getItemSlots(sim)[0]?.itemDefId).toBe(PAPER_ITEM_ID);
     sim.step([INTERACT]);
-    expect(getLetter(sim)).toBeUndefined();
+    expect(getLetters(sim)[0]).toBeUndefined();
     expect(getItemSlots(sim)[0]?.itemDefId).toBe(PAPER_ITEM_ID);
     expect(getItemUse(sim)).toBe('craft');
   });

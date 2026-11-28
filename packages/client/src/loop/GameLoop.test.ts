@@ -29,19 +29,40 @@ describe('GameLoop', () => {
   });
 
   it('keeps the level that gave way to the next as it was on its last tick, to be taken once', () => {
-    const loop = new GameLoop(createSim({ level: 1 }));
+    const loop = new GameLoop(createSimThatMovesOn());
     loop.queueCommand({ type: 'player/walk', direction: 1 });
     expect(loop.takeFinishedLevel()).toBeUndefined();
-    let lastTickOnLevel1 = 0;
+    let lastTickOnYard1 = 0;
     for (let frame = 0; frame < 60 * 20 && loop.sim.level === 1; frame += 1) {
-      lastTickOnLevel1 = loop.sim.tick;
+      lastTickOnYard1 = loop.sim.tick;
       loop.advanceBy(FIXED_DT);
     }
     expect(loop.sim.level).toBe(2);
     const finished = loop.takeFinishedLevel()!;
     expect(finished.level).toBe(1);
-    expect(finished.tick).toBe(lastTickOnLevel1);
+    expect(finished.tick).toBe(lastTickOnYard1);
     expect(getFlag(finished)).toMatchObject({ isReached: true, raised: 1 });
+    expect(loop.takeFinishedLevel()).toBeUndefined();
+  });
+
+  it('keeps the last sheet of a game that is started over, though it starts on the level it ended on', () => {
+    const { sim } = createRecordingSim();
+    let isOver = false;
+    const step = sim.step.bind(sim);
+    const loop = new GameLoop(sim, () => isOver);
+    loop.advanceBy(FIXED_DT);
+    // The game ends: a sheet that stays the one being played is not left behind.
+    isOver = true;
+    loop.advanceBy(FIXED_DT);
+    expect(loop.takeFinishedLevel()).toBeUndefined();
+    // It is started over within one tick, on the same level.
+    sim.step = (commands) => {
+      isOver = false;
+      step(commands);
+    };
+    loop.advanceBy(FIXED_DT);
+    expect(loop.sim.level).toBe(1);
+    expect(loop.takeFinishedLevel()).toBeDefined();
     expect(loop.takeFinishedLevel()).toBeUndefined();
   });
 
@@ -89,6 +110,38 @@ describe('GameLoop', () => {
 /** No feature has commands yet, so the test sends one the sim will ignore. */
 function makeFakeCommand(name: string): Command {
   return { type: `test/${name}` } as unknown as Command;
+}
+
+/**
+ * A sim that plays yard 1 and, on the tick after its flag is all the way up, is at the start of
+ * yard 2, as a level of the game gives way to the next: the game has one level so far, so no flag
+ * of it leads to another.
+ */
+function createSimThatMovesOn(): SimHandle {
+  let playing = createSim({ level: 1 });
+  return {
+    get tick() {
+      return playing.tick;
+    },
+    get dt() {
+      return playing.dt;
+    },
+    get seed() {
+      return playing.seed;
+    },
+    get level() {
+      return playing.level;
+    },
+    step(commands: readonly Command[] = []) {
+      const isFlagUp = playing.level === 1 && getFlag(playing)?.raised === 1;
+      if (isFlagUp) {
+        playing = createSim({ level: 2 });
+        return;
+      }
+      playing.step(commands);
+    },
+    takeSnapshot: () => playing.takeSnapshot(),
+  };
 }
 
 /** A sim that only counts ticks and records the commands each tick was given. */

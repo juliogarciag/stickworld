@@ -69,8 +69,13 @@ export class LevelScene extends Phaser.Scene {
 
     const { sim } = this.loop;
     const previous = this.onTop;
+    // A sheet that was just left is another sheet, also when the game started over on the level
+    // it ended on.
     const isSheetOnTop =
-      previous !== undefined && previous.sim === sim && previous.level === sim.level;
+      previous !== undefined &&
+      previous.sim === sim &&
+      previous.level === sim.level &&
+      finished === undefined;
     this.onTop = {
       sim,
       level: sim.level,

@@ -1,6 +1,6 @@
-import type { FallenItemView, LetterView } from '@stickworld/sim';
+import type { LetterView, SpareItemView } from '@stickworld/sim';
 import { describe, expect, it } from 'vitest';
-import { buildFallenPaperStrokes, buildLetterStrokes } from './letter';
+import { buildLetterStrokes, buildSparePaperStrokes } from './letter';
 import type { Stroke } from './strokes';
 import { PIXELS_PER_METRE } from './units';
 
@@ -21,9 +21,9 @@ describe('buildLetterStrokes', () => {
   });
 });
 
-describe('buildFallenPaperStrokes', () => {
+describe('buildSparePaperStrokes', () => {
   it('draws a sheet lying on the floor where it fell: wide, low, and not an envelope', () => {
-    const { left, right, top, bottom } = getBounds(buildFallenPaperStrokes(LYING));
+    const { left, right, top, bottom } = getBounds(buildSparePaperStrokes(LYING));
     expect(left).toBeLessThan(LYING.position.x);
     expect(right).toBeGreaterThan(LYING.position.x);
     expect(bottom).toBeLessThan(LYING.position.y + 0.1);
@@ -33,19 +33,19 @@ describe('buildFallenPaperStrokes', () => {
   });
 
   it('draws it as high above that as it still is, off to a side as it sways', () => {
-    const lying = getBounds(buildFallenPaperStrokes(LYING));
-    const high = getBounds(buildFallenPaperStrokes({ ...LYING, height: 5 }));
+    const lying = getBounds(buildSparePaperStrokes(LYING));
+    const high = getBounds(buildSparePaperStrokes({ ...LYING, height: 5 }));
     expect(high.bottom).toBeLessThan(lying.bottom - 4);
     const middles = [5, 4.6, 4.2, 3.8, 3.4].map((height) => {
-      const { left, right } = getBounds(buildFallenPaperStrokes({ ...LYING, height }));
+      const { left, right } = getBounds(buildSparePaperStrokes({ ...LYING, height }));
       return (left + right) / 2;
     });
     expect(Math.max(...middles) - Math.min(...middles)).toBeGreaterThan(0.2);
   });
 
   it('lies still the moment it lands: just above the floor it is where it will lie', () => {
-    const lying = getBounds(buildFallenPaperStrokes(LYING));
-    const landing = getBounds(buildFallenPaperStrokes({ ...LYING, height: 0.001 }));
+    const lying = getBounds(buildSparePaperStrokes(LYING));
+    const landing = getBounds(buildSparePaperStrokes({ ...LYING, height: 0.001 }));
     expect(landing.left).toBeCloseTo(lying.left, 2);
     expect(landing.right).toBeCloseTo(lying.right, 2);
   });
@@ -54,12 +54,18 @@ describe('buildFallenPaperStrokes', () => {
 // ---- Helpers ----
 
 const LETTER: LetterView = {
+  defId: 300,
   position: { x: 3.6, y: 0 },
   isBeingRead: false,
   text: 'A letter.',
   teaches: null,
 };
-const LYING: FallenItemView = { position: { x: 3.6, y: 0 }, height: 0, itemDefId: 200 };
+const LYING: SpareItemView = {
+  position: { x: 3.6, y: 0 },
+  height: 0,
+  itemDefId: 200,
+  recipeDefId: 400,
+};
 
 /** The rectangle `strokes` cover, in metres. */
 function getBounds(strokes: readonly Stroke[]) {

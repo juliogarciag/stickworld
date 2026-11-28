@@ -1,0 +1,14 @@
+PASS  dev server up, started by this run
+PASS  first try: both letters read, the spear in the hand, on the far side  (slot 202, letters 0, feet 44.07)
+PASS  walking into the enemy without thrusting gets the stick man struck down, short of its post  (struck at 59.80, post at 62)
+PASS  the level starts again from its beginning: no checkpoint  (feet 2)
+PASS  with the airplane in the hand, in place of the spear: what is needed first  (slot 201, J would place)
+PASS  no letter lies there to be read twice, and a sheet of paper lies where the spear’s letter was  ([{"position":{"x":44,"y":0},"height":0,"itemDefId":200,"recipeDefId":401}])
+PASS  the enemy is back at its post, and the notes are there again  ([{"x":62,"action":"waiting","isTorn":false}]; notes Stickworld, walk, jump, a spear is longer than a club)
+PASS  the retry of the flight is walk, jump, jump, set down, board: the airplane sits on the edge  ({"state":"resting","isOnEdge":true,"x":28.603333333333023})
+PASS  it lands on the far side with an empty hand, and nothing has fallen from the sky: the sheet is still the one that lies there  (feet 39.71, slot null, sheets 1)
+PASS  K picks the paper up, and J rolls it into the spear with no switch: paper picked up there is for the spear  (K would pickUp; J would craft spear; slot 202)
+PASS  the retry reaches the flag the intended way: the enemy torn, the game over  (torn true, ending {"isOver":true,"isPlayAgainOffered":false})
+PASS  no page errors
+
+ALL 12 CHECKS PASSED

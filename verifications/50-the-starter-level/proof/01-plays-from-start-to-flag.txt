@@ -1,0 +1,18 @@
+PASS  dev server up, started by this run
+PASS  the game opens on the Starter level, at its start, with an empty hand and both letters lying  (level 5 "Starter", feet 2, slot null, letters 2)
+PASS  three gaps: a small one, a larger one, and one far longer  (0.8 m, 1.5 m, 8.0 m)
+PASS  walking rubs out the note about walking  (before: Stickworld, walk, jump, a spear is longer than a club; after: Stickworld, jump, a spear is longer than a club)
+PASS  a jump clears the small gap, and the note about jumping is rubbed out  (feet 14.72, notes Stickworld, a spear is longer than a club)
+PASS  a jump with the key held clears the larger gap  (feet 19.75)
+PASS  K reads the first letter: it teaches the paper airplane, says it gives a sheet of paper, and the paper is in the hand  ("Take this sheet of paper. It can fly. Fold it into an airplane and carry it to the edge." teaches paper airplane; slot 200)
+PASS  with the letter put away J folds the paper into the airplane, with no switch offered  (J would craft paper airplane; slot 201; hint takeToEdge)
+PASS  set down at the long gap, the airplane sits on the edge and K would board it  ({"state":"resting","isOnEdge":true,"x":28.603333333333023})
+PASS  the flight crosses: seated over the gap, then on its feet on the far side, short of the spear’s letter and out of the enemy’s sight  (landed at 39.38, far edge 37, letter at 44, enemy waiting)
+PASS  K reads the second letter: it teaches the spear, says it gives a sheet of paper, and the paper is in the hand  ("Take this sheet of paper. Rolled tight it has a point. Roll it into a spear and thrust it at what stands in the way." teaches spear; slot 200)
+PASS  J rolls the paper into the spear without touching L: the spear is what the paper is for here  (J would craft spear; then thrust; enemy waiting)
+PASS  one thrust tears the enemy that comes for the stick man, and the stick man is not struck  (torn true, stick man standing)
+PASS  the flag is reached on the same level it started on, and it ends the game  (ending {"isOver":true,"isPlayAgainOffered":false}, enemies left 0)
+PASS  nothing fell from the sky on the way: the stick man never lacked what a letter was for
+PASS  no page errors
+
+ALL 16 CHECKS PASSED

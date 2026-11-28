@@ -154,7 +154,8 @@ describe('cutting a stroke at a level line', () => {
 
 // ---- Helpers ----
 
-const YARD = practiceLevels[0]!;
+/** The yard with the club enemy in it. */
+const YARD = practiceLevels.find((level) => (level.enemies ?? []).length > 0)!;
 const USE: Command = { type: 'item/use' };
 const INTERACT: Command = { type: 'world/interact' };
 /**
