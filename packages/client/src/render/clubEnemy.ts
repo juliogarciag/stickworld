@@ -75,10 +75,12 @@ const LOOK = {
 const FINE = PENCIL.thickness * LOOK.finePencil;
 
 /**
- * The same drawing in its parts, still and without brows: its body, its face, the arm that holds
- * the club, and the club. For what takes it apart (`tornClubEnemy.ts`). In world pixels.
+ * The whole enemy's drawing in the parts a tear takes it into, still and without brows: its body,
+ * its face, the arm that holds the club, and the club. Only for the torn enemy's drawing
+ * (`tornClubEnemy.ts`), which cuts and moves them; a living enemy is drawn by
+ * `buildClubEnemyStrokes`. In world pixels.
  */
-export function buildClubEnemyParts(enemy: ClubEnemyView): {
+export function buildClubEnemyPartsToTear(enemy: ClubEnemyView): {
   body: Stroke[];
   face: Stroke[];
   arm: Stroke[];

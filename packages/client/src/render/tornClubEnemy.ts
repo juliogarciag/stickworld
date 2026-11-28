@@ -1,5 +1,5 @@
 import type { ClubEnemyView } from '@stickworld/sim';
-import { buildClubEnemyParts } from './clubEnemy';
+import { buildClubEnemyPartsToTear } from './clubEnemy';
 import type { Stroke, StrokePoint } from './strokes';
 import { PENCIL } from './strokes/pencil';
 import { convertToPixels } from './units';
@@ -19,7 +19,7 @@ import { convertToPixels } from './units';
  * as long as it is there, so that none of them wobbles anew as the halves move.
  */
 export function buildTornClubEnemyStrokes(enemy: ClubEnemyView): Stroke[] {
-  const parts = buildClubEnemyParts(enemy);
+  const parts = buildClubEnemyPartsToTear(enemy);
   const place = getPlace(enemy);
   const whole = [...parts.body, ...parts.face, ...parts.arm];
   const tearLine = place.underside - place.height * TEAR.height;
