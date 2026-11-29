@@ -1,0 +1,6 @@
+PASS  dev server up, started by this run
+PASS  the airplane letter held up, before  (before-airplane-letter.png)
+PASS  the spear letter held up, before  (before-spear-letter.png)
+PASS  no page errors
+
+ALL 4 CHECKS PASSED
