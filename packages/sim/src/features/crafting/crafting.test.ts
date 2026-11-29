@@ -299,7 +299,8 @@ describe('what a recipe makes, for the features that give it back', () => {
     const sim = createSimWithPaperSelected();
     const spear = getRecipeDef(SPEAR_RECIPE_ID)!;
     expect(hasRecipeResult(sim, spear)).toBe(false);
-    giveRecipeResult(sim, spear);
+    // Where a thing of the world would be laid says nothing to an item.
+    giveRecipeResult(sim, spear, LAID_AT);
     expect(hasRecipeResult(sim, spear)).toBe(true);
     expect(getItemSlots(sim)).toEqual([
       { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: false },
@@ -311,36 +312,47 @@ describe('what a recipe makes, for the features that give it back', () => {
     expect(hasRecipeResult(sim, getRecipeDef(PAPER_AIRPLANE_RECIPE_ID)!)).toBe(false);
   });
 
-  it('says the stick man has the airplane while one is in the world, carried or not, and gives a new one over its head with nothing used up', () => {
+  it('says the stick man has the airplane while one is in the world, carried or not, and gives a new one lying on the floor where it is told, with nothing used up and its hands free', () => {
     const sim = createSimWithPaperSelected();
     const airplane = getRecipeDef(PAPER_AIRPLANE_RECIPE_ID)!;
     expect(hasRecipeResult(sim, airplane)).toBe(false);
-    giveRecipeResult(sim, airplane);
+    giveRecipeResult(sim, airplane, LAID_AT);
     expect(hasRecipeResult(sim, airplane)).toBe(true);
-    expect(getAirplane(sim)).toMatchObject({ state: 'carried' });
-    expect(getStickMan(sim).isCarrying).toBe(true);
-    // The paper it held is kept, and stays the selected one, put away.
+    expect(getAirplane(sim)).toMatchObject({ state: 'resting', position: LAID_AT, facing: 1 });
+    expect(getStickMan(sim).isCarrying).toBe(false);
+    // The paper it held is kept, in its hand.
     expect(getItemSlots(sim)).toEqual([
       { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
       { slot: 2, itemDefId: null, isSelected: false },
     ]);
-    expect(getHeldItem(sim)).toEqual({ slot: null, itemDefId: null, isPutAway: true });
+    expect(getHeldItem(sim)).toEqual({ slot: 1, itemDefId: PAPER_ITEM_ID, isPutAway: false });
+    // It is lifted from where it lies, and is still the airplane the stick man has.
+    expect(getInteraction(sim)).toBeNull();
+    walkTo(sim, LAID_AT.x);
+    expect(getInteraction(sim)).toBe('lift');
     sim.step([INTERACT]);
-    expect(getAirplane(sim)).toMatchObject({ state: 'resting' });
+    expect(getAirplane(sim)).toMatchObject({ state: 'carried' });
     expect(hasRecipeResult(sim, airplane)).toBe(true);
     expect(hasRecipeResult(sim, getRecipeDef(SPEAR_RECIPE_ID)!)).toBe(false);
   });
 
-  it('gives no second airplane while one is in the world: the one on the floor stays where it rests', () => {
+  it('gives no second airplane while one is in the world, on the floor or over its head: the one there stays as it is', () => {
     const sim = createSimWithPaperSelected();
     const airplane = getRecipeDef(PAPER_AIRPLANE_RECIPE_ID)!;
-    giveRecipeResult(sim, airplane);
-    sim.step([INTERACT]);
+    giveRecipeResult(sim, airplane, LAID_AT);
     const resting = getAirplane(sim);
-    expect(resting).toMatchObject({ state: 'resting' });
-    giveRecipeResult(sim, airplane);
+    expect(resting).toMatchObject({ state: 'resting', position: LAID_AT });
+    sim.step();
+    giveRecipeResult(sim, airplane, { x: LAID_AT.x + 3, y: 0 });
     expect(getAirplane(sim)).toEqual(resting);
-    expect(getStickMan(sim).isCarrying).toBe(false);
+
+    walkTo(sim, LAID_AT.x);
+    sim.step([INTERACT]);
+    const carried = getAirplane(sim);
+    expect(carried).toMatchObject({ state: 'carried', madeAtTick: resting!.madeAtTick });
+    giveRecipeResult(sim, airplane, LAID_AT);
+    expect(getAirplane(sim)).toEqual(carried);
+    expect(getStickMan(sim).isCarrying).toBe(true);
   });
 });
 
@@ -365,6 +377,11 @@ describe('every recipe', () => {
 // ---- Helpers ----
 
 const GAP_EDGE = gapYard.floor[0]!.end.x;
+/**
+ * Where the tests have an airplane laid: on the floor of the walk yard, out of reach of where the
+ * stick man starts.
+ */
+const LAID_AT = { x: 6, y: 0 };
 
 const SELECT_SLOT_1: Command = { type: 'inventory/select', slot: 1 };
 const USE_ITEM: Command = { type: 'item/use' };

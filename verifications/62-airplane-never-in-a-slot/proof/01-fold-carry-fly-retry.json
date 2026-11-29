@@ -106,7 +106,7 @@
     {
       "name": "J folds the paper and the airplane is over the stick man’s head at once, carried",
       "pass": true,
-      "details": "{\"position\":{\"x\":22.533333333333218,\"y\":-1.82},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"carried\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":false}"
+      "details": "{\"madeAtTick\":746,\"position\":{\"x\":22.60666666666655,\"y\":-1.82},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"carried\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":false}"
     },
     {
       "name": "no slot holds an airplane: the paper left its slot and both slots are empty",
@@ -126,7 +126,7 @@
     {
       "name": "K puts the airplane down on the edge, where it is ready to board",
       "pass": true,
-      "details": "{\"airplane\":{\"position\":{\"x\":28.85999999999968,\"y\":0},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"resting\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":true},\"interaction\":\"board\"}"
+      "details": "{\"airplane\":{\"madeAtTick\":746,\"position\":{\"x\":28.9,\"y\":0},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"resting\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":true},\"interaction\":\"board\"}"
     },
     {
       "name": "J does nothing to an airplane on the floor: it is K’s alone",
@@ -136,7 +136,7 @@
     {
       "name": "the flight crosses the long gap and the airplane lies on the far side, still in the world",
       "pass": true,
-      "details": "stands at 40.93"
+      "details": "stands at 42.23"
     },
     {
       "name": "with an airplane in the world the fold is not offered: the paper is for the spear, with nothing to switch",
@@ -154,27 +154,32 @@
       "details": "{\"held\":{\"slot\":null,\"itemDefId\":null,\"isPutAway\":true},\"slots\":[{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false}]}"
     },
     {
+      "name": "with the spear in a slot too, J, L and the slot keys change nothing while the airplane is carried, and no slot’s key is shown",
+      "pass": true,
+      "details": "[{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false}]"
+    },
+    {
       "name": "K puts the airplane down and the spear is in its hand again with no other press",
       "pass": true,
       "details": "{\"slot\":1,\"itemDefId\":202,\"isPutAway\":false}"
     },
     {
-      "name": "the level starts again with the airplane over the stick man’s head, carried, and not in a slot",
+      "name": "the level starts again with a new airplane lying where its letter was, not in a slot and not in its hands",
       "pass": true,
-      "details": "{\"position\":{\"x\":2,\"y\":-1.82},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"carried\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":false}"
+      "details": "{\"madeAtTick\":2514,\"position\":{\"x\":22.5,\"y\":0},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"resting\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":false}"
     },
     {
-      "name": "the spear it died with is kept in its slot, put away while it carries, and no letter lies there to be read twice",
+      "name": "the spear it died with is kept and in its hand, and no letter or sheet lies there to be read or picked up twice",
       "pass": true,
       "details": "{\"slots\":[{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false}],\"letters\":[],\"spare\":[]}"
     },
     {
-      "name": "carrying the airplane, the stick man jumps both gaps with the same keys and still has it over its head, and no sheet fell",
+      "name": "past both gaps the airplane lies there and K lifts it: nothing is read, picked up or folded, and no sheet fell",
       "pass": true,
-      "details": "stands at 19.86"
+      "details": "{\"interaction\":\"lift\",\"airplane\":\"carried\"}"
     },
     {
-      "name": "the retry is put down, board, fly: on the far side the spear is in its hand again, nothing read or rolled twice",
+      "name": "the retry is lift, put down, board, fly: on the far side the spear is in its hand again, nothing read or rolled twice",
       "pass": true,
       "details": "{\"held\":{\"slot\":1,\"itemDefId\":202,\"isPutAway\":false},\"spare\":[]}"
     },

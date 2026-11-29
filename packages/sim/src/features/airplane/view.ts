@@ -10,6 +10,11 @@ import { airplaneSlice } from './state';
  * the stick man's hands are the view's business.
  */
 export interface AirplaneView {
+  /**
+   * The tick it was made on. Two airplanes are told apart by it: a view that eases the airplane
+   * from where it last drew it starts afresh for another one.
+   */
+  readonly madeAtTick: number;
   /** The middle of its underside, in metres. */
   readonly position: Point;
   /** Which way its nose points: 1 right, -1 left. */
@@ -57,6 +62,7 @@ export function getAirplane(handle: SimHandle): AirplaneView | undefined {
     return undefined;
   }
   return {
+    madeAtTick: airplane.madeAtTick,
     position: { x: airplane.x, y: airplane.y },
     facing: airplane.facing,
     length: AIRPLANE.length,

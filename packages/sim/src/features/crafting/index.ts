@@ -1,6 +1,7 @@
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
-import { hasAirplane, putNewAirplaneOverHead } from '../airplane';
+import type { Point } from '../../content/levels/types';
+import { hasAirplane, putNewAirplaneOnFloor, putNewAirplaneOverHead } from '../airplane';
 import { AIRPLANE_DEF_ID } from '../airplane/defs';
 import { giveItem } from '../inventory/give';
 import { getItemInHand, isHoldingItem, replaceSelectedItem } from '../inventory/held';
@@ -61,13 +62,13 @@ export function hasRecipeResult(sim: Sim, recipe: RecipeDef): boolean {
 
 /**
  * The stick man has what `recipe` makes, with nothing used up for it: the item in a slot and in
- * its hand, or the thing in the world where it is made. What a level that starts again does for
- * the stick man that lost it. Nothing changes while the stick man has it already.
+ * its hand, or the thing of the world lying at `position`, to be lifted. What a level that starts
+ * again does for the stick man that lost it. Nothing changes while the stick man has it already.
  */
-export function giveRecipeResult(sim: Sim, recipe: RecipeDef): void {
+export function giveRecipeResult(sim: Sim, recipe: RecipeDef, position: Point): void {
   const thing = THINGS_MADE_IN_WORLD[recipe.makes];
   if (thing) {
-    thing.make(sim);
+    thing.layDown(sim, position);
   } else {
     giveItem(sim, recipe.makes);
   }
@@ -137,11 +138,22 @@ export function getCraftingUse(sim: Sim) {
  * What a recipe makes that is not an item, by its def id: a thing of the world, made by the
  * feature whose it is. Whatever is not listed here is an item, made in the slot.
  */
-const THINGS_MADE_IN_WORLD: Readonly<
-  Record<number, { isInWorld: (sim: Sim) => boolean; make: (sim: Sim) => void } | undefined>
-> = {
-  [AIRPLANE_DEF_ID]: { isInWorld: hasAirplane, make: putNewAirplaneOverHead },
+const THINGS_MADE_IN_WORLD: Readonly<Record<number, ThingMadeInWorld | undefined>> = {
+  [AIRPLANE_DEF_ID]: {
+    isInWorld: hasAirplane,
+    make: putNewAirplaneOverHead,
+    layDown: putNewAirplaneOnFloor,
+  },
 };
+
+interface ThingMadeInWorld {
+  /** True while there is one in the world: no second is made or given. */
+  readonly isInWorld: (sim: Sim) => boolean;
+  /** Makes one of the item the stick man had in its hand: where the stick man is. */
+  readonly make: (sim: Sim) => void;
+  /** Gives one back with nothing used up for it: lying at `position`. */
+  readonly layDown: (sim: Sim, position: Point) => void;
+}
 
 /**
  * The recipes the stick man knows that are made from the item it has in its hand, as it learned

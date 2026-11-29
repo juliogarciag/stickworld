@@ -28,7 +28,7 @@ describe('the movement a game nobody tunes plays', () => {
     expect(MOVEMENT_PRESETS.current).toEqual({
       walkSpeed: 2.2,
       jumpHeight: 2,
-      jumpHeightCarrying: 2,
+      jumpHeightCarrying: 0.7,
       riseGravity: 20,
       fallGravity: 20,
       fastestFall: 10,

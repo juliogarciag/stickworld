@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { airplaneYard } from '../../content/levels/airplaneYard';
-import { STICK_MAN_HEIGHT, TICK_RATE } from '../../content/tuning';
+import { TICK_RATE } from '../../content/tuning';
 import type { Command } from '../../core/commands';
 import { Sim } from '../../core/sim';
 import { hashSnapshot } from '../../core/snapshot';
@@ -9,7 +9,7 @@ import { findFlagPlacedIn } from '../flag';
 import { flagDef } from '../flag/defs';
 import { getFlag } from '../flag/view';
 import { getItemSlots } from '../inventory/view';
-import { LETTER } from '../letter/defs';
+import { AIRPLANE_LETTER_ID, LETTER } from '../letter/defs';
 import { getSpareItems, getLetters } from '../letter/view';
 import { PLAYER } from '../player/defs';
 import { getStickMan } from '../player/view';
@@ -324,7 +324,7 @@ describe('a floor line', () => {
     }
     expect(highest).toBeGreaterThan(0);
     expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: airplaneYard.start });
-    expectOnlyNewAirplaneOverHead(sim);
+    expectOnlyNewAirplaneAtLetterPosition(sim);
   });
 
   it('is not jumped through from below either: under it a jump is dropped, the stick man stays seated and falls with the airplane', () => {
@@ -342,7 +342,7 @@ describe('a floor line', () => {
     }
     expect(getStickMan(sim)).toMatchObject({ feet: airplaneYard.start });
     expect(getFlag(sim)!.isReached).toBe(false);
-    expectOnlyNewAirplaneOverHead(sim);
+    expectOnlyNewAirplaneAtLetterPosition(sim);
   });
 
   it('is slid off when it comes down too late: past the end of the paper it falls with the stick man still in it, and the level starts again', () => {
@@ -369,7 +369,7 @@ describe('a floor line', () => {
     const states = collapseRepeats(recordFlight(landedLate, []).map((airplane) => airplane.state));
     expect(states).toEqual(['landing', 'falling']);
     expect(getStickMan(landedLate)).toMatchObject({ action: 'standing', feet: airplaneYard.start });
-    expectOnlyNewAirplaneOverHead(landedLate);
+    expectOnlyNewAirplaneAtLetterPosition(landedLate);
   });
 });
 
@@ -396,12 +396,12 @@ describe('jumping out', () => {
     expect(unmanned.position.x).toBeGreaterThan(flying.position.x);
 
     // No walk key held: the stick man comes straight down into the gap, the level starts again and
-    // the airplane that flew on is gone: the one there is now is a new one, over its head.
+    // the airplane that flew on is gone: the one there is now is a new one, where the letter was.
     for (let tick = 0; tick < 5 * TICK_RATE && getStickMan(sim).action === 'jumping'; tick += 1) {
       sim.step();
     }
     expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: airplaneYard.start });
-    expectOnlyNewAirplaneOverHead(sim);
+    expectOnlyNewAirplaneAtLetterPosition(sim);
   });
 
   it('early, walking back to the near side, saves the stick man and loses the airplane: the stick man is not left with one it cannot reach, and a new sheet of paper falls', () => {
@@ -451,9 +451,9 @@ describe('falling while flying', () => {
     expect(deepest).toBeLessThanOrEqual(FLIGHT.lostBelowFloor);
     expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: airplaneYard.start });
     expect(sim.level).toBe(3);
-    // The stick man has read the letter, so it starts again with a new airplane over its head, its
-    // slots as empty as the fold left them, and no sheet has to fall.
-    expectOnlyNewAirplaneOverHead(sim);
+    // The stick man has read the letter, so it starts again with a new airplane lying where the
+    // letter was, its slots as empty as the fold left them, and no sheet has to fall.
+    expectOnlyNewAirplaneAtLetterPosition(sim);
     expect(getItemSlots(sim)).toEqual([
       { slot: 1, itemDefId: null, isSelected: false },
       { slot: 2, itemDefId: null, isSelected: false },
@@ -462,7 +462,7 @@ describe('falling while flying', () => {
       sim.step();
     }
     expect(getSpareItems(sim)[0]).toBeUndefined();
-    expectOnlyNewAirplaneOverHead(sim);
+    expectOnlyNewAirplaneAtLetterPosition(sim);
   });
 });
 
@@ -488,6 +488,9 @@ describe('a flight', () => {
 // ---- Helpers ----
 
 const EDGE = airplaneYard.floor[0]!.end.x;
+const LETTER_POSITION = airplaneYard.placements.find(
+  (placement) => placement.defId === AIRPLANE_LETTER_ID,
+)!.position;
 const FAR_SIDE = airplaneYard.floor[1]!.start.x;
 
 const INTERACT: Command = { type: 'world/interact' };
@@ -569,19 +572,23 @@ function recordDuringFlight<Read>(
 
 /**
  * Plays `commands` from the tick after boarding until the airplane rests or is gone, and gives the
- * airplane as it was after every tick. A carried one is not the one that flew: that one is gone,
- * and the level has started again with a new one over the stick man's head.
+ * airplane as it was after every tick. One made on another tick is not the one that flew: that one
+ * is gone, and the level has started again with a new one on the floor.
  */
 function recordFlight(
   sim: Sim,
   commands: readonly { readonly atTick: number; readonly command: Command }[],
 ): NonNullable<ReturnType<typeof getAirplane>>[] {
   const airplanes: NonNullable<ReturnType<typeof getAirplane>>[] = [];
+  const flownMadeAtTick = getAirplane(sim)?.madeAtTick;
   for (let tick = 0; tick < 20 * TICK_RATE; tick += 1) {
     sim.step(commands.filter((entry) => entry.atTick === tick).map((entry) => entry.command));
     const airplane = getAirplane(sim);
-    const isFlownAirplaneGone = airplane === undefined || airplane.state === 'carried';
+    const isFlownAirplaneGone = airplane?.madeAtTick !== flownMadeAtTick;
     if (isFlownAirplaneGone) {
+      break;
+    }
+    if (!airplane) {
       break;
     }
     airplanes.push(airplane);
@@ -594,18 +601,18 @@ function recordFlight(
 
 /**
  * The airplane that flew was lost with the level: the only one there is now is the new one the
- * level that started again put over the stick man's head, where the stick man starts.
+ * level that started again laid on the floor where the letter was, to be lifted. The stick man is
+ * where it starts, its hands free.
  */
-function expectOnlyNewAirplaneOverHead(sim: Sim): void {
-  const { feet } = getStickMan(sim);
-  expect(feet).toEqual(airplaneYard.start);
-  expect(getStickMan(sim).isCarrying).toBe(true);
+function expectOnlyNewAirplaneAtLetterPosition(sim: Sim): void {
+  expect(getStickMan(sim)).toMatchObject({ feet: airplaneYard.start, isCarrying: false });
   expect(getAirplane(sim)).toEqual({
-    position: { x: feet.x, y: feet.y - STICK_MAN_HEIGHT - AIRPLANE.carriedAbove },
+    position: LETTER_POSITION,
     facing: 1,
+    madeAtTick: expect.any(Number),
     length: AIRPLANE.length,
     height: AIRPLANE.height,
-    state: 'carried',
+    state: 'resting',
     verticalSpeed: 0,
     speed: 0,
     pitch: 0,

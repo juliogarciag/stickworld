@@ -3,6 +3,7 @@ import type { Command } from '../../core/commands';
 import { Sim } from '../../core/sim';
 import type { SimSnapshot } from '../../core/snapshot';
 import { features } from '../../features';
+import { putNewAirplaneOverHead } from '../../features/airplane';
 import { AIRPLANE, FLIGHT } from '../../features/airplane/defs';
 import { getAirplane, getFlyingHint } from '../../features/airplane/view';
 import { PAPER_AIRPLANE_RECIPE_ID, SPEAR_RECIPE_ID } from '../../features/crafting/defs';
@@ -234,38 +235,25 @@ describe('the Starter level’s two gaps to jump', () => {
     expect(getStickMan(sim).feet).toEqual(starter.start);
   });
 
-  it('are jumped with the airplane over its head as with free hands, as a level that starts again asks: the same take-offs from the floor clear each with the airplane kept, and a jump asked for after the edge lands the stick man but lets go of the airplane', () => {
-    for (const gap of [SMALL_GAP, LARGER_GAP]) {
-      const jumps = TAKE_OFFS.map((ticksBeforeEdge) => ({
-        ticksBeforeEdge,
-        ...playCarryingJump(gap, ticksBeforeEdge),
-      }));
-      const freeHands = gap === SMALL_GAP ? SMALL_GAP_TAKE_OFF : LARGER_GAP_TAKE_OFF;
-      const carrying =
-        gap === SMALL_GAP ? SMALL_GAP_TAKE_OFF_CARRYING : LARGER_GAP_TAKE_OFF_CARRYING;
-      // The stick man itself lands from the take-offs that clear the gap with free hands.
-      expect(jumps.filter((jump) => jump.isCleared).map((jump) => jump.ticksBeforeEdge)).toEqual(
-        TAKE_OFFS.filter((ticks) => freeHands.start <= ticks && ticks <= freeHands.end),
-      );
-      // Tuning the jump it has carrying, or the gaps, changes these windows; widen or narrow them
-      // on purpose, never by accident.
-      expect(
-        jumps.filter((jump) => jump.isAirplaneKept).map((jump) => jump.ticksBeforeEdge),
-      ).toEqual(TAKE_OFFS.filter((ticks) => carrying.start <= ticks && ticks <= carrying.end));
-      // The one difference: a jump asked for after the edge is forgiven, but the stick man that
-      // has dropped below the floor line has let go of the airplane by then.
-      expect(carrying).toEqual({ start: 0, end: freeHands.end });
+  it('is not jumped, the larger one, with the airplane over its head, which is why a level that starts again does not give the airplane back there: carrying, the jump is the short one, and no take-off puts the stick man on the far side with the airplane', () => {
+    expect(PLAYER.jumpHeightCarrying).toBeLessThan(PLAYER.jumpHeight);
+    for (const ticksBeforeEdge of TAKE_OFFS) {
+      const sim = createSim();
+      jumpOver(sim, SMALL_GAP);
+      putNewAirplaneOverHead(sim);
+      expect(getStickMan(sim).isCarrying).toBe(true);
+      const isCleared = doesJumpPutStickManPast(sim, LARGER_GAP, ticksBeforeEdge);
+      // A late jump may still land the stick man, which has let go of the airplane by then.
+      const isAirplaneKept = isCleared && getStickMan(sim).isCarrying;
+      expect(isAirplaneKept, `${ticksBeforeEdge} ticks before the edge`).toBe(false);
     }
-    // The harder one still leaves most of a quarter of a second with the airplane kept.
-    const ticksOverLarger = LARGER_GAP_TAKE_OFF_CARRYING.end - LARGER_GAP_TAKE_OFF_CARRYING.start;
-    expect((ticksOverLarger + 1) / TICK_RATE).toBeGreaterThanOrEqual(0.2);
   });
 });
 
 describe('the Starter level’s long gap', () => {
   it('cannot be jumped, whenever the stick man takes off, with the airplane over its head or put down first: the stick man never stands past it, and the level starts again', () => {
-    // Every take-off is tried with the airplane over its head and with it put down first: the
-    // jump is as high either way.
+    // Every take-off is tried carrying, which is a short jump, and with the airplane put down
+    // first, which is the whole one.
     for (const isCarrying of [true, false]) {
       for (const ticksBeforeEdge of TAKE_OFFS) {
         const sim = restore(getSnapshotBeforeLongGap());
@@ -295,7 +283,7 @@ describe('the Starter level’s long gap', () => {
       const doesCross = CLIMB_THAT_CROSSES.start <= ticks && ticks <= CLIMB_THAT_CROSSES.end;
       if (!doesCross) {
         // Shorter, it sinks under the far edge; longer, it stalls over the gap.
-        expectLevelStartedAgainCarryingAirplane(sim, `climbing for ${ticks} ticks`);
+        expectLevelStartedAgainWithAirplaneOnFloor(sim, `climbing for ${ticks} ticks`);
         continue;
       }
       expect(getStickMan(sim), `climbing for ${ticks} ticks`).toMatchObject({
@@ -319,7 +307,7 @@ describe('the Starter level’s long gap', () => {
         wasOverFarSide ||= airplane.position.x >= LONG_GAP.end && airplane.position.y < 0;
       });
       expect(wasOverFarSide, `climbing for ${ticks} ticks`).toBe(false);
-      expectLevelStartedAgainCarryingAirplane(sim, `climbing for ${ticks} ticks`);
+      expectLevelStartedAgainWithAirplaneOnFloor(sim, `climbing for ${ticks} ticks`);
     }
   });
 });
@@ -390,7 +378,7 @@ describe('no flight on the Starter level', () => {
       expect(furthestUnderFloor, context).toBeGreaterThan(LONG_GAP.end - 1);
       expect(furthestUnderFloor, context).toBeLessThanOrEqual(LONG_GAP.end);
       expect(wasSeenByEnemy, context).toBe(false);
-      expectLevelStartedAgainCarryingAirplane(sim, context);
+      expectLevelStartedAgainWithAirplaneOnFloor(sim, context);
     }
   });
 });
@@ -499,32 +487,36 @@ describe('a death on the Starter level', () => {
     expectIntendedWayReachesFlag(sim);
   });
 
-  it('in the flight costs no chores: the level starts again with the airplane over the stick man’s head, the spear’s letter still on the floor, and a retry is walk, jump, jump, put down, board', () => {
+  it('in the flight costs no chores: the level starts again with a new airplane on the floor where its letter was, the spear’s letter still on the floor, and a retry is walk, jump, jump, lift, put down, board', () => {
     const sim = restore(getSnapshotBoarded());
+    const madeAtTick = getAirplane(sim)!.madeAtTick;
     playFlight(sim, []);
-    expectLevelStartedAgainCarryingAirplane(sim, 'after a lost flight');
+    expectLevelStartedAgainWithAirplaneOnFloor(sim, 'after a lost flight');
+    // Another airplane than the one that was lost.
+    expect(getAirplane(sim)!.madeAtTick).toBeGreaterThan(madeAtTick);
     expect(getLetters(sim).map((letter) => letter.defId)).toEqual([SPEAR_LETTER_ID]);
     expect(getSpareItems(sim)).toEqual([]);
     expect(getFlyingHint(sim)).toBe('takeToEdge');
     expectIntendedWayReachesFlag(sim);
   });
 
-  it('at the enemy, with both letters read and the spear in its hand, keeps the spear in its slot, put away, and gives the airplane over its head: no letter is read twice, nothing is picked up or folded, and a retry is walk, jump, jump, put down, board, thrust', () => {
+  it('at the enemy, with both letters read and the spear in its hand, keeps the spear, in its hand, and gives the airplane on the floor where its letter was: no letter is read twice, nothing is picked up or folded, and a retry is walk, jump, jump, lift, put down, board, thrust', () => {
     const sim = restore(getSnapshotWithSpear());
     sim.step([WALK_RIGHT]);
     stepUntil(sim, () => getStickMan(sim).action === 'struck');
     stepUntil(sim, () => getStickMan(sim).action !== 'struck');
     sim.step([STOP]);
     expect(getStickMan(sim).feet).toEqual(starter.start);
-    // The spear it died with is kept in its slot, and the airplane it needs first is over its
-    // head, with the spear put away for as long as both its hands are on it.
+    // The spear it died with is kept, in its hand, and the airplane it needs first lies where its
+    // letter was.
     expect(getItemSlots(sim)).toEqual([
       { slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true },
       { slot: 2, itemDefId: null, isSelected: false },
     ]);
-    expect(getAirplane(sim)).toMatchObject({ state: 'carried' });
-    expect(getHeldItem(sim)).toEqual({ slot: null, itemDefId: null, isPutAway: true });
-    expect(getItemUse(sim)).toBeNull();
+    expect(getAirplane(sim)).toMatchObject({ state: 'resting', position: AIRPLANE_LETTER_AT });
+    expect(getStickMan(sim).isCarrying).toBe(false);
+    expect(getHeldItem(sim)).toEqual({ slot: 1, itemDefId: SPEAR_ITEM_ID, isPutAway: false });
+    expect(getItemUse(sim)).toBe('thrust');
     expect(getLetters(sim)).toEqual([]);
     // It holds what the spear's letter was for: no sheet waits where that letter was.
     expect(getSpareItems(sim)).toEqual([]);
@@ -536,6 +528,12 @@ describe('a death on the Starter level', () => {
     expect(getSpareItems(sim)).toEqual([]);
 
     walkToLongGap(sim);
+    walkTo(sim, AIRPLANE_LETTER_AT.x);
+    expect(getInteraction(sim)).toBe('lift');
+    sim.step([INTERACT]);
+    // Both its hands on the airplane, the spear is put away.
+    expect(getHeldItem(sim)).toEqual({ slot: null, itemDefId: null, isPutAway: true });
+    expect(getSpareItems(sim)).toEqual([]);
     playFlightAcross(sim);
     // Its hands free, the spear is the item in its hand without a slot being chosen.
     expect(getItemSlots(sim)).toEqual([
@@ -553,15 +551,42 @@ describe('a death on the Starter level', () => {
     expect(getGame(sim).isOver).toBe(true);
   });
 
-  it('at the enemy without the spear’s letter read leaves that letter where it lies, and gives the airplane over the stick man’s head', () => {
+  it('at the enemy without the spear’s letter read leaves that letter where it lies, and gives the airplane on the floor where its letter was', () => {
     const sim = restore(getSnapshotOnFarSide());
     sim.step([WALK_RIGHT]);
     stepUntil(sim, () => getStickMan(sim).action === 'struck');
     stepUntil(sim, () => getStickMan(sim).action !== 'struck');
     sim.step([STOP]);
-    expectLevelStartedAgainCarryingAirplane(sim, 'struck without the spear');
+    expectLevelStartedAgainWithAirplaneOnFloor(sim, 'struck without the spear');
     expect(getLetters(sim).map((letter) => letter.defId)).toEqual([SPEAR_LETTER_ID]);
     expect(getSpareItems(sim)).toEqual([]);
+    expectIntendedWayReachesFlag(sim);
+  });
+
+  it('with the airplane’s paper still unfolded starts again with that paper and no airplane given: the fold works where the stick man stands, and a retry that folds it past the gaps to jump gets to the flag', () => {
+    const sim = createSim();
+    walkToLongGap(sim);
+    walkTo(sim, AIRPLANE_LETTER_AT.x);
+    sim.step([INTERACT]);
+    sim.step([INTERACT]);
+    // Into the long gap with the paper in its hand.
+    sim.step([WALK_RIGHT]);
+    stepUntilLevelStartsAgain(sim);
+    sim.step([STOP]);
+    expect(getStickMan(sim).feet).toEqual(starter.start);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
+    // The paper is what it has of the airplane's letter: no airplane is given, and no sheet.
+    expect(getAirplane(sim)).toBeUndefined();
+    expect(getSpareItems(sim)).toEqual([]);
+    expect(getLetters(sim).map((letter) => letter.defId)).toEqual([SPEAR_LETTER_ID]);
+    expect(getCrafting(sim).canMake!.defId).toBe(PAPER_AIRPLANE_RECIPE_ID);
+    const foldingAtStart = restore(sim.takeSnapshot());
+    foldingAtStart.step([USE_ITEM]);
+    expect(getAirplane(foldingAtStart)).toMatchObject({ state: 'carried' });
+    expect(getItemSlots(foldingAtStart)).toEqual(NO_ITEMS);
     expectIntendedWayReachesFlag(sim);
   });
 
@@ -627,8 +652,12 @@ describe('the two item slots, on the Starter level', () => {
     stepUntil(sim, () => getStickMan(sim).action === 'struck');
     stepUntil(sim, () => getStickMan(sim).action !== 'struck');
     sim.step([STOP]);
-    // Put down past the left end of the floor, the airplane it started again with is lost.
-    walkTo(sim, starter.floor[0]!.start.x + 0.1);
+    // Lifted where it was given back and put down past the edge of the long gap, the airplane
+    // is lost.
+    walkToLongGap(sim);
+    walkTo(sim, AIRPLANE_LETTER_AT.x);
+    sim.step([INTERACT]);
+    walkTo(sim, LONG_GAP.start - 0.1);
     sim.step([INTERACT]);
     stepUntil(sim, () => getAirplane(sim) === undefined);
     expect(getItemUse(sim)).toBe('thrust');
@@ -842,17 +871,6 @@ const TAKE_OFFS = Array.from({ length: 70 }, (_, index) => index - 9);
 const SMALL_GAP_TAKE_OFF = { start: -5, end: 32 };
 const LARGER_GAP_TAKE_OFF = { start: -5, end: 13 };
 /**
- * The take-offs that clear each gap to jump with the airplane still over the stick man's head,
- * which is how a level that starts again has it: the same as with free hands, but only from the
- * floor. A jump asked for after the edge lands the stick man and lets go of the airplane, which
- * falls into the gap. These windows are why the jump it has carrying is a full jump
- * (`PLAYER.jumpHeightCarrying`, ADR 0013): with a lower one the larger gap is not crossed with the
- * airplane at all.
- */
-const SMALL_GAP_TAKE_OFF_CARRYING = { start: 0, end: 32 };
-const LARGER_GAP_TAKE_OFF_CARRYING = { start: 0, end: 13 };
-
-/**
  * How long the stick man can hold the nose up from the moment it boards, in ticks, and cross with
  * nothing more than letting go: every length from `start` to `end`. Shorter, the airplane sinks
  * under the far edge; longer, it stalls over the gap. The gap and the `FLIGHT` values are tuned
@@ -923,23 +941,9 @@ function jumpOver(sim: Sim, gap: Gap): void {
   expect(getStickMan(sim).feet.x).toBeGreaterThan(gap.end);
 }
 
-/**
- * From the start of the level to the floor line of the long gap, over both gaps to jump. The
- * stick man that sets out with the airplane over its head gets there with it: it is not let go
- * of, and so no sheet falls for it and nothing is picked up or folded.
- */
 function walkToLongGap(sim: Sim): void {
-  const isCarrying = getStickMan(sim).isCarrying;
   jumpOver(sim, SMALL_GAP);
   jumpOver(sim, LARGER_GAP);
-  expect(getStickMan(sim).isCarrying).toBe(isCarrying);
-  if (isCarrying) {
-    expect(getAirplane(sim)).toMatchObject({ state: 'carried' });
-    expect(getItemUse(sim)).toBeNull();
-    expect(
-      getSpareItems(sim).filter((item) => item.recipeDefId === PAPER_AIRPLANE_RECIPE_ID),
-    ).toEqual([]);
-  }
 }
 
 /**
@@ -975,24 +979,6 @@ function doesJumpClear(gap: Gap, ticksBeforeEdge: number): boolean {
     jumpOver(sim, SMALL_GAP);
   }
   return doesJumpPutStickManPast(sim, gap, ticksBeforeEdge);
-}
-
-/**
- * The same jump by a stick man that carries the airplane from the start of the level, as one that
- * starts it again does: whether it puts the stick man on the far side of `gap`, and whether the
- * airplane is still over its head there.
- */
-function playCarryingJump(
-  gap: Gap,
-  ticksBeforeEdge: number,
-): { isCleared: boolean; isAirplaneKept: boolean } {
-  const sim = restore(getSnapshotStartedAgainCarrying());
-  if (gap !== SMALL_GAP) {
-    jumpOver(sim, SMALL_GAP);
-  }
-  expect(getStickMan(sim).isCarrying).toBe(true);
-  const isCleared = doesJumpPutStickManPast(sim, gap, ticksBeforeEdge);
-  return { isCleared, isAirplaneKept: isCleared && getStickMan(sim).isCarrying };
 }
 
 /**
@@ -1127,18 +1113,26 @@ function playLongestFlight(
 }
 
 /**
- * The stick man is back at the start with a new airplane over its head, which is in the world and
- * in no slot, nothing in its slots, the airplane's letter gone and no sheet of paper on its way.
+ * The stick man is back at the start with its hands free and nothing in its slots, a new airplane
+ * lies on the floor where its letter was, in the world and in no slot, the airplane's letter is
+ * gone and no sheet of paper is on its way.
  */
-function expectLevelStartedAgainCarryingAirplane(sim: Sim, context: string): void {
+function expectLevelStartedAgainWithAirplaneOnFloor(sim: Sim, context: string): void {
   expect(getStickMan(sim), context).toMatchObject({
     action: 'standing',
     feet: starter.start,
-    isCarrying: true,
+    isCarrying: false,
   });
-  expect(getAirplane(sim), context).toMatchObject({ state: 'carried' });
+  expect(getAirplane(sim), context).toMatchObject({
+    state: 'resting',
+    position: AIRPLANE_LETTER_AT,
+    facing: 1,
+    isOnEdge: false,
+  });
   expect(getItemSlots(sim), context).toEqual(NO_ITEMS);
-  expect(getInteraction(sim), context).toBe('putDown');
+  expect(getHeldItem(sim).isPutAway, context).toBe(false);
+  expect(getInteraction(sim), context).toBeNull();
+  expect(getFlyingHint(sim), context).toBe('takeToEdge');
   expect(getSpareItems(sim), context).toEqual([]);
   expect(getFlag(sim)!.isReached).toBe(false);
   expect(getLetters(sim).map((letter) => letter.defId)).not.toContain(AIRPLANE_LETTER_ID);
@@ -1164,8 +1158,8 @@ function thrustAtEnemyAndWalkToFlag(sim: Sim): boolean {
 
 /**
  * From the start of the level, as a player that knows the way plays it: whatever a letter gave is
- * taken where it is (read, picked up, already in the hand or over its head) and made into what is
- * needed there, with the keys the prompts offer and never the switch.
+ * taken where it is (read, picked up, lifted or already in the hand) and made into what is needed
+ * there, with the keys the prompts offer and never the switch.
  */
 function expectIntendedWayReachesFlag(sim: Sim): void {
   expect(getStickMan(sim).feet.x).toBeLessThan(SMALL_GAP.start);
@@ -1183,7 +1177,8 @@ function expectIntendedWayReachesFlag(sim: Sim): void {
 /**
  * Walks to where a letter lies or lay and does what the keys offer there until the stick man holds
  * what `recipeDefId` makes: reads the letter and puts it away, or picks up the sheet that lies in
- * its place, and makes the recipe with one press, which has to be the one offered.
+ * its place, and makes the recipe with one press, which has to be the one offered; or lifts the
+ * airplane that lies there.
  */
 function takeLetterGift(sim: Sim, place: { readonly x: number }, recipeDefId: number): void {
   walkTo(sim, place.x);
@@ -1192,6 +1187,9 @@ function takeLetterGift(sim: Sim, place: { readonly x: number }, recipeDefId: nu
     sim.step([INTERACT]);
     sim.step([INTERACT]);
   } else if (interaction === 'pickUp') {
+    sim.step([INTERACT]);
+  } else if (interaction === 'lift') {
+    // The airplane a level that started again gave back, lying where its letter was.
     sim.step([INTERACT]);
   }
   if (getItemUse(sim) === 'craft') {
@@ -1253,19 +1251,6 @@ const snapshots: Record<string, SimSnapshot> = {};
 function getSnapshot(name: string, play: () => Sim): SimSnapshot {
   snapshots[name] ??= play().takeSnapshot();
   return snapshots[name];
-}
-
-/**
- * The level started again after a lost flight: at its start, a new airplane over its head and
- * nothing in its slots.
- */
-function getSnapshotStartedAgainCarrying(): SimSnapshot {
-  return getSnapshot('startedAgainCarrying', () => {
-    const sim = restore(getSnapshotBoarded());
-    playFlight(sim, []);
-    sim.step([STOP]);
-    return sim;
-  });
 }
 
 /** Past both gaps to jump, the airplane's letter read and the airplane folded, over its head. */

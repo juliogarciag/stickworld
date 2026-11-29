@@ -74,7 +74,7 @@ describe('the airplane yard', () => {
     walkUntilFlagIsReached(sim);
   });
 
-  it('is not finished by jumping its gap, nor by boarding and doing nothing: the yard starts again, the second time with a new airplane over the stick man’s head and nothing in its slots', () => {
+  it('is not finished by jumping its gap, nor by boarding and doing nothing: the yard starts again, the second time with a new airplane on the floor where its letter was and nothing in its slots', () => {
     const jumping = createSim({ level: airplaneYard.id });
     walkTo(jumping, GAP_TO_FLY.start - 0.2);
     jumping.step([WALK_RIGHT, JUMP]);
@@ -84,11 +84,12 @@ describe('the airplane yard', () => {
     expect(getStickMan(jumping).feet).toEqual(airplaneYard.start);
 
     const gliding = createSim({ level: airplaneYard.id });
+    const letterPosition = getLetters(gliding)[0]!.position;
     boardOnEdge(gliding);
     stepUntil(gliding, () => getStickMan(gliding).action !== 'seated');
     expect(getStickMan(gliding).feet).toEqual(airplaneYard.start);
-    expect(getStickMan(gliding).isCarrying).toBe(true);
-    expect(getAirplane(gliding)).toMatchObject({ state: 'carried' });
+    expect(getStickMan(gliding).isCarrying).toBe(false);
+    expect(getAirplane(gliding)).toMatchObject({ state: 'resting', position: letterPosition });
     expect(getItemSlots(gliding)).toEqual([
       { slot: 1, itemDefId: null, isSelected: false },
       { slot: 2, itemDefId: null, isSelected: false },

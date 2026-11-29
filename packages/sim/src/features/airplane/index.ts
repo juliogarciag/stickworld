@@ -1,4 +1,4 @@
-import type { FloorSegment } from '../../content/levels/types';
+import type { FloorSegment, Point } from '../../content/levels/types';
 import { STICK_MAN_HEIGHT } from '../../content/tuning';
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
@@ -11,9 +11,10 @@ import { airplaneSlice, hasBoardedSlice, type AirplaneState } from './state';
 
 /**
  * The paper airplane, which is only ever a thing in the world: no slot holds it (ADR 0013). It
- * is made over the stick man's head, carried (`putNewAirplaneOverHead`: the paper folded, or a
- * level that gives it back); interacting puts it down in front of the stick man, and
- * interacting next to it lifts it over the stick man's head again. There is one at a time. It
+ * is made over the stick man's head, carried, when the paper is folded
+ * (`putNewAirplaneOverHead`), and lying on the floor when a level gives it back
+ * (`putNewAirplaneOnFloor`); interacting puts it down in front of the stick man, and
+ * interacting next to it lifts it over the stick man's head. There is one at a time. It
  * rests wherever its
  * middle has floor under it, so near the end of a line it sits on the edge
  * with its nose out. Put down too far past the edge, or still over the stick man's head
@@ -67,23 +68,28 @@ export function hasAirplane(sim: Sim): boolean {
 
 /**
  * A new airplane is over the stick man's head, in both its hands, as one it has lifted is: what
- * folding the paper does, and what a level that gives the airplane back does. Nothing changes
- * while there is an airplane in the world already: there is one at a time.
+ * folding the paper does. Nothing changes while there is an airplane in the world already: there
+ * is one at a time.
  */
 export function putNewAirplaneOverHead(sim: Sim): void {
   if (hasAirplane(sim)) {
     return;
   }
-  // Which way the player last asked to steer is the player's, not the airplane's: it is kept.
-  const { steering } = sim.getStateOf(airplaneSlice);
-  sim.setStateOf(airplaneSlice, {
-    ...airplaneSlice.getInitialFor(sim.levelDef),
-    steering,
-    isInWorld: true,
-    isCarried: true,
-  });
+  makeNewAirplane(sim, { isCarried: true });
   startCarrying(sim);
   carryOverhead(sim);
+}
+
+/**
+ * A new airplane lies on the floor at `position`, its nose to the right, to be lifted: what a
+ * level that gives the airplane back does, where its letter was. Nothing changes while there is
+ * an airplane in the world already.
+ */
+export function putNewAirplaneOnFloor(sim: Sim, position: Point): void {
+  if (hasAirplane(sim)) {
+    return;
+  }
+  makeNewAirplane(sim, { isCarried: false, x: position.x, y: position.y });
 }
 
 /**
@@ -179,6 +185,19 @@ export function getAirplaneInteraction(sim: Sim) {
 }
 
 // ---- Helpers ----
+
+/** An airplane takes the place of none: at rest, with only `fields` other than a new one's. */
+function makeNewAirplane(sim: Sim, fields: Partial<AirplaneState>): void {
+  // Which way the player last asked to steer is the player's, not the airplane's: it is kept.
+  const { steering } = sim.getStateOf(airplaneSlice);
+  sim.setStateOf(airplaneSlice, {
+    ...airplaneSlice.getInitialFor(sim.levelDef),
+    steering,
+    isInWorld: true,
+    madeAtTick: sim.tick,
+    ...fields,
+  });
+}
 
 function isSteerDirection(value: unknown): value is SteerDirection {
   return value === -1 || value === 0 || value === 1;

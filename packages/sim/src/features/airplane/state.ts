@@ -7,6 +7,12 @@ export interface AirplaneState {
    * sliding or falling. False once it is lost, and while none is made yet.
    */
   isInWorld: boolean;
+  /**
+   * The tick it was made on, which tells it from the one before it: a level that starts again may
+   * have a new airplane on the very next tick after the old one. Only read while it is in the
+   * world.
+   */
+  madeAtTick: number;
   /** The middle of its underside, in metres. Only read while it is in the world. */
   x: number;
   y: number;
@@ -42,12 +48,13 @@ export interface AirplaneState {
 /**
  * It starts each level out of the world: an airplane left on the floor is gone when the level
  * starts again. No slot holds one (ADR 0013), so this is all there is of the airplane, and a
- * level that gives it back makes a new one (`putNewAirplaneOverHead`).
+ * level that gives it back makes a new one (`putNewAirplaneOnFloor`).
  */
 export const airplaneSlice = defineSlice<AirplaneState>(
   'airplane',
   () => ({
     isInWorld: false,
+    madeAtTick: 0,
     x: 0,
     y: 0,
     facing: 1,

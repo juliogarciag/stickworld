@@ -4,8 +4,8 @@
  * death at the enemy and the retry after it. What is checked is what ticket 62 promises: the
  * fold puts the airplane over the stick man's head and never in a slot, K is the airplane's only
  * key, the slot keys do nothing while it is carried, the fold is not offered while an airplane is
- * in the world, and a level that starts again gives the airplane back over its head with the
- * spear kept.
+ * in the world, and a level that starts again gives the airplane back lying where its letter was,
+ * with the spear kept and in its hand.
  */
 import { check, summarize, writeProof } from './lib.mjs';
 import {
@@ -22,6 +22,19 @@ import {
 
 /** Not the port of the dev server left running for the human (5262). */
 const PORT = 5362;
+/**
+ * The three numbers of this script that are a player's choices and not read from the game, which
+ * does not expose the tuning behind them. Each fails a check loudly if tuning moves under it.
+ */
+/** Metres before an edge at which a jump over a gap takes off. */
+const TAKE_OFF_BEFORE_EDGE = 0.2;
+/** Ticks the nose is held up after boarding: a climb that crosses the long gap. */
+const CLIMB_TICKS = 22;
+/**
+ * How far from the edge the stick man stands to put the airplane down on it, in airplane lengths:
+ * its middle then comes down short of the edge with its nose out over the gap.
+ */
+const PUT_DOWN_FROM_EDGE = 0.75;
 const results = [];
 const report = {};
 let game;
@@ -43,8 +56,8 @@ try {
   report.level = level;
 
   // ---- Walk, jump, jump, read the letter.
-  await jumpOver(page, smallGap, 0.2);
-  await jumpOver(page, largerGap, 0.2);
+  await jumpOver(page, smallGap, TAKE_OFF_BEFORE_EDGE);
+  await jumpOver(page, largerGap, TAKE_OFF_BEFORE_EDGE);
   await walkTo(page, airplaneLetter.x);
   await pressKey(page, 'k');
   await pressKey(page, 'k');
@@ -112,7 +125,7 @@ try {
 
   // ---- K puts it down on the edge; J never does anything to it; K boards.
   // Its middle comes down a little short of the edge with its nose out over the gap.
-  await walkTo(page, longGap.start - folded.airplane.length * 0.75);
+  await walkTo(page, longGap.start - folded.airplane.length * PUT_DOWN_FROM_EDGE);
   await pressKey(page, 'k');
   const onEdge = await readGame(page);
   results.push(
@@ -142,7 +155,7 @@ try {
   // ---- Board and fly across: a climb held for a third of a second.
   await page.keyboard.press('k');
   await page.keyboard.down('ArrowUp');
-  await waitTicks(page, 22);
+  await waitTicks(page, CLIMB_TICKS);
   await page.keyboard.up('ArrowUp');
   await takeScreenshot(page, '04-in-flight');
   const landed = await waitForGame(
@@ -206,6 +219,21 @@ try {
     ),
   );
   await takeScreenshot(page, '06-airplane-over-head-spear-put-away');
+  for (const key of ['j', '1', '2', 'l']) {
+    await pressKey(page, key);
+  }
+  const afterKeysWithSpear = await readGame(page);
+  results.push(
+    check(
+      'with the spear in a slot too, J, L and the slot keys change nothing while the airplane is carried, and no slot’s key is shown',
+      JSON.stringify(afterKeysWithSpear.slots) === JSON.stringify(carryingWithSpear.slots) &&
+        JSON.stringify(afterKeysWithSpear.heldItem) === JSON.stringify(carryingWithSpear.heldItem) &&
+        afterKeysWithSpear.airplane?.state === 'carried' &&
+        afterKeysWithSpear.spear === null &&
+        afterKeysWithSpear.slots.every((slot) => !slot.isKeyShown),
+      JSON.stringify(afterKeysWithSpear.slots),
+    ),
+  );
   await pressKey(page, 'k');
   const spearBack = await readGame(page);
   results.push(
@@ -229,45 +257,54 @@ try {
   );
   results.push(
     check(
-      'the level starts again with the airplane over the stick man’s head, carried, and not in a slot',
-      retry.airplane?.state === 'carried' &&
-        retry.stickMan.isCarrying === true &&
+      'the level starts again with a new airplane lying where its letter was, not in a slot and not in its hands',
+      retry.airplane?.state === 'resting' &&
+        retry.airplane.position.x === airplaneLetter.x &&
+        retry.stickMan.isCarrying === false &&
         retry.stickMan.feet.x === level.start.x,
       JSON.stringify(retry.airplane),
     ),
   );
   results.push(
     check(
-      'the spear it died with is kept in its slot, put away while it carries, and no letter lies there to be read twice',
+      'the spear it died with is kept and in its hand, and no letter or sheet lies there to be read or picked up twice',
       retry.slots.filter((slot) => slot.itemDefId === spearId).length === 1 &&
         retry.slots.filter((slot) => slot.itemDefId !== null).length === 1 &&
-        retry.heldItem.isPutAway === true &&
+        retry.heldItem.isPutAway === false &&
+        retry.itemUse === 'thrust' &&
         retry.letters.length === 0 &&
         retry.spareItems.length === 0,
       JSON.stringify({ slots: retry.slots, letters: retry.letters, spare: retry.spareItems }),
     ),
   );
-  await takeScreenshot(page, '07-retry-airplane-over-head-spear-kept');
+  // The picture is taken once the sim has stepped: the new airplane is drawn where it lies, at
+  // once, and not on its way there from where the old one lay.
+  await walkTo(page, smallGap.start - 2);
+  await takeScreenshot(page, '07-retry-spear-in-hand-airplane-waits-at-its-letter');
 
-  // ---- The retry: walk, jump, jump (carrying), put down, board, fly, thrust, flag.
-  await jumpOver(page, smallGap, 0.2);
-  await jumpOver(page, largerGap, 0.2);
+  // ---- The retry: walk, jump, jump, lift, put down, board, fly, thrust, flag.
+  await jumpOver(page, smallGap, TAKE_OFF_BEFORE_EDGE);
+  await jumpOver(page, largerGap, TAKE_OFF_BEFORE_EDGE);
+  await walkTo(page, airplaneLetter.x);
+  const atAirplane = await readGame(page);
+  await takeScreenshot(page, '07b-retry-the-airplane-lies-where-its-letter-was');
+  await pressKey(page, 'k');
   const pastGaps = await readGame(page);
   results.push(
     check(
-      'carrying the airplane, the stick man jumps both gaps with the same keys and still has it over its head, and no sheet fell',
-      pastGaps.airplane?.state === 'carried' &&
-        pastGaps.spareItems.length === 0 &&
-        pastGaps.stickMan.feet.x > largerGap.end &&
-        pastGaps.stickMan.feet.y === 0,
-      `stands at ${pastGaps.stickMan.feet.x.toFixed(2)}`,
+      'past both gaps the airplane lies there and K lifts it: nothing is read, picked up or folded, and no sheet fell',
+      atAirplane.interaction === 'lift' &&
+        atAirplane.airplane?.position.x === airplaneLetter.x &&
+        pastGaps.airplane?.state === 'carried' &&
+        pastGaps.spareItems.length === 0,
+      JSON.stringify({ interaction: atAirplane.interaction, airplane: pastGaps.airplane?.state }),
     ),
   );
-  await walkTo(page, longGap.start - pastGaps.airplane.length * 0.75);
+  await walkTo(page, longGap.start - pastGaps.airplane.length * PUT_DOWN_FROM_EDGE);
   await pressKey(page, 'k');
   await page.keyboard.press('k');
   await page.keyboard.down('ArrowUp');
-  await waitTicks(page, 22);
+  await waitTicks(page, CLIMB_TICKS);
   await page.keyboard.up('ArrowUp');
   const landedAgain = await waitForGame(
     page,
@@ -276,7 +313,7 @@ try {
   );
   results.push(
     check(
-      'the retry is put down, board, fly: on the far side the spear is in its hand again, nothing read or rolled twice',
+      'the retry is lift, put down, board, fly: on the far side the spear is in its hand again, nothing read or rolled twice',
       landedAgain.spear?.action === 'ready' &&
         landedAgain.itemUse === 'thrust' &&
         landedAgain.spareItems.length === 0,

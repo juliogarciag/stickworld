@@ -30,13 +30,11 @@ export const PLAYER = {
    */
   jumpHeight: 2,
   /**
-   * How high the stick man's feet get in a jump with something held over its head. The same as
-   * `jumpHeight`: carrying does not change the jump. It was 0.7 until the airplane was given back
-   * over the stick man's head when a level starts again (ADR 0013): a retry of the Starter level
-   * then jumps its two gaps carrying, and with anything less than a full jump the larger one is
-   * not a fair jump, or not a jump at all (`starter.test.ts` holds the take-offs).
+   * How high the stick man's feet get in a jump with something held over its head: the stick man's
+   * hands are full, so it is a shorter one. The same as `jumpHeight` for a jump that carrying does
+   * not change.
    */
-  jumpHeightCarrying: 2,
+  jumpHeightCarrying: 0.7,
   /**
    * How fast the stick man's rise slows, in metres per second squared: with `jumpHeight` it says
    * how soon the stick man is at the top.

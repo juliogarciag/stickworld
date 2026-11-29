@@ -45,8 +45,8 @@ export function canSelectItemSlot(handle: SimHandle, slot: number): boolean {
 /** What the stick man has in its hand of what its slots hold, as a view shows it. */
 export interface HeldItemView {
   /**
-   * The number of the slot the stick man's hand is on, counted from 1: the selected one, though
-   * it may be empty. Null when none is selected, and while the slots are put away.
+   * The number of the slot the stick man's hand is on, counted from 1: the selected one. Null
+   * when none is selected, which is while no slot holds an item, and while the slots are put away.
    */
   readonly slot: number | null;
   /**

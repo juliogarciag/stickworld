@@ -81,7 +81,7 @@
     {
       "name": "a sheet of paper falls from the sky for the stick man that has neither paper nor an airplane, and K would pick it up",
       "pass": true,
-      "details": "[{\"position\":{\"x\":9.663333333333393,\"y\":0},\"height\":0,\"itemDefId\":200,\"recipeDefId\":400}]"
+      "details": "[{\"position\":{\"x\":9.773333333333394,\"y\":0},\"height\":0,\"itemDefId\":200,\"recipeDefId\":400}]"
     },
     {
       "name": "the sheet picked up folds a new airplane with one press, over its head again",

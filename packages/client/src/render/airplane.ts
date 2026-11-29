@@ -34,29 +34,33 @@ export function easeAirplanesOverTime(): (
   airplane: AirplaneView | undefined,
   seconds: number,
 ) => ShownAirplane | undefined {
-  let shown: { position: Point; noseDown: number } | undefined;
+  let shown: { madeAtTick: number; position: Point; noseDown: number } | undefined;
   return (airplane, seconds) => {
     if (!airplane) {
       shown = undefined;
       return undefined;
     }
     const noseDown = getNoseDown(airplane);
-    if (shown) {
+    // Another airplane than the one shown so far (a level that started again has a new one on the
+    // tick after the old) is not eased from where that one was: it is where the sim has it.
+    const previous = shown?.madeAtTick === airplane.madeAtTick ? shown : undefined;
+    if (previous) {
       const isInHands = airplane.state === 'resting' || airplane.state === 'carried';
       // Handled, it follows at its own pace; falling, it also keeps up with however fast it falls;
       // flying and landing it is where the sim says.
       const reach = seconds * (HANDLING.speed + airplane.speed + Math.abs(airplane.verticalSpeed));
       const shouldEaseToPosition = isInHands || airplane.state === 'falling';
       const position = shouldEaseToPosition
-        ? moveTowards(shown.position, airplane.position, reach)
+        ? moveTowards(previous.position, airplane.position, reach)
         : airplane.position;
       const turn = seconds * HANDLING.noseTurnRate;
       shown = {
+        madeAtTick: airplane.madeAtTick,
         position,
-        noseDown: shown.noseDown + Math.max(-turn, Math.min(turn, noseDown - shown.noseDown)),
+        noseDown: previous.noseDown + Math.max(-turn, Math.min(turn, noseDown - previous.noseDown)),
       };
     } else {
-      shown = { position: airplane.position, noseDown };
+      shown = { madeAtTick: airplane.madeAtTick, position: airplane.position, noseDown };
     }
     return {
       position: shown.position,

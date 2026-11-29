@@ -111,8 +111,12 @@ try {
   await walkTo(page, letter.x);
   await pressKey(page, 'k');
   const snapshot = await page.evaluate(() => window.__game.takeSnapshot());
+  // Two defs are named "spear": the item, which the page says by its id in a slot, and the recipe.
   const spearRecipe = (
-    await page.evaluate(() => window.__game.defs.find((def) => def.name === 'spear' && def.id >= 400))
+    await page.evaluate(
+      (itemId) => window.__game.defs.find((def) => def.name === 'spear' && def.id !== itemId),
+      spearId,
+    )
   ).id;
   const withSheetAndSpear = structuredClone(snapshot);
   withSheetAndSpear.slices.inventory = { slots: [paperId, spearId], selectedSlot: 1 };
