@@ -10,6 +10,7 @@ import type { Level } from './types';
  */
 export const gapYard: Level = {
   id: 2,
+  name: 'A gap',
   floor: [
     { start: { x: 0, y: 0 }, end: { x: 6, y: 0 } },
     { start: { x: 6.8, y: 0 }, end: { x: 14, y: 0 } },

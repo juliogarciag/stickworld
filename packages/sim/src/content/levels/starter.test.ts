@@ -55,8 +55,8 @@ describe('the Starter level', () => {
       FLAG_AT.x,
     ];
     expect(placesInOrder).toEqual([...placesInOrder].sort((left, right) => left - right));
-    // The airplane's letter is clear of the gap before it, and far enough from the edge to fold
-    // the paper before getting there.
+    // Neither letter is read while the level's name is still being written above the start, and
+    // the airplane's is far enough from the edge to fold the paper before getting there.
     expect(AIRPLANE_LETTER_AT.x - LARGER_GAP.end).toBeGreaterThan(STICK_MAN_HEIGHT);
     expect(LONG_GAP.start - AIRPLANE_LETTER_AT.x).toBeGreaterThan(2 * STICK_MAN_HEIGHT);
   });

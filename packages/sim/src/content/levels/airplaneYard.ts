@@ -13,6 +13,7 @@ import type { Level } from './types';
  */
 export const airplaneYard: Level = {
   id: 3,
+  name: 'A long way across',
   floor: [
     { start: { x: 0, y: 0 }, end: { x: 10, y: 0 } },
     { start: { x: 18, y: 0 }, end: { x: 27, y: 0 } },
