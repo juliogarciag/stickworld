@@ -13,7 +13,7 @@ import { convertToPixels } from './units';
  */
 
 /**
- * The level's place in the game and its name, "1. STARTER", above where the stick man starts, in
+ * The level's place in the game and its name, "2. A GAP", above where the stick man starts, in
  * world pixels: written stroke by stroke as the sheet arrives, left for a few seconds and then
  * rubbed out. A level that has no name has nothing written there.
  * `secondsOnSheet` is how long this sheet has been the one being played.

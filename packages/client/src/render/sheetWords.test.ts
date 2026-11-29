@@ -48,9 +48,7 @@ describe('the name of a level', () => {
     expect(countPointsAt(Infinity)).toBe(0);
   });
 
-  it('is not written for a level that has no name, the Starter level for one', () => {
-    expect(STARTER.name).toBeUndefined();
-    expect(buildLevelNameStrokes(STARTER, WRITTEN_BY)).toHaveLength(0);
+  it('is not written for a level that has no name', () => {
     expect(buildLevelNameStrokes(NAMELESS, WRITTEN_BY)).toHaveLength(0);
   });
 
@@ -117,7 +115,6 @@ describe('the page number', () => {
 
 const { LEVEL_NAME, PAGE_NUMBER } = __testing__;
 const LEVEL_2 = getLevelById(2);
-const STARTER = getLevelById(5);
 const NAMELESS: Level = { id: 99, floor: LEVEL_2.floor, start: LEVEL_2.start, placements: [] };
 /** A moment by which all of the name is written. */
 const WRITTEN_BY = LEVEL_NAME.writtenAfter + LEVEL_NAME.writtenIn + 0.1;
