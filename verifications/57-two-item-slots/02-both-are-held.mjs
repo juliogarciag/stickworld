@@ -9,7 +9,7 @@ import { check, summarize, writeProof } from './lib.mjs';
 import { findLetter, foldAirplane, getItems, openGame, press, readHeld, standAt, takeScreenshot } from './game.mjs';
 
 /** A port no other session uses, and not the one of the dev server left running (5257). */
-const PORT = 5958;
+const PORT = 6158;
 const results = [];
 const report = {};
 const isSame = (one, other) => JSON.stringify(one) === JSON.stringify(other);

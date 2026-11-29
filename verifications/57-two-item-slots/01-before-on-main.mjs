@@ -8,7 +8,7 @@ import { ROOT, check, summarize, writeProof } from './lib.mjs';
 import { findLetter, foldAirplane, getItems, openGame, press, readHeld, standAt, takeScreenshot } from './game.mjs';
 
 /** A port no other session uses. */
-const PORT = 5957;
+const PORT = 6157;
 /** This worktree is `<main checkout>/.worktrees/<ticket>`. */
 const MAIN_CHECKOUT = path.resolve(ROOT, '../..');
 const results = [];

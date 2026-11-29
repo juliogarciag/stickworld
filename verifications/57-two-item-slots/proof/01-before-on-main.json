@@ -1,6 +1,6 @@
 {
   "holdingAirplane": {
-    "tick": 82,
+    "tick": 68,
     "slots": [
       {
         "slot": 1,
@@ -32,7 +32,7 @@
     "airplaneInWorld": null
   },
   "afterReading": {
-    "tick": 142,
+    "tick": 114,
     "slots": [
       {
         "slot": 1,
