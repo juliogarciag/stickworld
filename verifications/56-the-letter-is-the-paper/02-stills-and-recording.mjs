@@ -62,7 +62,7 @@ for (const [name, level] of [
     await pressInteract(page);
     await page.waitForTimeout(4600);
     await pressInteract(page);
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(2200);
     const video = page.video();
     await game.close();
     game = undefined;
@@ -97,15 +97,15 @@ for (const [name, level] of [
     const putAwayFor = () => window.__game.getLetterPutAway()?.putAwayFor ?? null;
     const moments = [];
     for (const [moment, seconds] of [
-      ['put-away-1-flap-coming-up', 0.13],
-      ['put-away-2-flap-going-over', 0.4],
-      ['put-away-3-folded-once', 0.61],
-      ['put-away-4-second-flap', 0.85],
-      ['put-away-5-folded-twice', 1.15],
-      ['put-away-6-flying', 1.3],
-      ['put-away-7-almost-there', 1.44],
-      ['put-away-8-landed-ticks', 1.7],
-      ['put-away-9-after', 2.5],
+      ['put-away-1-flap-coming-up', 0.07],
+      ['put-away-2-flap-going-over', 0.2],
+      ['put-away-3-folded-once', 0.29],
+      ['put-away-4-second-flap', 0.4],
+      ['put-away-5-folded-twice', 0.52],
+      ['put-away-6-flying', 0.66],
+      ['put-away-7-almost-there', 0.76],
+      ['put-away-8-landed-ticks', 1.0],
+      ['put-away-9-after', 1.8],
     ]) {
       const at = await stepUntil(putAwayFor, seconds);
       moments.push({ file: await takeStill(moment, at), goal: seconds, at });
@@ -148,10 +148,10 @@ for (const [name, level] of [
     const putAwayFor = () => window.__game.getLetterPutAway()?.putAwayFor ?? null;
     const moments = [];
     for (const [moment, seconds] of [
-      ['1-first-fold', 0.2],
-      ['2-folded-twice', 1.15],
-      ['3-rubbed-out', 1.3],
-      ['4-after', 1.9],
+      ['1-first-fold', 0.1],
+      ['2-folded-twice', 0.52],
+      ['3-rubbed-out', 0.66],
+      ['4-after', 1.2],
     ]) {
       const at = await stepUntil(putAwayFor, seconds);
       moments.push({ file: await takeStill(moment, at), goal: seconds, at });

@@ -106,7 +106,7 @@ try {
       ),
     );
     // Long after the sheet has landed and the ticks around the slot are rubbed out.
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(1700);
     const after = await readGame(page);
     results.push(
       check(

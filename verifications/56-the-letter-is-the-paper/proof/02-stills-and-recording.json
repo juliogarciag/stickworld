@@ -2,7 +2,7 @@
   "stills": [
     {
       "file": "airplane-drawing-1-sheet.png",
-      "at": 0.31666666666666665
+      "at": 0.3
     },
     {
       "file": "airplane-drawing-2-creased.png",
@@ -26,39 +26,39 @@
     },
     {
       "file": "airplane-put-away-1-flap-coming-up.png",
-      "at": 0.13333333333333333
+      "at": 0.08333333333333333
     },
     {
       "file": "airplane-put-away-2-flap-going-over.png",
-      "at": 0.4
+      "at": 0.2
     },
     {
       "file": "airplane-put-away-3-folded-once.png",
-      "at": 0.6166666666666667
+      "at": 0.3
     },
     {
       "file": "airplane-put-away-4-second-flap.png",
-      "at": 0.85
+      "at": 0.4166666666666667
     },
     {
       "file": "airplane-put-away-5-folded-twice.png",
-      "at": 1.15
+      "at": 0.5333333333333333
     },
     {
       "file": "airplane-put-away-6-flying.png",
-      "at": 1.3
+      "at": 0.6833333333333333
     },
     {
       "file": "airplane-put-away-7-almost-there.png",
-      "at": 1.4666666666666666
+      "at": 0.7666666666666666
     },
     {
       "file": "airplane-put-away-8-landed-ticks.png",
-      "at": 1.7
+      "at": 1
     },
     {
       "file": "airplane-put-away-9-after.png",
-      "at": 2.5
+      "at": 1.8
     },
     {
       "file": "spear-drawing-1-sheet.png",
@@ -74,55 +74,55 @@
     },
     {
       "file": "spear-put-away-1-flap-coming-up.png",
-      "at": 0.13333333333333333
+      "at": 0.08333333333333333
     },
     {
       "file": "spear-put-away-2-flap-going-over.png",
-      "at": 0.4
-    },
-    {
-      "file": "spear-put-away-3-folded-once.png",
-      "at": 0.6166666666666667
-    },
-    {
-      "file": "spear-put-away-4-second-flap.png",
-      "at": 0.85
-    },
-    {
-      "file": "spear-put-away-5-folded-twice.png",
-      "at": 1.15
-    },
-    {
-      "file": "spear-put-away-6-flying.png",
-      "at": 1.3
-    },
-    {
-      "file": "spear-put-away-7-almost-there.png",
-      "at": 1.45
-    },
-    {
-      "file": "spear-put-away-8-landed-ticks.png",
-      "at": 1.7
-    },
-    {
-      "file": "spear-put-away-9-after.png",
-      "at": 2.5
-    },
-    {
-      "file": "gives-nothing-1-first-fold.png",
       "at": 0.2
     },
     {
+      "file": "spear-put-away-3-folded-once.png",
+      "at": 0.3
+    },
+    {
+      "file": "spear-put-away-4-second-flap.png",
+      "at": 0.4
+    },
+    {
+      "file": "spear-put-away-5-folded-twice.png",
+      "at": 0.5333333333333333
+    },
+    {
+      "file": "spear-put-away-6-flying.png",
+      "at": 0.6666666666666666
+    },
+    {
+      "file": "spear-put-away-7-almost-there.png",
+      "at": 0.7833333333333333
+    },
+    {
+      "file": "spear-put-away-8-landed-ticks.png",
+      "at": 1
+    },
+    {
+      "file": "spear-put-away-9-after.png",
+      "at": 1.8
+    },
+    {
+      "file": "gives-nothing-1-first-fold.png",
+      "at": 0.1
+    },
+    {
       "file": "gives-nothing-2-folded-twice.png",
-      "at": 1.15
+      "at": 0.5333333333333333
     },
     {
       "file": "gives-nothing-3-rubbed-out.png",
-      "at": 1.3
+      "at": 0.6666666666666666
     },
     {
       "file": "gives-nothing-4-after.png",
-      "at": 1.9
+      "at": 1.2
     }
   ],
   "results": [
@@ -147,7 +147,7 @@
     {
       "name": "airplane: stills of the letter put away, each taken at its moment of the sim",
       "pass": true,
-      "details": "0.13 s, 0.40 s, 0.62 s, 0.85 s, 1.15 s, 1.30 s, 1.47 s, 1.70 s, 2.50 s"
+      "details": "0.08 s, 0.20 s, 0.30 s, 0.42 s, 0.53 s, 0.68 s, 0.77 s, 1.00 s, 1.80 s"
     },
     {
       "name": "airplane: no page errors",
@@ -175,7 +175,7 @@
     {
       "name": "spear: stills of the letter put away, each taken at its moment of the sim",
       "pass": true,
-      "details": "0.13 s, 0.40 s, 0.62 s, 0.85 s, 1.15 s, 1.30 s, 1.45 s, 1.70 s, 2.50 s"
+      "details": "0.08 s, 0.20 s, 0.30 s, 0.40 s, 0.53 s, 0.67 s, 0.78 s, 1.00 s, 1.80 s"
     },
     {
       "name": "spear: no page errors",
@@ -189,7 +189,7 @@
     {
       "name": "gives nothing: stills of the letter folded and rubbed out where it is, each taken at its moment of the sim",
       "pass": true,
-      "details": "0.20 s, 1.15 s, 1.30 s, 1.90 s"
+      "details": "0.10 s, 0.53 s, 0.67 s, 1.20 s"
     },
     {
       "name": "gives nothing: no page errors",

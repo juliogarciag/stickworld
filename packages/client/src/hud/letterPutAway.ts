@@ -27,15 +27,12 @@ import { buildLetterSheetLayout, buildSheetOutline } from './panels';
 
 /** How the letter is put away, in seconds and in shares of those seconds. */
 export const PUT_AWAY = {
-  /**
-   * From the letter being put away to the paper being in the slot: slow enough that each fold is
-   * watched, which costs the player nothing, since the keys answer from the first tick.
-   */
-  seconds: 1.5,
+  /** From the letter being put away to the paper being in the slot. */
+  seconds: 0.8,
   /** The share by which the sheet is folded in half, bottom to top. */
-  firstFoldEnd: 0.4,
+  firstFoldEnd: 0.36,
   /** The share by which it is folded in half again, right to left. */
-  secondFoldEnd: 0.76,
+  secondFoldEnd: 0.64,
   /**
    * How much wider than the sheet the free edge of a flap is where it stands straight up, towards
    * the eye, as a share of the sheet on each side.
