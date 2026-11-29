@@ -26,7 +26,7 @@ describe('buildWriting', () => {
   });
 
   it('has a drawing for every letter, every digit and the marks a sentence needs', () => {
-    for (const character of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,'!?:-") {
+    for (const character of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,'!?:-—") {
       const glyph = __testing__.GLYPHS[character];
       expect(glyph, character).toBeDefined();
       expect(

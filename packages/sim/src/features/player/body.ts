@@ -106,6 +106,20 @@ export function arePlayerHandsFull(sim: Sim): boolean {
   return isHoldingOn && player.ticksSinceStruck === null;
 }
 
+/**
+ * The stick man holds something up to read from now on: it stands where it is, and the keys that
+ * walk and jump it do nothing, until `stopReading`. What it reads belongs to the feature that says
+ * so. A key that is still held when it stops reading walks it on.
+ */
+export function startReading(sim: Sim): void {
+  sim.getStateOf(playerSlice).isReading = true;
+}
+
+/** The stick man has put away what it read: it walks and jumps again. */
+export function stopReading(sim: Sim): void {
+  sim.getStateOf(playerSlice).isReading = false;
+}
+
 /** True from the tick a blow struck the stick man down until the level starts again. */
 export function isPlayerStruck(sim: Sim): boolean {
   return sim.getStateOf(playerSlice).ticksSinceStruck !== null;

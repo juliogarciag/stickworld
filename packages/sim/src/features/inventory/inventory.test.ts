@@ -9,7 +9,7 @@ import { giveItem } from './give';
 import { getItemInHand, replaceSelectedItem } from './held';
 import { features } from '..';
 import { strikePlayerWith } from '../player/body';
-import { canSelectItemSlot, getItemSlots } from './view';
+import { canSelectItemSlot, getItemArrivals, getItemSlots } from './view';
 
 describe('inventory', () => {
   it('has two slots, and starts with both empty and none selected', () => {
@@ -93,6 +93,40 @@ describe('inventory', () => {
     expect(getItemSlots(sim)).toEqual([
       { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
       { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: false },
+    ]);
+  });
+
+  it('says how long ago an item arrived in a slot, from 0 on, and nothing for a slot given nothing', () => {
+    const sim = createSimOnLevel(1);
+    expect(getItemArrivals(sim)).toEqual([]);
+    sim.step();
+    giveItem(sim, PAPER_ITEM_ID);
+    expect(getItemArrivals(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, arrivedFor: 0 }]);
+    sim.step();
+    sim.step();
+    expect(getItemArrivals(sim)[0]!.arrivedFor).toBeCloseTo(2 * sim.dt);
+    // Given what it holds already, nothing arrives.
+    giveItem(sim, PAPER_ITEM_ID);
+    expect(getItemArrivals(sim)).toHaveLength(1);
+    expect(getItemArrivals(sim)[0]!.arrivedFor).toBeCloseTo(2 * sim.dt);
+  });
+
+  it('counts an item given into the other slot as arrived, not one made of the item in the slot, and says nothing for a slot that was emptied', () => {
+    const sim = createSimOnLevel(1);
+    giveItem(sim, PAPER_ITEM_ID);
+    sim.step();
+    replaceSelectedItem(sim, SPEAR_ITEM_ID);
+    expect(getItemArrivals(sim)).toEqual([
+      { slot: 1, itemDefId: SPEAR_ITEM_ID, arrivedFor: sim.dt },
+    ]);
+    giveItem(sim, PAPER_ITEM_ID);
+    expect(getItemArrivals(sim)).toEqual([
+      { slot: 1, itemDefId: SPEAR_ITEM_ID, arrivedFor: sim.dt },
+      { slot: 2, itemDefId: PAPER_ITEM_ID, arrivedFor: 0 },
+    ]);
+    replaceSelectedItem(sim, null);
+    expect(getItemArrivals(sim)).toEqual([
+      { slot: 1, itemDefId: SPEAR_ITEM_ID, arrivedFor: sim.dt },
     ]);
   });
 

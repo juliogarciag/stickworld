@@ -86,6 +86,58 @@ export function layPaper(scene: Phaser.Scene): Paper {
   };
 }
 
+/** Pieces of paper laid over what a scene has drawn so far: what is behind them does not show. */
+export interface PaperPieces {
+  /**
+   * Lays one piece over each of `rectangles` (world pixels) as `camera` sees them, and takes away
+   * the pieces there were before.
+   */
+  cover(rectangles: readonly PaperRectangle[], camera: Phaser.Cameras.Scene2D.Camera): void;
+}
+
+/** Where a piece of paper lies, in world pixels. */
+export interface PaperRectangle {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * Pieces of the same paper as the sheet, with its grain, to lay over what `scene` has drawn so
+ * far and under what it draws next: what a sheet held up in front of the level is made of. They
+ * have no tooth of their own: what is not on the level's sheet is above its tooth.
+ */
+export function layPaperPieces(scene: Phaser.Scene): PaperPieces {
+  paintOnce(scene, { key: SHEET_TEXTURE, size: GRAIN.tileSize, paint: paintGrain });
+  // All of them in one container, so they stay where they were made among what the scene draws,
+  // however many are needed later.
+  const container = scene.add.container(0, 0);
+  const pieces: Phaser.GameObjects.TileSprite[] = [];
+  return {
+    cover(rectangles, camera) {
+      const { zoom } = getWorldSeenBy(camera);
+      while (pieces.length < rectangles.length) {
+        const piece = scene.add
+          .tileSprite(0, 0, GRAIN.tileSize, GRAIN.tileSize, SHEET_TEXTURE)
+          .setOrigin(0, 0);
+        container.add(piece);
+        pieces.push(piece);
+      }
+      pieces.forEach((piece, index) => {
+        const rectangle = rectangles[index];
+        piece.setVisible(rectangle !== undefined);
+        if (rectangle === undefined) {
+          return;
+        }
+        piece.setPosition(rectangle.x, rectangle.y).setSize(rectangle.width, rectangle.height);
+        piece.setTileScale(1 / zoom);
+        piece.setTilePosition(rectangle.x * zoom, rectangle.y * zoom);
+      });
+    },
+  };
+}
+
 // ---- Helpers ----
 
 /** Makes the square texture `key` and paints it, unless the game already has it. */

@@ -12,6 +12,7 @@ import type {
   HeldItemView,
   InteractionMeaning,
   ItemSlot,
+  LetterPutAwayView,
   ItemUseMeaning,
   LetterView,
   Level,
@@ -34,8 +35,10 @@ import {
   hashSnapshot,
   getInteraction,
   getHeldItem,
+  getItemArrivals,
   getItemSlots,
   getItemUse,
+  getLetterPutAway,
   getLetters,
   getLevel,
   getMovementTuning,
@@ -121,8 +124,9 @@ export interface GameDebugApi {
   /** The level's flag as the sim has it right now, or undefined when the level has none. */
   getFlag(): FlagView | undefined;
   /**
-   * Every item slot as the sim has it, with where the HUD draws its box on the page, in CSS pixels.
-   * Empty until the HUD scene runs.
+   * Every item slot as the sim has it, with where the HUD draws its box on the page, in CSS pixels,
+   * and how long ago the item it holds was given into it (`getItemArrivals`), or null. Empty until
+   * the HUD scene runs.
    */
   getItemSlots(): ShownItemSlot[];
   /**
@@ -132,6 +136,11 @@ export interface GameDebugApi {
   getHeldItem(): HeldItemView;
   /** The level's letters that are there as the sim has them right now, from left to right. */
   getLetters(): LetterView[];
+  /**
+   * The letter the stick man last put away since the level started, as the sim has it: how long
+   * ago, and what it became in which slot. Undefined when it has put none away.
+   */
+  getLetterPutAway(): LetterPutAwayView | undefined;
   /**
    * The items a letter gave that are there again for the stick man who has read it, as the sim has
    * them right now: lying where the letter was, or fallen from the sky.
@@ -208,6 +217,8 @@ export interface MetresInView {
 export interface ShownItemSlot extends ItemSlot {
   readonly onPage: Rectangle;
   readonly isKeyShown: boolean;
+  /** Seconds since the item it holds was given into it, or null for a slot given nothing. */
+  readonly arrivedFor: number | null;
 }
 
 declare global {
@@ -277,11 +288,14 @@ export function exposeDebugApi(sources: {
       // game's.
       const cssPixelsPerWorldPixel = seen.zoom * sources.game.scale.zoom;
       const itemSlots = getItemSlots(sources.loop.sim);
+      const arrivals = getItemArrivals(sources.loop.sim);
       return itemSlots.map((itemSlot) => {
         const box = getItemSlotBox(itemSlot.slot, itemSlots.length, seen);
         return {
           ...itemSlot,
           isKeyShown: canSelectItemSlot(sources.loop.sim, itemSlot.slot),
+          arrivedFor:
+            arrivals.find((arrival) => arrival.slot === itemSlot.slot)?.arrivedFor ?? null,
           onPage: {
             x: (box.x - seen.x) * cssPixelsPerWorldPixel,
             y: (box.y - seen.y) * cssPixelsPerWorldPixel,
@@ -293,6 +307,7 @@ export function exposeDebugApi(sources: {
     },
     getHeldItem: () => getHeldItem(sources.loop.sim),
     getLetters: () => getLetters(sources.loop.sim),
+    getLetterPutAway: () => getLetterPutAway(sources.loop.sim),
     getSpareItems: () => getSpareItems(sources.loop.sim),
     getCrafting: () => getCrafting(sources.loop.sim),
     getAirplane: () => getAirplane(sources.loop.sim),

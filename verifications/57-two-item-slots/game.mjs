@@ -64,7 +64,7 @@ export function readHeld(page) {
       wouldMake: api.getCrafting().canMake?.name ?? null,
       knownRecipes: api.getCrafting().knownRecipes.map((recipe) => recipe.name),
       interaction: api.getInteraction(),
-      letters: api.getLetters().map((letter) => letter.teaches),
+      letters: api.getLetters().map((letter) => letter.recipeDefId ?? letter.teaches),
       spareItems: api.getSpareItems().length,
       stickMan: { action: api.getStickMan().action, x: api.getStickMan().feet.x },
       airplaneInWorld: api.getAirplane()?.state ?? null,
@@ -102,7 +102,13 @@ export async function standAt(page, x) {
 /** Where the level's letter that teaches `recipeName` lies, in metres. */
 export function findLetter(page, recipeName) {
   return page.evaluate(
-    (name) => window.__game.getLetters().find((letter) => letter.teaches === name).position.x,
+    (name) => {
+      const api = window.__game;
+      // Since "the letter is the paper" (#56) a letter says its recipe by id; before, by name.
+      const getTaught = (letter) =>
+        letter.teaches ?? api.defs.find((def) => def.id === letter.recipeDefId)?.name;
+      return api.getLetters().find((letter) => getTaught(letter) === name).position.x;
+    },
     recipeName,
   );
 }

@@ -31,12 +31,15 @@ export {
 } from './features/player/defs';
 export { getFlag, type FlagView } from './features/flag/view';
 export type { InventoryCommand, InventorySelectCommand } from './features/inventory/commands';
+export { AIRPLANE_DEF_ID } from './features/airplane/defs';
 export { PAPER_ITEM_ID, SPEAR_ITEM_ID } from './features/inventory/defs';
 export {
   canSelectItemSlot,
   getHeldItem,
+  getItemArrivals,
   getItemSlots,
   type HeldItemView,
+  type ItemArrival,
   type ItemSlot,
 } from './features/inventory/view';
 export type { ItemCommand, ItemSwitchUseCommand, ItemUseCommand } from './features/item/commands';
@@ -48,9 +51,12 @@ export { getInteraction } from './features/world/view';
 export { PAPER_AIRPLANE_RECIPE_ID, SPEAR_RECIPE_ID } from './features/crafting/defs';
 export { getCrafting, type CraftingView, type RecipeView } from './features/crafting/view';
 export {
+  getLetterPutAway,
   getLetters,
   getSpareItems,
+  type LetterPutAwayView,
   type LetterView,
+  type LetterWords,
   type SpareItemView,
 } from './features/letter/view';
 export type {
