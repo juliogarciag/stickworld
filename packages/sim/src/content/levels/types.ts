@@ -56,7 +56,11 @@ export interface Level {
    * not its place in the game, which is its place in `levels`.
    */
   readonly id: number;
-  readonly name: string;
+  /**
+   * What a sheet writes above where the stick man starts as it arrives, after the level's place in
+   * the game ("2. A gap"). A level without one has nothing written there.
+   */
+  readonly name?: string;
   /** Floor segments from left to right. */
   readonly floor: readonly FloorSegment[];
   /** Where the stick man's feet are when the level starts. */

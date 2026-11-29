@@ -1,4 +1,4 @@
-import { getLevelById } from '@stickworld/sim';
+import { getLevelById, type Level } from '@stickworld/sim';
 import { describe, expect, it } from 'vitest';
 import { buildWriting } from '../hud/handwriting';
 import {
@@ -46,6 +46,10 @@ describe('the name of a level', () => {
     expect(halfRubbedOut).toBeLessThan(whole);
     expect(countPointsAt(LEVEL_NAME.rubbedOutAfter + LEVEL_NAME.rubbedOutIn)).toBe(0);
     expect(countPointsAt(Infinity)).toBe(0);
+  });
+
+  it('is not written for a level that has no name', () => {
+    expect(buildLevelNameStrokes(NAMELESS, WRITTEN_BY)).toHaveLength(0);
   });
 
   it('says how far along it is, and is the very same strokes from frame to frame once it is gone', () => {
@@ -111,6 +115,7 @@ describe('the page number', () => {
 
 const { LEVEL_NAME, PAGE_NUMBER } = __testing__;
 const LEVEL_2 = getLevelById(2);
+const NAMELESS: Level = { id: 99, floor: LEVEL_2.floor, start: LEVEL_2.start, placements: [] };
 /** A moment by which all of the name is written. */
 const WRITTEN_BY = LEVEL_NAME.writtenAfter + LEVEL_NAME.writtenIn + 0.1;
 const SEEN = { x: 40, y: -20, width: 1920, height: 1080, zoom: 0.5 };

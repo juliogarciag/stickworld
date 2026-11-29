@@ -7,18 +7,21 @@ import { convertToPixels } from './units';
 
 /**
  * What every sheet has written on it besides its level: the level's number
- * and name at the top for its first seconds, and a page number in a corner
+ * and name at the top for its first seconds, when it has a name, and a page number in a corner
  * for as long as the level lasts. The number and the name are the level's
  * data; where and how they are written, and for how long, is decided here.
  */
 
 /**
- * The level's place in the game and its name, "1. STARTER", above where the stick man starts, in
+ * The level's place in the game and its name, "2. A GAP", above where the stick man starts, in
  * world pixels: written stroke by stroke as the sheet arrives, left for a few seconds and then
- * rubbed out.
+ * rubbed out. A level that has no name has nothing written there.
  * `secondsOnSheet` is how long this sheet has been the one being played.
  */
 export function buildLevelNameStrokes(level: Level, secondsOnSheet: number): readonly Stroke[] {
+  if (level.name === undefined) {
+    return NOTHING;
+  }
   const nameState = getLevelNameState(secondsOnSheet);
   const isNameOnSheet = nameState !== 'notYet' && nameState !== 'gone';
   if (!isNameOnSheet) {
