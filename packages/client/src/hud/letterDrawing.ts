@@ -7,7 +7,7 @@ import {
 } from '@stickworld/sim';
 import { getEased } from '../render/easing';
 import type { Stroke, StrokePoint } from '../render/strokes';
-import { buildStrokesIn, getItemDrawing, type UnitPath } from './itemDrawings';
+import { buildStrokesInBox, getItemDrawing, type UnitPath } from './itemDrawings';
 import type { Rectangle } from './itemSlots';
 
 /**
@@ -43,7 +43,7 @@ export function buildRecipeDrawingStrokes(
   const share = stage - Math.floor(stage);
   // A drawing that is held is the drawing itself, corners and all; between two, every line is on
   // its way from one to the other.
-  return buildStrokesIn(box, share === 0 ? start : buildDrawingBetween(start, end, share));
+  return buildStrokesInBox(box, share === 0 ? start : buildDrawingBetween(start, end, share));
 }
 
 /**

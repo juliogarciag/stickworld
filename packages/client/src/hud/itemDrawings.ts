@@ -17,7 +17,7 @@ export function getItemDrawing(itemDefId: number): readonly UnitPath[] {
 }
 
 /** `paths` as pencil strokes in `box`. */
-export function buildStrokesIn(box: Rectangle, paths: readonly UnitPath[]): Stroke[] {
+export function buildStrokesInBox(box: Rectangle, paths: readonly UnitPath[]): Stroke[] {
   return paths.map((path) => ({
     points: path.map((point) => getPointIn(box, point)),
     thickness: PENCIL.thickness,

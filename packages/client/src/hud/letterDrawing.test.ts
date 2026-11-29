@@ -6,7 +6,7 @@ import {
   SPEAR_RECIPE_ID,
 } from '@stickworld/sim';
 import { describe, expect, it } from 'vitest';
-import { buildStrokesIn, getItemDrawing } from './itemDrawings';
+import { buildStrokesInBox, getItemDrawing } from './itemDrawings';
 import {
   __testing__,
   buildRecipeDrawingStrokes,
@@ -22,11 +22,11 @@ describe('the drawing on a letter', () => {
     'starts as the paper of the item slots and ends as %s of the item slots',
     (_, recipeDefId, madeItemDefId) => {
       expect(buildRecipeDrawingStrokes(recipeDefId, 0, BOX)).toEqual(
-        buildStrokesIn(BOX, getItemDrawing(PAPER_ITEM_ID)),
+        buildStrokesInBox(BOX, getItemDrawing(PAPER_ITEM_ID)),
       );
       const madeSeconds = measureLoop(recipeDefId) - __testing__.HOLD.made / 2;
       expect(buildRecipeDrawingStrokes(recipeDefId, madeSeconds, BOX)).toEqual(
-        buildStrokesIn(BOX, getItemDrawing(madeItemDefId)),
+        buildStrokesInBox(BOX, getItemDrawing(madeItemDefId)),
       );
     },
   );

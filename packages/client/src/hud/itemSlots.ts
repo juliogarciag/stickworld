@@ -2,7 +2,7 @@ import type { ItemSlot } from '@stickworld/sim';
 import type { Stroke, StrokePoint } from '../render/strokes';
 import { getRubbedOutSoFar, getWrittenSoFar } from '../render/strokes/partly';
 import { PENCIL } from '../render/strokes/pencil';
-import { buildStrokesIn, getItemDrawing } from './itemDrawings';
+import { buildStrokesInBox, getItemDrawing } from './itemDrawings';
 
 /**
  * The item slots, drawn in pencil in the top right corner of the screen, small,
@@ -74,7 +74,7 @@ export function buildItemSlotStrokes(
     const isItemShown = itemSlot.itemDefId !== null && arrival?.isFlyingIn !== true;
     return [
       { points: getCorners(box), thickness: PENCIL.thickness, isClosed: true },
-      ...(isItemShown ? buildStrokesIn(box, getItemDrawing(itemSlot.itemDefId)) : []),
+      ...(isItemShown ? buildStrokesInBox(box, getItemDrawing(itemSlot.itemDefId)) : []),
       ...(itemSlot.isSelected
         ? [
             {
