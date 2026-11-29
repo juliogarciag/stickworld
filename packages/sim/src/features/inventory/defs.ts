@@ -22,8 +22,8 @@ export const SPEAR_ITEM_ID = 202;
 
 /**
  * How many item slots the stick man has. The player counts them from 1. Two, and two items that
- * go in them, the paper and the spear, of which no slot ever holds what another does (ADR 0012):
- * so there is always an empty slot for an item the stick man does not hold (ADR 0013).
+ * go in them, the paper and the spear: a spear and a sheet, or a sheet from each of two letters,
+ * never two spears (ADR 0012, ADR 0013).
  */
 export const ITEM_SLOT_COUNT = 2;
 

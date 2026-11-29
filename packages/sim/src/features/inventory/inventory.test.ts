@@ -5,7 +5,7 @@ import { hashSnapshot } from '../../core/snapshot';
 import { getDef } from '../../content/defs';
 import { AIRPLANE_DEF_ID } from '../airplane/defs';
 import { ITEM_SLOT_COUNT, PAPER_ITEM_ID, SPEAR_ITEM_ID, isItemDefId, itemDefs } from './defs';
-import { giveItem } from './give';
+import { giveItem, giveOneMoreItem } from './give';
 import { getItemInHand, replaceSelectedItem } from './held';
 import { features } from '..';
 import { strikePlayerWith } from '../player/body';
@@ -209,6 +209,42 @@ describe('inventory', () => {
     sim.step([SELECT_SLOT_1]);
     const restored = new Sim({ features, snapshot: sim.takeSnapshot() });
     expect(getItemSlots(restored)).toEqual(getItemSlots(sim));
+  });
+});
+
+describe('giving one more of an item', () => {
+  it('puts a second sheet beside the first, in a slot of its own and in its hand, and says which slot', () => {
+    const sim = new Sim({ features, start: { seed: 1, level: 1 } });
+    expect(giveOneMoreItem(sim, PAPER_ITEM_ID)).toBe(1);
+    expect(giveOneMoreItem(sim, PAPER_ITEM_ID)).toBe(2);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: PAPER_ITEM_ID, isSelected: true },
+    ]);
+    expect(getItemArrivals(sim).map((arrival) => arrival.slot)).toEqual([1, 2]);
+  });
+
+  it('gives nothing, and changes nothing, with every slot taken or for an id that is not an item’s', () => {
+    const full = new Sim({ features, start: { seed: 1, level: 1 } });
+    giveItem(full, SPEAR_ITEM_ID);
+    giveItem(full, PAPER_ITEM_ID);
+    const hashWhenFull = hashSnapshot(full.takeSnapshot());
+    expect(giveOneMoreItem(full, PAPER_ITEM_ID)).toBeNull();
+    expect(hashSnapshot(full.takeSnapshot())).toBe(hashWhenFull);
+
+    const empty = new Sim({ features, start: { seed: 1, level: 1 } });
+    const hashWhenEmpty = hashSnapshot(empty.takeSnapshot());
+    for (const invalidId of [AIRPLANE_DEF_ID, 201, 987654, 0, -1, NaN]) {
+      expect(giveOneMoreItem(empty, invalidId)).toBeNull();
+    }
+    expect(hashSnapshot(empty.takeSnapshot())).toBe(hashWhenEmpty);
+  });
+
+  it('leaves `giveItem` as it was: that one still gives no item twice', () => {
+    const sim = new Sim({ features, start: { seed: 1, level: 1 } });
+    giveItem(sim, PAPER_ITEM_ID);
+    expect(giveItem(sim, PAPER_ITEM_ID)).toBe(true);
+    expect(getItemSlots(sim).map((itemSlot) => itemSlot.itemDefId)).toEqual([PAPER_ITEM_ID, null]);
   });
 });
 

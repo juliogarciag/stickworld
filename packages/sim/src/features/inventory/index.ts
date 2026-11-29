@@ -6,7 +6,8 @@ import { inventorySlice } from './state';
 /**
  * What the stick man holds: numbered item slots, of which the selected one
  * is the item in its hand. It hands out nothing itself: the features whose
- * rules do (a letter, a sheet picked up) go through `giveItem` (give.ts), and
+ * rules do go through give.ts (`giveOneMoreItem` for a letter, `giveItem` for a
+ * sheet picked up and a spear given back), and
  * those that use an item up through `replaceSelectedItem` (held.ts). The
  * selected slot always holds an item while any slot does: `'inventory/select'`
  * only chooses between the items held, since an empty hand has no use

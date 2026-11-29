@@ -5,16 +5,17 @@ import { inventorySlice } from './state';
 /**
  * How an item gets into a slot, for the features whose rules hand out items (a letter, a sheet
  * picked up, a level that gives the spear back). An item only ever goes into an empty slot:
- * nothing the stick man holds is replaced by what it is given (ADR 0012). There is always an
- * empty slot for an item it does not hold (ADR 0013). The one item two slots may hold at once is
- * the paper: each letter put away is a sheet of its own (`giveOneMoreItem`).
+ * nothing the stick man holds is replaced by what it is given (ADR 0012). The one item two slots
+ * may hold at once is the paper: each letter put away is a sheet of its own (`giveOneMoreItem`).
+ * Whoever calls `giveItem` today does so for the stick man that holds no paper, which is why it
+ * always finds an empty slot (ADR 0013).
  */
 
 /**
  * Puts the item `itemDefId` in the first empty slot and selects that slot, so it is in the stick
  * man's hand, and says whether the stick man holds it afterwards. An item the stick man already
- * holds is not given twice: its slot is selected. For an id that is not an item's nothing changes
- * and it says false, and so it would with every slot taken, which the items there are never do.
+ * holds is not given twice: its slot is selected. With every slot taken, or for an id that is not
+ * an item's, nothing changes and it says false.
  * The slot remembers the tick the item arrived on, which is how the HUD marks the slot for a
  * moment (`getItemArrivals`).
  */

@@ -4,7 +4,7 @@ import type { Sim } from '../../core/sim';
 import { giveRecipeResult, hasRecipeResult, selectRecipe, teachRecipe } from '../crafting';
 import { getRecipeDef } from '../crafting/defs';
 import { giveItem, giveOneMoreItem } from '../inventory/give';
-import { isHoldingItem, selectItem } from '../inventory/held';
+import { countHeldItems, isHoldingItem, selectItem } from '../inventory/held';
 import { isFlagReached } from '../flag';
 import { getPlayerBody, isPlayerStruck, startReading, stopReading } from '../player/body';
 import { LETTER, getLetterDef, type LetterDef } from './defs';
@@ -56,6 +56,12 @@ export const letterFeature: Feature = {
 
     const startLetter = findLetterFor(sim.levelDef, sim.levelDef.start.x);
     sim.getStateOf(lettersSlice).partLetter = startLetter?.def.id ?? null;
+    // The sheets the stick man holds beyond the one that is the start letter's: each is the sheet
+    // of another letter it has read, which then needs none lying where it was.
+    const isStartLetterRead = startLetter !== undefined && lettersRead.includes(startLetter.def.id);
+    let otherSheetsHeld = startLetter
+      ? countHeldItems(sim, startLetter.def.gives) - (isStartLetterRead ? 1 : 0)
+      : 0;
     for (const letter of placed) {
       if (!lettersRead.includes(letter.def.id)) {
         continue;
@@ -63,8 +69,14 @@ export const letterFeature: Feature = {
       const recipe = getRecipeDef(letter.def.teachesRecipe);
       if (letter.def.id !== startLetter?.def.id) {
         // The stick man comes to where this one was later. What it made of what the letter gave it
-        // may still hold, since a slot is kept; otherwise what the letter gave waits there.
-        if (!hasLetterRecipeResult(sim, letter.def)) {
+        // may still hold, since a slot is kept, and so may the sheet itself, beside the start
+        // letter's; otherwise what the letter gave waits there.
+        const isSheetHeld = otherSheetsHeld > 0 && letter.def.gives === startLetter?.def.gives;
+        if (isSheetHeld) {
+          otherSheetsHeld -= 1;
+        }
+        const shouldLaySpareItem = !isSheetHeld && !hasLetterRecipeResult(sim, letter.def);
+        if (shouldLaySpareItem) {
           putSpareItemDown(sim, letter);
         }
         continue;
@@ -234,7 +246,7 @@ export function getSpareItemInteraction(sim: Sim) {
   );
   const def = withinReach && getLetterDef(withinReach.letterDefId);
   // A sheet is for what its letter taught, and the stick man makes nothing it already has; nor
-  // does a slot hold what another does.
+  // does it pick up a sheet while it holds one: two sheets come only from two letters.
   const canPickUp = def !== undefined && !hasSomethingOfLetter(sim, def);
   if (!canPickUp) {
     return undefined;

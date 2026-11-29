@@ -1,6 +1,6 @@
 PASS  dev server up, started by this run
 PASS  the airplane’s letter put away is one sheet of paper, in its hand  ([{"slot":1,"itemDefId":200,"isSelected":true,"isKeyShown":false},{"slot":2,"itemDefId":null,"isSelected":false,"isKeyShown":false}])
-PASS  with the walk speed turned up in the movement panel the long gap is jumped, the paper still unfolded and no airplane made  (walk speed 11.6 m/s, stands at 40.56)
+PASS  with the walk speed turned up in the movement panel the long gap is jumped, the paper still unfolded and no airplane made  (walk speed 11.6 m/s, stands at 40.37)
 PASS  the spear’s letter put away is a second sheet, in the other slot and in its hand: two letters, two sheets  ([{"slot":1,"itemDefId":200,"isSelected":false,"isKeyShown":true},{"slot":2,"itemDefId":200,"isSelected":true,"isKeyShown":false}])
 PASS  J would roll the spear and L would fold the airplane instead  ({"knownRecipes":[{"defId":400,"name":"paper airplane"},{"defId":401,"name":"spear"}],"canMake":{"defId":401,"name":"spear"},"couldMakeInstead":{"defId":400,"name":"paper airplane"}})
 PASS  one sheet is rolled into the spear, and the other is still there, in its slot  ([{"slot":1,"itemDefId":200,"isSelected":false,"isKeyShown":true},{"slot":2,"itemDefId":202,"isSelected":true,"isKeyShown":false}])

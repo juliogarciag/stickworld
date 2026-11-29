@@ -33,6 +33,14 @@ export function isHoldingItem(sim: Sim, itemDefId: number): boolean {
 }
 
 /**
+ * How many of the stick man's slots hold the item `itemDefId`: two, for a sheet from each of two
+ * letters.
+ */
+export function countHeldItems(sim: Sim, itemDefId: number): number {
+  return sim.getStateOf(inventorySlice).slots.filter((held) => held === itemDefId).length;
+}
+
+/**
  * The number of the slot that holds the item `itemDefId`, counted from 1, or null when none does.
  */
 export function findSlotHolding(sim: Sim, itemDefId: number): number | null {

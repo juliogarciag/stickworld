@@ -115,7 +115,7 @@ describe('reading the letter', () => {
     ]);
   });
 
-  it("teaches its recipe, gives nothing to the stick man who has the paper already, and puts that paper in the stick man's hand", () => {
+  it('teaches its recipe and, to the stick man with no slot empty, a sheet in one and a spear in the other, gives nothing: the sheet it holds comes to its hand', () => {
     const sim = createSimInAirplaneYardWithPaper();
     // A spear in its other slot, and in its hand, which no stick man that has not read a letter
     // can hold: put there by hand so that the paper is not in its hand before it reads.
@@ -700,6 +700,44 @@ describe('the letter about the spear', () => {
       sim.step();
     }
     expect(getSpareItems(sim)).toEqual([]);
+  });
+
+  it('lays no third sheet where the letter was when the level starts again for the stick man that holds both sheets: two letters are never three sheets', () => {
+    const sim = new Sim({ features, start: { seed: 1, level: 5 } });
+    // Both letters read and both sheets unmade, as the stick man that jumped the long gap has them.
+    const snapshot = sim.takeSnapshot();
+    const twoSheets = new Sim({
+      features,
+      snapshot: {
+        ...snapshot,
+        slices: {
+          ...snapshot.slices,
+          inventory: {
+            slots: [PAPER_ITEM_ID, PAPER_ITEM_ID],
+            selectedSlot: 2,
+            arrivalTicks: [null, null],
+          },
+          lettersRead: [AIRPLANE_LETTER_ID, SPEAR_LETTER_ID],
+          knownRecipes: [PAPER_AIRPLANE_RECIPE_ID, SPEAR_RECIPE_ID],
+        },
+      },
+    });
+    twoSheets.startLevel(twoSheets.level);
+    expect(getSpareItems(twoSheets)).toEqual([]);
+    expect(getItemSlots(twoSheets).map((itemSlot) => itemSlot.itemDefId)).toEqual([
+      PAPER_ITEM_ID,
+      PAPER_ITEM_ID,
+    ]);
+    expect(getAirplane(twoSheets)).toBeUndefined();
+    expect(getCrafting(twoSheets).canMake?.name).toBe('paper airplane');
+
+    // With one sheet only, it is the start letter's, and the other letter's sheet waits there.
+    const oneSheet = new Sim({ features, snapshot: twoSheets.takeSnapshot() });
+    replaceSelectedItem(oneSheet, null);
+    oneSheet.startLevel(oneSheet.level);
+    expect(getSpareItems(oneSheet)).toMatchObject([
+      { itemDefId: PAPER_ITEM_ID, recipeDefId: SPEAR_RECIPE_ID, height: 0 },
+    ]);
   });
 
   it('gives no sheet to the stick man that already has what it teaches, nor to one with no slot empty: nothing it holds changes', () => {

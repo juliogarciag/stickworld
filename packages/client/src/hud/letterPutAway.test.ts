@@ -143,6 +143,27 @@ describe('the letter being put away', () => {
     expect(last.top + last.height).toBeLessThan(slotBox.y + slotBox.height);
   });
 
+  it('goes by the slot it was given into when the stick man holds two sheets: the letter is on its way to that slot, and only that slot waits for it', () => {
+    const flying = { ...makePutAway(0.2), gave: { itemDefId: PAPER_ITEM_ID, slot: 2 } };
+    const twoSheets: ItemSlot[] = [
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: PAPER_ITEM_ID, isSelected: true },
+    ];
+    expect(findLeavingLetter(flying, twoSheets)).toBe(flying);
+    // The sheet in the second slot was rolled while the letter flew: the first slot still holds
+    // paper, and the letter is no longer on its way.
+    const rolled = [twoSheets[0]!, { ...twoSheets[1]!, itemDefId: SPEAR_ITEM_ID }];
+    expect(findLeavingLetter(flying, rolled)).toBeNull();
+    // The first sheet arrived long ago and is shown as it is; only the second is held back.
+    const arrivals = [
+      { slot: 1, itemDefId: PAPER_ITEM_ID, arrivedFor: 60 },
+      { slot: 2, itemDefId: PAPER_ITEM_ID, arrivedFor: 0.2 },
+    ];
+    expect(buildShownArrivals(arrivals, flying, flying)).toEqual([
+      { slot: 2, landedFor: 0.2 - PUT_AWAY.seconds, isFlyingIn: true },
+    ]);
+  });
+
   it('is on its way until it has landed, and no longer once the paper it became is no longer in its slot', () => {
     const paperInSlot: ItemSlot[] = [{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }];
     const flying = makePutAway(PUT_AWAY.seconds - 0.01);
