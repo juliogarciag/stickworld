@@ -1,8 +1,79 @@
 {
+  "holdingAirplane": {
+    "tick": 82,
+    "slots": [
+      {
+        "slot": 1,
+        "item": "paper airplane",
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "itemUse": "place",
+    "canSwitchItemUse": false,
+    "wouldMake": null,
+    "knownRecipes": [
+      "paper airplane"
+    ],
+    "interaction": null,
+    "letters": [
+      "spear"
+    ],
+    "spareItems": 0,
+    "stickMan": {
+      "action": "standing",
+      "x": 22.3
+    },
+    "airplaneInWorld": null
+  },
+  "afterReading": {
+    "tick": 142,
+    "slots": [
+      {
+        "slot": 1,
+        "item": "paper",
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "wouldMake": "spear",
+    "knownRecipes": [
+      "paper airplane",
+      "spear"
+    ],
+    "interaction": "putLetterAway",
+    "letters": [
+      "spear"
+    ],
+    "spareItems": 0,
+    "stickMan": {
+      "action": "standing",
+      "x": 43.8
+    },
+    "airplaneInWorld": null
+  },
   "results": [
     {
-      "name": "run completed (dev server did not start: Error: Port 5957 is already in use | /Users/julio/dev/projects/stickworld/packages/client: |  ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @stickworld/client@0.0.0 dev: `vite` | Exit status 1 |  ELIFECYCLE  Command failed with exit code 1.)",
-      "pass": false
+      "name": "on main the stick man has one slot, and the airplane is in it",
+      "pass": true,
+      "details": "[\"paper airplane\"]"
+    },
+    {
+      "name": "on main reading the spear’s letter takes the airplane: only the paper is held",
+      "pass": true,
+      "details": "[\"paper\"]"
     }
   ]
 }
