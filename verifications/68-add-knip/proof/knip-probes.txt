@@ -5,6 +5,8 @@
 #                                                   export const looseProbe          -> reported
 #                                                   export const __testing__         -> NOT reported:
 # packages/client/src/render/probeTested.test.ts      this test imports it
+# packages/client/src/render/probeUntested.ts       export const __testing__ that
+#                                                   no test imports: dead code       -> reported
 # verifications/_template/probeLib.mjs              imports 'not-listed-package'     -> reported
 # verifications/1-look-test/probeFrozen.mjs         a frozen folder: an unlisted
 #                                                   import and an unused file        -> NOT reported
@@ -14,6 +16,7 @@ packages/sim/src/features/probeUnused.ts
 Unlisted dependencies (2)
 left-pad            packages/client/src/render/probeTested.ts:1:21
 not-listed-package  verifications/_template/probeLib.mjs:1:8      
-Unused exports (1)
-looseProbe  packages/client/src/render/probeTested.ts:3:14
+Unused exports (2)
+looseProbe   packages/client/src/render/probeTested.ts:3:14  
+__testing__  packages/client/src/render/probeUntested.ts:2:14
 exit code: 1

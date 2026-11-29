@@ -2,6 +2,6 @@
 $ pnpm knip
 
 > stickworld@0.0.0 knip <repo>
-> knip --no-progress
+> knip
 
 exit code: 0
