@@ -14,9 +14,9 @@ import { buildKeysAndWords } from './keysAndWords';
  *
  * A slot has no bare number written under it: a "1" under the box read as how many the stick
  * man has. Which key takes a slot's item in its hand is shown the way every key is, in a box
- * (`keysAndWords.ts`), under the slot, and only while the key would do something: under a slot
- * that holds an item and is not the selected one. So no key is drawn until the stick man holds
- * two things.
+ * (`keysAndWords.ts`), under the slot, and only while the key would do something, which the sim
+ * says (`canSelectItemSlot`): under a slot that holds an item and is not the selected one. So no
+ * key is drawn until the stick man holds two things.
  */
 
 /** A rectangle of the HUD, in the HUD camera's world pixels. */
@@ -60,19 +60,19 @@ export function measureItemSlotsRoom(slotCount: number): number {
 
 /**
  * The strokes that draw `slots` when the HUD camera sees `seen`. For each slot, in this order: its
- * box, the item it holds, the second box when it is selected, and last, under it, its key in a box
- * when that key would take another item in the stick man's hand. `keyNames` are the keys as the
- * player knows them, the first for slot 1; a slot with no name there gets no key.
+ * box, the item it holds, the second box when it is selected, and last, under it, its key in a
+ * box. `keyNames` are the keys to show as the player knows them, the first for slot 1; a slot with
+ * none there gets no key. Whether a slot's key would do something is the sim's
+ * (`canSelectItemSlot`).
  */
 export function buildItemSlotStrokes(
   slots: readonly ItemSlot[],
   seen: Rectangle,
-  keyNames: readonly string[] = [],
+  keyNames: readonly (string | undefined)[] = [],
 ): Stroke[] {
   return slots.flatMap((itemSlot) => {
     const box = getItemSlotBox(itemSlot.slot, slots.length, seen);
     const keyName = keyNames[itemSlot.slot - 1];
-    const isKeyShown = keyName !== undefined && itemSlot.itemDefId !== null && !itemSlot.isSelected;
     const buildStrokeIn = (shape: UnitPath): Stroke => ({
       points: shape.map((point) => getPointIn(box, point)),
       thickness: PENCIL.thickness,
@@ -92,7 +92,7 @@ export function buildItemSlotStrokes(
             },
           ]
         : []),
-      ...(isKeyShown ? buildSlotKeyStrokes(keyName, box) : []),
+      ...(keyName === undefined ? [] : buildSlotKeyStrokes(keyName, box)),
     ];
   });
 }

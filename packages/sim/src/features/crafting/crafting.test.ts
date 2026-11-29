@@ -49,7 +49,6 @@ describe('making a recipe', () => {
 
     const emptyHanded = new Sim({ features, start: { seed: 1, level: 1 } });
     teachRecipe(emptyHanded, PAPER_AIRPLANE_RECIPE_ID);
-    emptyHanded.step([SELECT_SLOT_1]);
     expect(getItemUse(emptyHanded)).toBeNull();
   });
 
@@ -124,9 +123,10 @@ describe('two recipes made from the same item', () => {
     // An airplane in its other slot, and in its hand: the paper is held, and not what is used.
     giveItem(unselected, AIRPLANE_ITEM_ID);
     expect(canSwitchItemUse(unselected)).toBe(false);
+    const chosenBefore = unselected.takeSnapshot().slices['chosenRecipe'];
+    expect(chosenBefore).toBe(SPEAR_RECIPE_ID);
     unselected.step([SWITCH_USE]);
-    unselected.step([SELECT_SLOT_1]);
-    expect(getCrafting(unselected).canMake).toEqual(SPEAR);
+    expect(unselected.takeSnapshot().slices['chosenRecipe']).toBe(chosenBefore);
 
     const made = createSimKnowingBoth();
     made.step([USE_ITEM]);

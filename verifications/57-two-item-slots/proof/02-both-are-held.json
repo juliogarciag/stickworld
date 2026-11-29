@@ -1,11 +1,12 @@
 {
   "atStart": {
-    "tick": 18,
+    "tick": 22,
     "slots": [
       {
         "slot": 1,
         "item": null,
         "isSelected": false,
+        "isKeyShown": false,
         "onPage": {
           "x": 1136,
           "y": 32,
@@ -17,6 +18,7 @@
         "slot": 2,
         "item": null,
         "isSelected": false,
+        "isKeyShown": false,
         "onPage": {
           "x": 1200,
           "y": 32,
@@ -42,12 +44,13 @@
     "airplaneInWorld": null
   },
   "holdingAirplane": {
-    "tick": 68,
+    "tick": 86,
     "slots": [
       {
         "slot": 1,
         "item": "paper airplane",
         "isSelected": true,
+        "isKeyShown": false,
         "onPage": {
           "x": 1136,
           "y": 32,
@@ -59,6 +62,7 @@
         "slot": 2,
         "item": null,
         "isSelected": false,
+        "isKeyShown": false,
         "onPage": {
           "x": 1200,
           "y": 32,
@@ -85,12 +89,13 @@
     "airplaneInWorld": null
   },
   "reading": {
-    "tick": 120,
+    "tick": 157,
     "slots": [
       {
         "slot": 1,
         "item": "paper airplane",
         "isSelected": false,
+        "isKeyShown": true,
         "onPage": {
           "x": 1136,
           "y": 32,
@@ -102,6 +107,7 @@
         "slot": 2,
         "item": "paper",
         "isSelected": true,
+        "isKeyShown": false,
         "onPage": {
           "x": 1200,
           "y": 32,
@@ -129,12 +135,13 @@
     "airplaneInWorld": null
   },
   "both": {
-    "tick": 169,
+    "tick": 216,
     "slots": [
       {
         "slot": 1,
         "item": "paper airplane",
         "isSelected": false,
+        "isKeyShown": true,
         "onPage": {
           "x": 1136,
           "y": 32,
@@ -146,6 +153,7 @@
         "slot": 2,
         "item": "spear",
         "isSelected": true,
+        "isKeyShown": false,
         "onPage": {
           "x": 1200,
           "y": 32,
@@ -171,12 +179,13 @@
     "airplaneInWorld": null
   },
   "retry": {
-    "tick": 816,
+    "tick": 874,
     "slots": [
       {
         "slot": 1,
         "item": "paper airplane",
         "isSelected": true,
+        "isKeyShown": false,
         "onPage": {
           "x": 1136,
           "y": 32,
@@ -188,6 +197,7 @@
         "slot": 2,
         "item": "spear",
         "isSelected": false,
+        "isKeyShown": true,
         "onPage": {
           "x": 1200,
           "y": 32,
@@ -213,12 +223,13 @@
     "airplaneInWorld": null
   },
   "setDown": {
-    "tick": 850,
+    "tick": 911,
     "slots": [
       {
         "slot": 1,
         "item": null,
         "isSelected": false,
+        "isKeyShown": false,
         "onPage": {
           "x": 1136,
           "y": 32,
@@ -230,6 +241,7 @@
         "slot": 2,
         "item": "spear",
         "isSelected": true,
+        "isKeyShown": false,
         "onPage": {
           "x": 1200,
           "y": 32,
@@ -271,6 +283,10 @@
       "details": "[\"paper airplane\",null]"
     },
     {
+      "name": "no slot key is shown with one item held: there is nothing to choose between",
+      "pass": true
+    },
+    {
       "name": "K offers to read the spear’s letter",
       "pass": true
     },
@@ -300,9 +316,19 @@
       "details": "thrust"
     },
     {
+      "name": "with two items held, the key of the slot that is not in its hand is shown: the 1 under the airplane",
+      "pass": true,
+      "details": "[true,false]"
+    },
+    {
       "name": "the 1 key takes the airplane in its hand, and J would set it down",
       "pass": true,
       "details": "paper airplane, J: place"
+    },
+    {
+      "name": "and then the 2 is shown under the spear",
+      "pass": true,
+      "details": "[false,true]"
     },
     {
       "name": "pressing the selected slot’s key again changes nothing: there is no empty hand",
@@ -316,6 +342,11 @@
     {
       "name": "nothing was lost on the way: both are still held, and no sheet lies about or falls",
       "pass": true
+    },
+    {
+      "name": "struck down, no slot key is shown: the stick man takes no commands",
+      "pass": true,
+      "details": "struck, [false,false]"
     },
     {
       "name": "the level starts again with both still held, and the airplane, needed first, in its hand",

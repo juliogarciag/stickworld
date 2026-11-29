@@ -22,8 +22,8 @@ export interface HeldSpear {
 }
 
 /**
- * The spear in the stick man's hand as it is drawn right now, or undefined when it holds none
- * (`spear` is what `getSpear` gave), and while it is seated.
+ * The spear in the stick man's hand as it is drawn right now, or undefined when the spear is not
+ * the item in its hand (`spear` is what `getSpear` gave), and while it is seated.
  */
 export function getHeldSpear(
   stickMan: StickManView,

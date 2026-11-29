@@ -1,4 +1,5 @@
 import { Sim, type SimHandle } from '../../core/sim';
+import { canSelectSlot } from './index';
 import { inventorySlice } from './state';
 
 /** One item slot as a view shows it. */
@@ -21,4 +22,15 @@ export function getItemSlots(handle: SimHandle): ItemSlot[] {
     itemDefId,
     isSelected: selectedSlot === index + 1,
   }));
+}
+
+/**
+ * True while the key of slot `slot` would do something: it would take the item in that slot in the
+ * stick man's hand. For a view that shows the key.
+ */
+export function canSelectItemSlot(handle: SimHandle, slot: number): boolean {
+  if (!(handle instanceof Sim)) {
+    throw new TypeError('not a sim made by createSim or restoreSim');
+  }
+  return canSelectSlot(handle, slot);
 }

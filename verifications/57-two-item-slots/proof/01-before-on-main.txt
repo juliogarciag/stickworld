@@ -1,4 +1,3 @@
-PASS  on main the stick man has one slot, and the airplane is in it  (["paper airplane"])
-PASS  on main reading the spear’s letter takes the airplane: only the paper is held  (["paper"])
+FAIL  run completed (dev server did not start: Error: Port 5957 is already in use | /Users/julio/dev/projects/stickworld/packages/client: |  ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @stickworld/client@0.0.0 dev: `vite` | Exit status 1 |  ELIFECYCLE  Command failed with exit code 1.)
 
-ALL 2 CHECKS PASSED
+1 OF 1 CHECKS FAILED

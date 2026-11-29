@@ -21,6 +21,7 @@ import type {
   StickManView,
 } from '@stickworld/sim';
 import {
+  canSelectItemSlot,
   canSwitchItemUse,
   getAirplane,
   getCrafting,
@@ -193,9 +194,13 @@ export interface MetresInView {
   readonly bottom: number;
 }
 
-/** An item slot with the rectangle of the page its box is drawn in, in CSS pixels. */
+/**
+ * An item slot with the rectangle of the page its box is drawn in, in CSS pixels, and whether its
+ * key would do something right now (`canSelectItemSlot`), which is when the HUD shows that key.
+ */
 export interface ShownItemSlot extends ItemSlot {
   readonly onPage: Rectangle;
+  readonly isKeyShown: boolean;
 }
 
 declare global {
@@ -269,6 +274,7 @@ export function exposeDebugApi(sources: {
         const box = getItemSlotBox(itemSlot.slot, itemSlots.length, seen);
         return {
           ...itemSlot,
+          isKeyShown: canSelectItemSlot(sources.loop.sim, itemSlot.slot),
           onPage: {
             x: (box.x - seen.x) * cssPixelsPerWorldPixel,
             y: (box.y - seen.y) * cssPixelsPerWorldPixel,

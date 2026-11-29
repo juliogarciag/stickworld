@@ -1,4 +1,5 @@
 import type { Feature } from '../../core/feature';
+import type { Sim } from '../../core/sim';
 import { isPlayerStruck } from '../player/body';
 import { inventorySlice } from './state';
 
@@ -16,26 +17,32 @@ export const inventoryFeature: Feature = {
   slices: [inventorySlice],
 
   handleCommand(sim, command) {
-    // Struck down, the stick man takes no commands.
-    const isHeard = command.type === 'inventory/select' && !isPlayerStruck(sim);
-    if (!isHeard) {
+    if (command.type !== 'inventory/select') {
       return;
     }
     const { slot } = command as { slot?: unknown };
-    const inventory = sim.getStateOf(inventorySlice);
-    const isValidSlot =
-      typeof slot === 'number' &&
-      Number.isInteger(slot) &&
-      slot >= 1 &&
-      slot <= inventory.slots.length;
-    if (!isValidSlot) {
-      return;
-    }
-    // An empty slot is not selected, and the selected one stays selected when it is asked for
-    // again: there is no use for an empty hand.
-    const isHoldingItemThere = inventory.slots[slot - 1] !== null;
-    if (isHoldingItemThere) {
-      inventory.selectedSlot = slot;
+    if (canSelectSlot(sim, slot)) {
+      sim.getStateOf(inventorySlice).selectedSlot = slot;
     }
   },
 };
+
+/**
+ * True when `'inventory/select'` for `slot` would take another item in the stick man's hand: it is
+ * the number of a slot that holds an item and is not the selected one, and the stick man is not
+ * struck down, when it takes no commands. An empty slot is not selected, and the selected one
+ * stays selected when it is asked for again: there is no use for an empty hand.
+ */
+export function canSelectSlot(sim: Sim, slot: unknown): slot is number {
+  const inventory = sim.getStateOf(inventorySlice);
+  const isSlotNumber =
+    typeof slot === 'number' &&
+    Number.isInteger(slot) &&
+    slot >= 1 &&
+    slot <= inventory.slots.length;
+  if (!isSlotNumber) {
+    return false;
+  }
+  const isHoldingItemThere = inventory.slots[slot - 1] !== null;
+  return isHoldingItemThere && inventory.selectedSlot !== slot && !isPlayerStruck(sim);
+}

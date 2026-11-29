@@ -7,7 +7,8 @@ import { AIRPLANE_ITEM_ID, ITEM_SLOT_COUNT, PAPER_ITEM_ID, SPEAR_ITEM_ID } from 
 import { canTakeItem, giveItem } from './give';
 import { getSelectedItem, replaceSelectedItem } from './held';
 import { features } from '..';
-import { getItemSlots } from './view';
+import { strikePlayerWith } from '../player/body';
+import { canSelectItemSlot, getItemSlots } from './view';
 
 describe('inventory', () => {
   it('has two slots, and starts with both empty and none selected', () => {
@@ -93,6 +94,33 @@ describe('inventory', () => {
       { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
       { slot: 2, itemDefId: null, isSelected: false },
     ]);
+  });
+
+  it('says which slot’s key would do something: the one that holds an item and is not in its hand, and none while the stick man is struck down', () => {
+    const emptyHanded = createSimOnLevel(1);
+    expect([1, 2].map((slot) => canSelectItemSlot(emptyHanded, slot))).toEqual([false, false]);
+    const withPaper = createSimOnLevel(1);
+    giveItem(withPaper, PAPER_ITEM_ID);
+    expect([1, 2].map((slot) => canSelectItemSlot(withPaper, slot))).toEqual([false, false]);
+
+    const sim = createSimHoldingAirplaneAndSpear();
+    expect([0, 1, 2, 3].map((slot) => canSelectItemSlot(sim, slot))).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
+    sim.step([SELECT_SLOT_1]);
+    expect([1, 2].map((slot) => canSelectItemSlot(sim, slot))).toEqual([false, true]);
+    strikePlayerWith(sim, {
+      start: { x: -100, y: -1 },
+      end: { x: 100, y: -1 },
+      thickness: 1,
+      direction: 1,
+    });
+    expect([1, 2].map((slot) => canSelectItemSlot(sim, slot))).toEqual([false, false]);
+    sim.step([SELECT_SLOT_2]);
+    expect(getSelectedItem(sim)).toBe(AIRPLANE_ITEM_ID);
   });
 
   it.each([0, -1, 1.5, ITEM_SLOT_COUNT + 1, Number.NaN, Infinity, '1', null, undefined, {}, [1]])(

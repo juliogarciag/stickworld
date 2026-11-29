@@ -71,12 +71,15 @@ export const letterFeature: Feature = {
       selectRecipe(sim, letter.def.teachesRecipe);
       // The stick man that has learned what it teaches and lost what it made of it with the level
       // starts again with that, in an empty slot.
-      const hasWayOn = hasRecipeResult(sim, letter.def) || giveItem(sim, made);
-      if (!hasWayOn) {
-        // Every slot holds something else, and nothing held is replaced: the sheet lies there.
-        putSpareItemDown(sim, letter);
+      if (!hasRecipeResult(sim, letter.def)) {
+        const isGiven = giveItem(sim, made);
+        if (!isGiven) {
+          // Every slot holds something else, and nothing held is replaced: the sheet lies there.
+          putSpareItemDown(sim, letter);
+        }
       }
-      // What this part asks for first is in its hand, so a retry begins with no slot to choose.
+      // What this part asks for first is in its hand, so a retry begins with no slot to choose:
+      // what the recipe makes when the stick man holds it, and otherwise the paper.
       const isMadeItemInHand = selectItem(sim, made);
       if (!isMadeItemInHand) {
         selectItem(sim, letter.def.gives);
@@ -232,7 +235,8 @@ export function getLetterInteraction(sim: Sim) {
 /**
  * What interacting does next to an item given again that lies on the floor, for `features/world`:
  * the stick man picks it up, into the stick man's hand. Undefined while the stick man has no empty
- * slot for it, or holds that item already: it is not taken, and stays where it lies.
+ * slot for it, holds that item already, or holds what its letter's recipe makes of it: it is not
+ * taken, and stays where it lies.
  */
 export function getSpareItemInteraction(sim: Sim) {
   const spareItems = sim.getStateOf(spareItemsSlice);
@@ -240,7 +244,10 @@ export function getSpareItemInteraction(sim: Sim) {
     (item) => item.height <= 0 && isWithinReach(sim, item),
   );
   const def = withinReach && getLetterDef(withinReach.letterDefId);
-  const canPickUp = def !== undefined && canTakeItem(sim, def.gives);
+  const made = def && getRecipeDef(def.teachesRecipe)?.makes;
+  // A sheet is for what its letter taught, and the stick man makes nothing it already holds.
+  const isAlreadyMade = made !== undefined && isHoldingItem(sim, made);
+  const canPickUp = def !== undefined && canTakeItem(sim, def.gives) && !isAlreadyMade;
   if (!canPickUp) {
     return undefined;
   }

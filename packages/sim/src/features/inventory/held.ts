@@ -57,8 +57,8 @@ export function replaceSelectedItem(sim: Sim, itemDefId: number | null): boolean
   }
   slots[selectedSlot - 1] = itemDefId;
   if (itemDefId === null) {
-    const otherHeld = slots.findIndex((held) => held !== null);
-    inventory.selectedSlot = otherHeld === -1 ? null : otherHeld + 1;
+    const otherHeldIndex = slots.findIndex((held) => held !== null);
+    inventory.selectedSlot = otherHeldIndex === -1 ? null : otherHeldIndex + 1;
   }
   return true;
 }

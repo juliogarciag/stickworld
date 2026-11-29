@@ -56,6 +56,7 @@ export function readHeld(page) {
         slot: itemSlot.slot,
         item: itemSlot.itemDefId === null ? null : names.get(itemSlot.itemDefId),
         isSelected: itemSlot.isSelected,
+        isKeyShown: itemSlot.isKeyShown,
         onPage: itemSlot.onPage,
       })),
       itemUse: api.getItemUse(),

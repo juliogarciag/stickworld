@@ -1,4 +1,5 @@
 import {
+  canSelectItemSlot,
   canSwitchItemUse,
   getCrafting,
   getFlag,
@@ -72,7 +73,11 @@ export class HudScene extends Phaser.Scene {
     const { sim } = this.loop;
     const seen = getWorldSeenBy(camera);
     const itemSlots = getItemSlots(sim);
-    this.itemSlots.show(buildItemSlotStrokes(itemSlots, seen, ITEM_SLOT_KEY_NAMES));
+    // A key that would do nothing is not shown, and the sim says which would.
+    const slotKeys = itemSlots.map((itemSlot) =>
+      canSelectItemSlot(sim, itemSlot.slot) ? ITEM_SLOT_KEY_NAMES[itemSlot.slot - 1] : undefined,
+    );
+    this.itemSlots.show(buildItemSlotStrokes(itemSlots, seen, slotKeys));
     const roomAtSide = measureItemSlotsRoom(itemSlots.length);
 
     const letter = getLetters(sim).find((candidate) => candidate.isBeingRead);

@@ -124,6 +124,23 @@ describe('a thrust', () => {
     expect(sim.tick - tickOfFirstPress).toBe(THRUST_TICKS + RECOVER_TICKS);
   });
 
+  it('goes on where it had got to when the spear is back in its hand, by its key or because the other item was set down: the point strikes for what is left of the way out, and no sooner', () => {
+    const sim = createSimWithSpearAndAirplane();
+    standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);
+    const tickOfPress = sim.tick;
+    sim.step([USE]);
+    sim.step([SELECT_SECOND]);
+    expect(getSpear(sim)).toBeUndefined();
+    // Setting the airplane down leaves the spear in its hand again, in the middle of the thrust.
+    sim.step([USE]);
+    expect(getItemSlots(sim)[1]!.itemDefId).toBeNull();
+    expect(getSpear(sim)!.action).toBe('thrusting');
+    expect(getSpear(sim)!.progress).toBeCloseTo((sim.tick - tickOfPress) / THRUST_TICKS);
+    stepUntil(sim, () => getSpear(sim)!.action === 'ready');
+    expect(sim.tick - tickOfPress).toBe(THRUST_TICKS + RECOVER_TICKS);
+    expect(getEnemies(sim)[0]?.torn ?? 'gone').not.toBeNull();
+  });
+
   it('strikes nothing while the spear is out of its hand', () => {
     const sim = createSimWithSpearAndAirplane();
     standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);
@@ -147,7 +164,6 @@ describe('a thrust', () => {
   it('is not made with both hands on an airplane over its head: no J is offered until the airplane is put down', () => {
     const sim = new Sim({ features, start: { seed: 1, level: clubYard.id } });
     giveItem(sim, AIRPLANE_ITEM_ID);
-    sim.step([SELECT_FIRST]);
     sim.step([USE]);
     giveItem(sim, SPEAR_ITEM_ID);
     expect(getItemUse(sim)).toBe('thrust');

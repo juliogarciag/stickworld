@@ -13,6 +13,7 @@ const PORT = 5958;
 const results = [];
 const report = {};
 const isSame = (one, other) => JSON.stringify(one) === JSON.stringify(other);
+const getKeysShown = (held) => held.slots.map((itemSlot) => itemSlot.isKeyShown);
 const getSelected = (held) => held.slots.find((itemSlot) => itemSlot.isSelected)?.item ?? null;
 let game;
 try {
@@ -49,6 +50,12 @@ try {
       isSame(getItems(holdingAirplane), ['paper airplane', null]) &&
         getSelected(holdingAirplane) === 'paper airplane',
       JSON.stringify(getItems(holdingAirplane)),
+    ),
+  );
+  results.push(
+    check(
+      'no slot key is shown with one item held: there is nothing to choose between',
+      isSame(getKeysShown(holdingAirplane), [false, false]),
     ),
   );
   await takeScreenshot(page, 'after-1-airplane-held.png');
@@ -95,6 +102,13 @@ try {
     ),
   );
   results.push(check('J thrusts the spear', both.itemUse === 'thrust', both.itemUse));
+  results.push(
+    check(
+      'with two items held, the key of the slot that is not in its hand is shown: the 1 under the airplane',
+      isSame(getKeysShown(both), [true, false]),
+      JSON.stringify(getKeysShown(both)),
+    ),
+  );
   await takeScreenshot(page, 'after-3-airplane-and-spear-spear-in-hand.png');
 
   await press(page, '1');
@@ -104,6 +118,13 @@ try {
       'the 1 key takes the airplane in its hand, and J would set it down',
       getSelected(airplaneInHand) === 'paper airplane' && airplaneInHand.itemUse === 'place',
       `${getSelected(airplaneInHand)}, J: ${airplaneInHand.itemUse}`,
+    ),
+  );
+  results.push(
+    check(
+      'and then the 2 is shown under the spear',
+      isSame(getKeysShown(airplaneInHand), [false, true]),
+      JSON.stringify(getKeysShown(airplaneInHand)),
     ),
   );
   await takeScreenshot(page, 'after-4-airplane-in-hand-key-2-shown.png');
@@ -136,6 +157,14 @@ try {
     timeout: 20000,
   });
   await page.keyboard.up('ArrowRight');
+  const struck = await readHeld(page);
+  results.push(
+    check(
+      'struck down, no slot key is shown: the stick man takes no commands',
+      struck.stickMan.action === 'struck' && isSame(getKeysShown(struck), [false, false]),
+      `${struck.stickMan.action}, ${JSON.stringify(getKeysShown(struck))}`,
+    ),
+  );
   await takeScreenshot(page, 'after-5-struck-with-both.png');
   const startX = await page.evaluate(() => window.__game.level.start.x);
   await page.waitForFunction(

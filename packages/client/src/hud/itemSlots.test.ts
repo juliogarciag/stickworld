@@ -1,4 +1,10 @@
-import { ITEM_SLOT_COUNT, PAPER_ITEM_ID, SPEAR_ITEM_ID, type ItemSlot } from '@stickworld/sim';
+import {
+  createSim,
+  getItemSlots,
+  PAPER_ITEM_ID,
+  SPEAR_ITEM_ID,
+  type ItemSlot,
+} from '@stickworld/sim';
 import { describe, expect, it } from 'vitest';
 import { ITEM_SLOT_KEY_NAMES } from '../input/itemSlotKeys';
 import type { Stroke } from '../render/strokes';
@@ -92,14 +98,15 @@ describe('buildItemSlotStrokes', () => {
     );
   });
 
-  it('shows a slot’s key in a box under it only while that key would do something: under the slot that holds an item and is not the selected one', () => {
+  it('draws the key it is given for a slot in a box under that slot, and none where it is given none', () => {
     const held: ItemSlot[] = [
       { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
       { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: false },
     ];
     const withoutKeys = buildItemSlotStrokes(held, CAMERA_SEES);
-    const withKeys = buildItemSlotStrokes(held, CAMERA_SEES, ['1', '2']);
-    const keyStrokes = withKeys.filter(
+    expect(buildItemSlotStrokes(held, CAMERA_SEES, [undefined, undefined])).toEqual(withoutKeys);
+    const withKey = buildItemSlotStrokes(held, CAMERA_SEES, [undefined, '2']);
+    const keyStrokes = withKey.filter(
       (stroke) => !withoutKeys.some((other) => JSON.stringify(other) === JSON.stringify(stroke)),
     );
     // A box, and the 2 in it: under the second slot, within its width.
@@ -111,10 +118,9 @@ describe('buildItemSlotStrokes', () => {
       expect(point.x).toBeGreaterThanOrEqual(second.x);
       expect(point.x).toBeLessThanOrEqual(second.x + second.width);
     }
-    // The other way round the key is under the first slot.
-    const swapped = held.map((itemSlot) => ({ ...itemSlot, isSelected: !itemSlot.isSelected }));
+    // And under the first slot for the first slot's key.
     const first = getItemSlotBox(1, 2, CAMERA_SEES);
-    const underFirst = getPoints(buildItemSlotStrokes(swapped, CAMERA_SEES, ['1', '2'])).filter(
+    const underFirst = getPoints(buildItemSlotStrokes(held, CAMERA_SEES, ['1', undefined])).filter(
       (point) => point.y > first.y + first.height + 12,
     );
     expect(underFirst.length).toBeGreaterThan(0);
@@ -123,23 +129,9 @@ describe('buildItemSlotStrokes', () => {
     );
   });
 
-  it('shows no key with one item held or none: there is nothing to choose between', () => {
-    for (const slots of [
-      [EMPTY_SLOT, { ...EMPTY_SLOT, slot: 2 }],
-      [
-        { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
-        { ...EMPTY_SLOT, slot: 2 },
-      ],
-      [EMPTY_SLOT, { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: true }],
-    ]) {
-      expect(buildItemSlotStrokes(slots, CAMERA_SEES, ['1', '2'])).toEqual(
-        buildItemSlotStrokes(slots, CAMERA_SEES),
-      );
-    }
-  });
-
   it('has a key for every slot the stick man has', () => {
-    expect(ITEM_SLOT_KEY_NAMES).toHaveLength(ITEM_SLOT_COUNT);
+    const sim = createSim({ level: 1 });
+    expect(ITEM_SLOT_KEY_NAMES).toHaveLength(getItemSlots(sim).length);
   });
 
   it('is small and clear of the letter the stick man holds up, on the narrowest view the HUD has', () => {
