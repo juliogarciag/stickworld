@@ -38,11 +38,6 @@ export const PUT_AWAY = {
    * the eye, as a share of the sheet on each side.
    */
   flapWidening: 0.04,
-  /**
-   * How far inside the edges that are not folds the edges of the layers under show, as a share of
-   * the folded sheet's shorter side.
-   */
-  openEdgeInset: 0.1,
   /** How far each corner of the sheet is off a true rectangle while it is folded. */
   askew: 3,
   /** How far above the straight way to its slot the folded sheet flies at the middle of it. */
@@ -144,7 +139,7 @@ export function buildLetterPutAway(
   const isFlying = leaving.gave !== null && slotBox !== null;
   if (!isFlying) {
     // Nothing was given: the folded sheet is rubbed out where it is.
-    const folded = buildFoldedSheet(quarter, { folds: 2, askew: PUT_AWAY.askew });
+    const folded = [buildSheetOutline(quarter, PUT_AWAY.askew)];
     return {
       sheet: { paper: quarter, strokes: getRubbedOutSoFar(folded, restProgress) },
       flap: NOTHING,
@@ -168,7 +163,7 @@ export function buildLetterPutAway(
   };
   const askew = PUT_AWAY.askew * (flying.width / quarter.width);
   return {
-    sheet: { paper: flying, strokes: buildFoldedSheet(flying, { folds: 2, askew }) },
+    sheet: { paper: flying, strokes: [buildSheetOutline(flying, askew)] },
     flap: NOTHING,
   };
 }
@@ -292,7 +287,7 @@ function buildSecondFold(half: Rectangle, foldProgress: number): LetterPutAwayDr
   const overhang = half.height * PUT_AWAY.flapWidening * Math.sin(turned);
   const left = { ...half, width: half.width / 2 };
   return {
-    sheet: { paper: left, strokes: buildFoldedSheet(left, { folds: 1, askew: PUT_AWAY.askew }) },
+    sheet: { paper: left, strokes: [buildSheetOutline(left, PUT_AWAY.askew)] },
     flap: {
       paper: {
         x: Math.min(crease, edge),
@@ -314,36 +309,4 @@ function buildSecondFold(half: Rectangle, foldProgress: number): LetterPutAwayDr
       ],
     },
   };
-}
-
-/**
- * A sheet folded to fill `rectangle`: its outline, and inside each edge that is not a fold (the
- * top one after one fold, the left one too after two) the edge of the layer that lies under.
- */
-function buildFoldedSheet(
-  rectangle: Rectangle,
-  options: { readonly folds: 1 | 2; readonly askew: number },
-): Stroke[] {
-  const inset = Math.min(rectangle.width, rectangle.height) * PUT_AWAY.openEdgeInset;
-  const right = rectangle.x + rectangle.width;
-  const bottom = rectangle.y + rectangle.height;
-  const topEdge: Stroke = {
-    points: [
-      { x: rectangle.x, y: rectangle.y + inset },
-      { x: right, y: rectangle.y + inset },
-    ],
-    thickness: PENCIL.thickness * 0.7,
-  };
-  const leftEdge: Stroke = {
-    points: [
-      { x: rectangle.x + inset, y: rectangle.y + inset },
-      { x: rectangle.x + inset, y: bottom },
-    ],
-    thickness: PENCIL.thickness * 0.7,
-  };
-  return [
-    buildSheetOutline(rectangle, options.askew),
-    topEdge,
-    ...(options.folds === 2 ? [leftEdge] : []),
-  ];
 }

@@ -205,8 +205,8 @@ describe('the letter being put away', () => {
     expect(late[0]).toEqual(early[0]);
   });
 
-  it('shows the edges of the layers under it once it is folded, and takes under a second', () => {
-    expect(buildStrokes(makePutAway(0.8 * PUT_AWAY.seconds))).toHaveLength(3);
+  it('is only its outline once it is folded, with no line inside, and takes under a second', () => {
+    expect(buildStrokes(makePutAway(0.8 * PUT_AWAY.seconds))).toHaveLength(1);
     expect(PUT_AWAY.seconds).toBeGreaterThanOrEqual(0.4);
     expect(PUT_AWAY.seconds).toBeLessThan(1);
   });
