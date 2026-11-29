@@ -3,12 +3,19 @@ import {
   getItemSlots,
   PAPER_ITEM_ID,
   SPEAR_ITEM_ID,
+  SPEAR_RECIPE_ID,
   type ItemSlot,
 } from '@stickworld/sim';
 import { describe, expect, it } from 'vitest';
 import { ITEM_SLOT_KEY_NAMES } from '../input/itemSlotKeys';
 import type { Stroke } from '../render/strokes';
-import { buildItemSlotStrokes, getItemSlotBox, measureItemSlotsRoom } from './itemSlots';
+import {
+  __testing__,
+  buildItemSlotStrokes,
+  getItemSlotBox,
+  isArrivalShown,
+  measureItemSlotsRoom,
+} from './itemSlots';
 import { buildLetterSheetStrokes } from './panels';
 
 describe('buildItemSlotStrokes', () => {
@@ -104,8 +111,10 @@ describe('buildItemSlotStrokes', () => {
       { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: false },
     ];
     const withoutKeys = buildItemSlotStrokes(held, CAMERA_SEES);
-    expect(buildItemSlotStrokes(held, CAMERA_SEES, [undefined, undefined])).toEqual(withoutKeys);
-    const withKey = buildItemSlotStrokes(held, CAMERA_SEES, [undefined, '2']);
+    expect(buildItemSlotStrokes(held, CAMERA_SEES, { keyNames: [undefined, undefined] })).toEqual(
+      withoutKeys,
+    );
+    const withKey = buildItemSlotStrokes(held, CAMERA_SEES, { keyNames: [undefined, '2'] });
     const keyStrokes = withKey.filter(
       (stroke) => !withoutKeys.some((other) => JSON.stringify(other) === JSON.stringify(stroke)),
     );
@@ -120,9 +129,9 @@ describe('buildItemSlotStrokes', () => {
     }
     // And under the first slot for the first slot's key.
     const first = getItemSlotBox(1, 2, CAMERA_SEES);
-    const underFirst = getPoints(buildItemSlotStrokes(held, CAMERA_SEES, ['1', undefined])).filter(
-      (point) => point.y > first.y + first.height + 12,
-    );
+    const underFirst = getPoints(
+      buildItemSlotStrokes(held, CAMERA_SEES, { keyNames: ['1', undefined] }),
+    ).filter((point) => point.y > first.y + first.height + 12);
     expect(underFirst.length).toBeGreaterThan(0);
     expect(Math.max(...underFirst.map((point) => point.x))).toBeLessThanOrEqual(
       first.x + first.width,
@@ -140,8 +149,13 @@ describe('buildItemSlotStrokes', () => {
     expect(box.width).toBeLessThan(80);
     const sheet = buildLetterSheetStrokes(
       {
-        text: 'A sheet of paper can fly. Fold it into an airplane and carry it to the edge.',
-        teaches: 'paper airplane',
+        words: {
+          greeting: 'Dear stick man,',
+          fact: 'Rolled tight, paper has a point.',
+          request: 'Roll me into one.',
+          signOff: '— your letter',
+        },
+        recipeDefId: SPEAR_RECIPE_ID,
       },
       narrow,
       measureItemSlotsRoom(2),
@@ -155,9 +169,77 @@ describe('buildItemSlotStrokes', () => {
         { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: false },
       ],
       narrow,
-      ['1', '2'],
+      { keyNames: ['1', '2'] },
     );
     expect(Math.min(...getPoints(slots).map((point) => point.x))).toBeGreaterThan(rightOfSheet);
+  });
+
+  it('marks a slot an item has just landed in with a few short ticks outside its box and its second box, drawn one after the other and then rubbed out', () => {
+    const held = { ...EMPTY_SLOT, itemDefId: PAPER_ITEM_ID, isSelected: true };
+    const unmarked = buildItemSlotStrokes([held], CAMERA_SEES);
+    const getTicksAfter = (landedFor: number): Stroke[] =>
+      buildItemSlotStrokes([held], CAMERA_SEES, {
+        arrivals: [{ slot: 1, landedFor, isFlyingIn: false }],
+      })
+        .slice(unmarked.length)
+        .filter((stroke) => stroke.points.length > 1);
+    const measureLength = (strokes: readonly Stroke[]): number =>
+      strokes.reduce(
+        (sum, stroke) =>
+          sum +
+          Math.hypot(
+            stroke.points[1]!.x - stroke.points[0]!.x,
+            stroke.points[1]!.y - stroke.points[0]!.y,
+          ),
+        0,
+      );
+    const { ARRIVAL_TICKS } = __testing__;
+    const whole = getTicksAfter(ARRIVAL_TICKS.drawSeconds + ARRIVAL_TICKS.staySeconds / 2);
+    expect(whole).toHaveLength(ARRIVAL_TICKS.count);
+    const secondBox = getItemSlotBox(1, 1, CAMERA_SEES);
+    const centre = { x: secondBox.x + secondBox.width / 2, y: secondBox.y + secondBox.height / 2 };
+    for (const point of getPoints(whole)) {
+      const fromCentre = Math.max(Math.abs(point.x - centre.x), Math.abs(point.y - centre.y));
+      // Clear of the second box of a selected slot, and short.
+      expect(fromCentre).toBeGreaterThan(secondBox.width / 2 + 9 + 4.5);
+      expect(fromCentre).toBeLessThan(secondBox.width);
+    }
+    // On its way to being drawn, and on its way to being rubbed out, there is less of them.
+    const drawing = getTicksAfter(ARRIVAL_TICKS.drawSeconds / 2);
+    const rubbing = getTicksAfter(
+      ARRIVAL_TICKS.drawSeconds + ARRIVAL_TICKS.staySeconds + ARRIVAL_TICKS.rubOutSeconds / 2,
+    );
+    expect(measureLength(drawing)).toBeCloseTo(measureLength(whole) / 2);
+    expect(measureLength(rubbing)).toBeCloseTo(measureLength(whole) / 2);
+    expect(drawing[0]).toEqual(whole[0]);
+    expect(rubbing.at(-1)).toEqual(whole.at(-1));
+    // And then nothing, as before anything arrived.
+    const longAfter =
+      ARRIVAL_TICKS.drawSeconds + ARRIVAL_TICKS.staySeconds + ARRIVAL_TICKS.rubOutSeconds;
+    expect(getTicksAfter(longAfter)).toEqual([]);
+    expect(isArrivalShown(longAfter)).toBe(false);
+    expect(isArrivalShown(longAfter - 0.01)).toBe(true);
+  });
+
+  it('shows nothing of an item that is still on its way to its slot: neither the item nor the ticks, only the box', () => {
+    const held = { ...EMPTY_SLOT, itemDefId: PAPER_ITEM_ID };
+    const inFlight = buildItemSlotStrokes([held], CAMERA_SEES, {
+      arrivals: [{ slot: 1, landedFor: -0.2, isFlyingIn: true }],
+    });
+    expect(inFlight).toEqual(buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES));
+    expect(isArrivalShown(-0.2)).toBe(true);
+    // What is in its slot already is shown, whatever is still to land of its ticks.
+    expect(
+      buildItemSlotStrokes([held], CAMERA_SEES, {
+        arrivals: [{ slot: 1, landedFor: -0.2, isFlyingIn: false }],
+      }),
+    ).toEqual(buildItemSlotStrokes([held], CAMERA_SEES));
+    // An arrival in another slot marks only that one.
+    expect(
+      buildItemSlotStrokes([held], CAMERA_SEES, {
+        arrivals: [{ slot: 2, landedFor: 0.2, isFlyingIn: false }],
+      }),
+    ).toEqual(buildItemSlotStrokes([held], CAMERA_SEES));
   });
 
   it('draws nothing when there are no slots', () => {

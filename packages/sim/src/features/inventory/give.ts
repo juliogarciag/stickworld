@@ -12,7 +12,9 @@ import { inventorySlice } from './state';
  * Puts the item `itemDefId` in the first empty slot and selects that slot, so it is in the stick
  * man's hand, and says whether the stick man holds it afterwards. An item the stick man already
  * holds is not given twice: its slot is selected. With every slot taken, or for an id that is not
- * an item's, nothing changes and it says false: whoever gives it leaves it in the world.
+ * an item's, nothing changes and it says false: whoever gives it leaves it in the world. The slot
+ * remembers the tick the item arrived on, which is how the HUD marks the slot for a moment
+ * (`getItemArrivals`).
  */
 export function giveItem(sim: Sim, itemDefId: number): boolean {
   if (!isItemDefId(itemDefId)) {
@@ -27,6 +29,7 @@ export function giveItem(sim: Sim, itemDefId: number): boolean {
   }
   if (!isHeld) {
     inventory.slots[emptySlot] = itemDefId;
+    setArrivalTick(sim, emptySlot);
   }
   inventory.selectedSlot = inventory.slots.indexOf(itemDefId) + 1;
   return true;
@@ -39,4 +42,14 @@ export function giveItem(sim: Sim, itemDefId: number): boolean {
 export function canTakeItem(sim: Sim, itemDefId: number): boolean {
   const { slots } = sim.getStateOf(inventorySlice);
   return isItemDefId(itemDefId) && slots.includes(null) && !slots.includes(itemDefId);
+}
+
+// ---- Helpers ----
+
+/** Has the slot at `index` (counted from 0) remember that it was given an item on this tick. */
+function setArrivalTick(sim: Sim, index: number): void {
+  const inventory = sim.getStateOf(inventorySlice);
+  // A snapshot from before slots noted arrivals has no list of them yet.
+  inventory.arrivalTicks ??= inventory.slots.map(() => null);
+  inventory.arrivalTicks[index] = sim.tick;
 }

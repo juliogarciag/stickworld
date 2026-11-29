@@ -27,8 +27,9 @@ describe('the yard with a club in it', () => {
     sim.step([WALK_RIGHT]);
     stepUntil(sim, () => getInteraction(sim) === 'read');
     sim.step([STOP, INTERACT]);
-    expect(getItemSlots(sim)[0]!.itemDefId).toBe(PAPER_ITEM_ID);
+    expect(getItemSlots(sim)[0]!.itemDefId).toBeNull();
     sim.step([INTERACT]);
+    expect(getItemSlots(sim)[0]!.itemDefId).toBe(PAPER_ITEM_ID);
     sim.step([USE]);
     expect(getItemSlots(sim)[0]!.itemDefId).toBe(SPEAR_ITEM_ID);
     sim.step([WALK_RIGHT]);

@@ -6,18 +6,21 @@ import { selectRecipe, teachRecipe } from '../crafting';
 import { getRecipeDef } from '../crafting/defs';
 import { AIRPLANE_ITEM_ID } from '../inventory/defs';
 import { canTakeItem, giveItem } from '../inventory/give';
-import { isHoldingItem, selectItem } from '../inventory/held';
+import { findSlotHolding, isHoldingItem, selectItem } from '../inventory/held';
 import { isFlagReached } from '../flag';
-import { getPlayerBody, isPlayerStruck } from '../player/body';
+import { getPlayerBody, isPlayerStruck, startReading, stopReading } from '../player/body';
 import { LETTER, getLetterDef, type LetterDef } from './defs';
 import { lettersReadSlice, lettersSlice, spareItemsSlice } from './state';
 
 /**
  * The letters a level leaves on the floor. Interacting next to one reads it,
- * which teaches its recipe and puts the item the recipe is made from in the
- * stick man's hand; interacting again or walking away puts it away, and then
- * it is gone: what it taught the stick man knows for good. What the stick man
- * can lose is the item, and it is never left without it (ADR 0011):
+ * and while the stick man reads it stands where it is: the keys that walk and
+ * jump it do nothing, and nothing is given. Interacting again puts it away, and
+ * so does being struck down, and the letter is the paper: put
+ * away, it teaches its recipe and becomes the item the recipe is made from, in
+ * the stick man's hand. Then it is gone from the floor, and what it taught the
+ * stick man knows for good. What the stick man can lose is the item, and it is
+ * never left without it (ADR 0011):
  *
  * - Each letter is for a part of the level: the floor line it lies on and the
  *   lines after it, as far as the next letter's (`findLetterFor`). The lines
@@ -92,9 +95,13 @@ export const letterFeature: Feature = {
     const beingRead = findLettersPlacedIn(sim.levelDef).find(
       (letter) => letter.def.id === letters.beingRead,
     );
-    // Struck down, the stick man holds nothing up to read.
+    // Struck down, the stick man holds nothing up to read; nor under a flag it has reached, where
+    // the keys no longer answer and the letter would be lost unread with the level.
     const canStillRead =
-      beingRead !== undefined && isWithinReach(sim, beingRead.position) && !isPlayerStruck(sim);
+      beingRead !== undefined &&
+      isWithinReach(sim, beingRead.position) &&
+      !isPlayerStruck(sim) &&
+      !isFlagReached(sim);
     if (!canStillRead) {
       putAway(sim);
     }
@@ -209,25 +216,11 @@ export function getLetterInteraction(sim: Sim) {
   const { def } = withinReach;
   return {
     means: 'read' as const,
+    // Nothing is taught or given yet: the letter is the paper, and the stick man holds it up.
     perform: () => {
       letters.beingRead = def.id;
-      const lettersRead = sim.getStateOf(lettersReadSlice);
-      if (!lettersRead.includes(def.id)) {
-        lettersRead.push(def.id);
-      }
-      teachRecipe(sim, def.teachesRecipe);
-      // What the letter is about is in the stick man's hand when the stick man looks up from it, so
-      // the key that uses it has a use at once.
-      if (hasRecipeResult(sim, def)) {
-        selectItem(sim, def.gives);
-        return;
-      }
-      const isTaken = giveItem(sim, def.gives);
-      if (!isTaken) {
-        // With no slot empty nothing it holds is replaced: what the letter gives lies where the
-        // letter was, to be picked up once a slot is empty. What it taught, the stick man knows.
-        putSpareItemDown(sim, withinReach);
-      }
+      letters.readSinceTick = sim.tick;
+      startReading(sim);
     },
   };
 }
@@ -275,16 +268,48 @@ function putSpareItemDown(sim: Sim, letter: PlacedLetter): void {
 }
 
 /**
- * The stick man stops reading, and the letter it was reading is gone. Nothing changes when the
- * stick man is not reading.
+ * The stick man stops reading, and the letter it was reading is gone from the floor: it has taught
+ * its recipe and become the item that recipe is made from, in the stick man's hand, so the key
+ * that uses it has a use at once. It goes into an empty slot, and with no slot empty nothing the
+ * stick man holds is replaced (ADR 0012): the sheet lies where the letter was, to be picked up
+ * once a slot is empty, and what it taught the stick man knows. The stick man that already has
+ * that item, or what the recipe makes of it, is given nothing. Nothing changes when the stick man
+ * is not reading.
  */
 function putAway(sim: Sim): void {
   const letters = sim.getStateOf(lettersSlice);
-  if (letters.beingRead === null) {
-    return;
-  }
+  const placed = findLettersPlacedIn(sim.levelDef).find(
+    (letter) => letter.def.id === letters.beingRead,
+  );
+  const readTicks = sim.tick - (letters.readSinceTick ?? sim.tick);
   letters.inLevel = letters.inLevel.filter((id) => id !== letters.beingRead);
   letters.beingRead = null;
+  letters.readSinceTick = null;
+  if (!placed) {
+    return;
+  }
+  const { def } = placed;
+  stopReading(sim);
+  const lettersRead = sim.getStateOf(lettersReadSlice);
+  if (!lettersRead.includes(def.id)) {
+    lettersRead.push(def.id);
+  }
+  teachRecipe(sim, def.teachesRecipe);
+  let isGiven = false;
+  if (hasRecipeResult(sim, def)) {
+    selectItem(sim, def.gives);
+  } else {
+    isGiven = giveItem(sim, def.gives);
+    if (!isGiven) {
+      putSpareItemDown(sim, placed);
+    }
+  }
+  letters.lastPutAway = {
+    letterDefId: def.id,
+    tick: sim.tick,
+    readTicks,
+    givenSlot: isGiven ? findSlotHolding(sim, def.gives) : null,
+  };
 }
 
 /**

@@ -46,6 +46,11 @@ export interface PlayerState {
    */
   isCarrying: boolean;
   /**
+   * True while the stick man holds something up to read with both hands (a letter): it stands
+   * where it is, and neither walks nor jumps, until the feature that said so says it is done.
+   */
+  isReading: boolean;
+  /**
    * True while the stick man sits in something that moves it (the airplane): the stick man neither
    * walks nor falls, and where it is belongs to the feature that seated it.
    */
@@ -83,6 +88,7 @@ export const playerSlice = defineSlice<PlayerState>(
     isJumpHeld: false,
     isRiseCut: false,
     isCarrying: false,
+    isReading: false,
     isSeated: false,
     seatedAtTick: null,
     ticksSinceStruck: null,

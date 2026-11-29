@@ -403,7 +403,7 @@ function createSimHoldingAirplane(): Sim {
   const sim = new Sim({ features, start: { seed: 1, level: 3 } });
   giveItem(sim, PAPER_ITEM_ID);
   walkTo(sim, getLetters(sim)[0]!.position.x);
-  // Read the letter, which puts the paper in the stick man's hand, put it away, fold.
+  // Read the letter, put it away, which selects the paper the stick man holds already, fold.
   for (const command of [INTERACT, INTERACT, USE_ITEM]) {
     sim.step([command]);
   }
