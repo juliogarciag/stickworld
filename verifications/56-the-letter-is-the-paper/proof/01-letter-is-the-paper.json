@@ -1,12 +1,12 @@
 {
   "airplane": {
     "reading": {
-      "tick": 488,
+      "tick": 489,
       "dt": 0.016666666666666666,
       "level": 3,
       "stickMan": {
         "feet": {
-          "x": 3.5399999999999983,
+          "x": 3.5033333333333316,
           "y": 0
         },
         "facing": 1,
@@ -136,12 +136,12 @@
       ]
     },
     "putAway": {
-      "tick": 497,
+      "tick": 500,
       "dt": 0.016666666666666666,
       "level": 3,
       "stickMan": {
         "feet": {
-          "x": 3.5399999999999983,
+          "x": 3.5033333333333316,
           "y": 0
         },
         "facing": 1,
@@ -160,7 +160,7 @@
           "slot": 1,
           "itemDefId": 200,
           "isSelected": true,
-          "arrivedFor": 0.11666666666666667,
+          "arrivedFor": 0.15,
           "onPage": {
             "x": 1200,
             "y": 32,
@@ -179,7 +179,7 @@
           "signOff": "— your letter"
         },
         "recipeDefId": 400,
-        "putAwayFor": 0.11666666666666667,
+        "putAwayFor": 0.15,
         "gave": {
           "itemDefId": 200,
           "slot": 1
@@ -277,12 +277,12 @@
       ]
     },
     "after": {
-      "tick": 599,
+      "tick": 603,
       "dt": 0.016666666666666666,
       "level": 3,
       "stickMan": {
         "feet": {
-          "x": 3.5399999999999983,
+          "x": 3.5033333333333316,
           "y": 0
         },
         "facing": 1,
@@ -301,7 +301,7 @@
           "slot": 1,
           "itemDefId": 200,
           "isSelected": true,
-          "arrivedFor": 1.8166666666666667,
+          "arrivedFor": 1.8666666666666667,
           "onPage": {
             "x": 1200,
             "y": 32,
@@ -320,7 +320,7 @@
           "signOff": "— your letter"
         },
         "recipeDefId": 400,
-        "putAwayFor": 1.8166666666666667,
+        "putAwayFor": 1.8666666666666667,
         "gave": {
           "itemDefId": 200,
           "slot": 1
@@ -418,12 +418,12 @@
       ]
     },
     "crafted": {
-      "tick": 606,
+      "tick": 612,
       "dt": 0.016666666666666666,
       "level": 3,
       "stickMan": {
         "feet": {
-          "x": 3.5399999999999983,
+          "x": 3.5033333333333316,
           "y": 0
         },
         "facing": 1,
@@ -442,7 +442,7 @@
           "slot": 1,
           "itemDefId": 201,
           "isSelected": true,
-          "arrivedFor": 1.9333333333333333,
+          "arrivedFor": 2.0166666666666666,
           "onPage": {
             "x": 1200,
             "y": 32,
@@ -461,7 +461,7 @@
           "signOff": "— your letter"
         },
         "recipeDefId": 400,
-        "putAwayFor": 1.9333333333333333,
+        "putAwayFor": 2.0166666666666666,
         "gave": {
           "itemDefId": 200,
           "slot": 1
@@ -558,12 +558,12 @@
   },
   "spear": {
     "reading": {
-      "tick": 529,
+      "tick": 532,
       "dt": 0.016666666666666666,
       "level": 900,
       "stickMan": {
         "feet": {
-          "x": 4.970000000000009,
+          "x": 4.933333333333342,
           "y": 0
         },
         "facing": 1,
@@ -599,7 +599,7 @@
             "y": 0
           },
           "isBeingRead": true,
-          "readFor": 1.65,
+          "readFor": 1.6666666666666667,
           "words": {
             "greeting": "Dear stick man,",
             "fact": "Rolled tight, paper has a point.",
@@ -693,12 +693,12 @@
       ]
     },
     "putAway": {
-      "tick": 539,
+      "tick": 543,
       "dt": 0.016666666666666666,
       "level": 900,
       "stickMan": {
         "feet": {
-          "x": 4.970000000000009,
+          "x": 4.933333333333342,
           "y": 0
         },
         "facing": 1,
@@ -717,7 +717,7 @@
           "slot": 1,
           "itemDefId": 200,
           "isSelected": true,
-          "arrivedFor": 0.11666666666666667,
+          "arrivedFor": 0.13333333333333333,
           "onPage": {
             "x": 1200,
             "y": 32,
@@ -736,7 +736,7 @@
           "signOff": "— your letter"
         },
         "recipeDefId": 401,
-        "putAwayFor": 0.11666666666666667,
+        "putAwayFor": 0.13333333333333333,
         "gave": {
           "itemDefId": 200,
           "slot": 1
@@ -834,12 +834,12 @@
       ]
     },
     "after": {
-      "tick": 642,
+      "tick": 647,
       "dt": 0.016666666666666666,
       "level": 900,
       "stickMan": {
         "feet": {
-          "x": 4.970000000000009,
+          "x": 4.933333333333342,
           "y": 0
         },
         "facing": 1,
@@ -858,7 +858,7 @@
           "slot": 1,
           "itemDefId": 200,
           "isSelected": true,
-          "arrivedFor": 1.8333333333333333,
+          "arrivedFor": 1.8666666666666667,
           "onPage": {
             "x": 1200,
             "y": 32,
@@ -877,7 +877,7 @@
           "signOff": "— your letter"
         },
         "recipeDefId": 401,
-        "putAwayFor": 1.8333333333333333,
+        "putAwayFor": 1.8666666666666667,
         "gave": {
           "itemDefId": 200,
           "slot": 1
@@ -975,12 +975,12 @@
       ]
     },
     "crafted": {
-      "tick": 650,
+      "tick": 657,
       "dt": 0.016666666666666666,
       "level": 900,
       "stickMan": {
         "feet": {
-          "x": 4.970000000000009,
+          "x": 4.933333333333342,
           "y": 0
         },
         "facing": 1,
@@ -999,7 +999,7 @@
           "slot": 1,
           "itemDefId": 202,
           "isSelected": true,
-          "arrivedFor": 1.9666666666666666,
+          "arrivedFor": 2.033333333333333,
           "onPage": {
             "x": 1200,
             "y": 32,
@@ -1018,7 +1018,7 @@
           "signOff": "— your letter"
         },
         "recipeDefId": 401,
-        "putAwayFor": 1.9666666666666666,
+        "putAwayFor": 2.033333333333333,
         "gave": {
           "itemDefId": 200,
           "slot": 1
@@ -1131,12 +1131,12 @@
     {
       "name": "airplane: the sim counts how long the letter has been read, which the drawing loops by",
       "pass": true,
-      "details": "0.12 s, then 1.63 s"
+      "details": "0.13 s, then 1.63 s"
     },
     {
       "name": "airplane: put away with the key, the letter is the paper in the selected slot at once",
       "pass": true,
-      "details": "slot holds 200 0.117 s after"
+      "details": "slot holds 200 0.150 s after"
     },
     {
       "name": "airplane: it has taught its recipe, and the key that uses the paper answers before the sheet has landed",
@@ -1146,7 +1146,7 @@
     {
       "name": "airplane: the slot knows the paper has just arrived, on the tick the letter was put away",
       "pass": true,
-      "details": "arrived 0.117 s ago"
+      "details": "arrived 0.150 s ago"
     },
     {
       "name": "airplane: afterwards the paper is still in the slot, and the key folds or rolls it",
@@ -1171,12 +1171,12 @@
     {
       "name": "spear: the sim counts how long the letter has been read, which the drawing loops by",
       "pass": true,
-      "details": "0.12 s, then 1.65 s"
+      "details": "0.13 s, then 1.67 s"
     },
     {
       "name": "spear: put away with the key, the letter is the paper in the selected slot at once",
       "pass": true,
-      "details": "slot holds 200 0.117 s after"
+      "details": "slot holds 200 0.133 s after"
     },
     {
       "name": "spear: it has taught its recipe, and the key that uses the paper answers before the sheet has landed",
@@ -1186,7 +1186,7 @@
     {
       "name": "spear: the slot knows the paper has just arrived, on the tick the letter was put away",
       "pass": true,
-      "details": "arrived 0.117 s ago"
+      "details": "arrived 0.133 s ago"
     },
     {
       "name": "spear: afterwards the paper is still in the slot, and the key folds or rolls it",
@@ -1201,7 +1201,7 @@
     {
       "name": "a press of the use key while the sheet is still folding makes the airplane then and there",
       "pass": true,
-      "details": "airplane in the slot 0.200 s after the letter was put away"
+      "details": "airplane in the slot 0.217 s after the letter was put away"
     },
     {
       "name": "walking out of reach puts the letter away, and it is the paper in the slot",

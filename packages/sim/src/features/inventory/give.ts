@@ -7,7 +7,7 @@ import { inventorySlice } from './state';
  * holds it afterwards. An item the stick man already holds is not given twice; with
  * every slot taken, or for an id that is not an item's, nothing changes.
  * For the features whose rules hand out items (a letter, a recipe). The slot remembers the tick
- * the item arrived on, which is how the HUD marks the slot for a moment (`getItemSlots`).
+ * the item arrived on, which is how the HUD marks the slot for a moment (`getItemArrivals`).
  */
 export function giveItem(sim: Sim, itemDefId: number): boolean {
   if (!isItemDefId(itemDefId)) {

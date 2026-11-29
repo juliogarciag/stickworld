@@ -10,7 +10,7 @@
     },
     {
       "file": "airplane-drawing-3-made.png",
-      "at": 2.4166666666666665
+      "at": 2.4
     },
     {
       "file": "airplane-put-away-1-first-fold.png",
@@ -34,7 +34,7 @@
     },
     {
       "file": "airplane-put-away-6-landed-ticks.png",
-      "at": 0.7333333333333333
+      "at": 0.75
     },
     {
       "file": "airplane-put-away-7-after.png",
@@ -66,7 +66,7 @@
     },
     {
       "file": "spear-put-away-4-flying.png",
-      "at": 0.3833333333333333
+      "at": 0.4
     },
     {
       "file": "spear-put-away-5-almost-there.png",
@@ -79,6 +79,22 @@
     {
       "file": "spear-put-away-7-after.png",
       "at": 1.4
+    },
+    {
+      "file": "gives-nothing-1-first-fold.png",
+      "at": 0.08333333333333333
+    },
+    {
+      "file": "gives-nothing-2-folded-twice.png",
+      "at": 0.3
+    },
+    {
+      "file": "gives-nothing-3-rubbed-out.png",
+      "at": 0.4
+    },
+    {
+      "file": "gives-nothing-4-after.png",
+      "at": 0.9
     }
   ],
   "results": [
@@ -103,7 +119,7 @@
     {
       "name": "airplane: stills of the letter put away, each taken at its moment of the sim",
       "pass": true,
-      "details": "0.08 s, 0.17 s, 0.23 s, 0.38 s, 0.48 s, 0.73 s, 1.40 s"
+      "details": "0.08 s, 0.17 s, 0.23 s, 0.38 s, 0.48 s, 0.75 s, 1.40 s"
     },
     {
       "name": "airplane: no page errors",
@@ -131,10 +147,24 @@
     {
       "name": "spear: stills of the letter put away, each taken at its moment of the sim",
       "pass": true,
-      "details": "0.08 s, 0.17 s, 0.23 s, 0.38 s, 0.48 s, 0.73 s, 1.40 s"
+      "details": "0.08 s, 0.17 s, 0.23 s, 0.40 s, 0.48 s, 0.73 s, 1.40 s"
     },
     {
       "name": "spear: no page errors",
+      "pass": true,
+      "details": ""
+    },
+    {
+      "name": "dev server up, started by this run",
+      "pass": true
+    },
+    {
+      "name": "gives nothing: stills of the letter folded and rubbed out where it is, each taken at its moment of the sim",
+      "pass": true,
+      "details": "0.08 s, 0.30 s, 0.40 s, 0.90 s"
+    },
+    {
+      "name": "gives nothing: no page errors",
       "pass": true,
       "details": ""
     }

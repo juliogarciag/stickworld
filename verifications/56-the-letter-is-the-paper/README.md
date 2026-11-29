@@ -23,7 +23,7 @@ The `before-*.png` screenshots were taken once, by `node capture-letters.mjs bef
 
 | Script | What it proves | Proof |
 |---|---|---|
-| `01-letter-is-the-paper.mjs` | The rules above, read from `window.__game` while the game is played with the keys (21 checks) | `proof/01-letter-is-the-paper.txt`, `.json`, `use-during-put-away.png`, `gives-nothing-rubbed-out.png`, `gives-nothing-after.png` |
+| `01-letter-is-the-paper.mjs` | The rules above, read from `window.__game` while the game is played with the keys (21 checks) | `proof/01-letter-is-the-paper.txt`, `.json`, `use-during-put-away.png` |
 | `02-stills-and-recording.mjs` | How it looks. The stills are taken with the page's clock held and stepped a frame at a time, and each is checked to be of the moment of the sim its name says (12 checks) | `proof/<letter>-drawing-{1-sheet,2-half-made,3-made}.png`, `proof/<letter>-put-away-{1..7}-*.png`, `proof/<letter>-letter-put-away.webm` |
 | `capture-letters.mjs` | Both letters held up, before the change | `proof/before-airplane-letter.png`, `proof/before-spear-letter.png`, `proof/capture-letters-before.txt` |
 

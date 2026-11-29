@@ -58,24 +58,7 @@ for (const [name, level] of [
     const { page } = game;
     await loadLevel(page, level);
     await walkToLetter(page);
-    await page.clock.install();
-    await page.clock.pauseAt(new Date(Date.now() + 1000));
-    const stepUntil = async (read, goal) => {
-      for (let frame = 0; frame < 600; frame += 1) {
-        const value = await page.evaluate(read);
-        if (value !== null && value >= goal) {
-          return value;
-        }
-        await page.clock.runFor(FRAME_MS);
-      }
-      throw new Error(`the sim never got to ${goal}`);
-    };
-    const takeStill = async (moment, value) => {
-      const file = `${name}-${moment}.png`;
-      await page.screenshot({ path: path.join(PROOF, file) });
-      report.stills.push({ file, at: value });
-      return file;
-    };
+    const { stepUntil, takeStill } = await holdClock(page, name);
 
     await pressInteract(page);
     const readFor = () => window.__game.getLetters()[0]?.readFor ?? null;
@@ -122,6 +105,82 @@ for (const [name, level] of [
   }
 }
 
+// ---- A letter that gives nothing, to the stick man that holds the paper already: folded the
+// same, and rubbed out where it is, with no flight and no ticks at the slot.
+{
+  let game;
+  try {
+    game = await openGame(PORT, results);
+    const { page } = game;
+    await loadLevel(page, CLUB_YARD);
+    await page.evaluate(() => {
+      const api = window.__game;
+      const snapshot = api.takeSnapshot();
+      snapshot.slices.inventory.slots = [api.defs.find((def) => def.name === 'paper').id];
+      api.loadSnapshot(snapshot);
+    });
+    await walkToLetter(page);
+    const { stepUntil, takeStill } = await holdClock(page, 'gives-nothing');
+    await pressInteract(page);
+    await stepUntil(() => window.__game.getLetters()[0]?.readFor ?? null, 0.3);
+    await pressInteract(page);
+    const putAwayFor = () => window.__game.getLetterPutAway()?.putAwayFor ?? null;
+    const moments = [];
+    for (const [moment, seconds] of [
+      ['1-first-fold', 0.07],
+      ['2-folded-twice', 0.29],
+      ['3-rubbed-out', 0.39],
+      ['4-after', 0.9],
+    ]) {
+      const at = await stepUntil(putAwayFor, seconds);
+      moments.push({ file: await takeStill(moment, at), goal: seconds, at });
+    }
+    const gave = await page.evaluate(() => window.__game.getLetterPutAway().gave);
+    results.push(
+      check(
+        'gives nothing: stills of the letter folded and rubbed out where it is, each taken at its moment of the sim',
+        gave === null && moments.every((moment) => moment.at - moment.goal < 0.05),
+        moments.map((moment) => `${moment.at.toFixed(2)} s`).join(', '),
+      ),
+    );
+    results.push(
+      check('gives nothing: no page errors', game.pageErrors.length === 0, game.pageErrors.join(' | ')),
+    );
+  } catch (error) {
+    results.push(check(`gives nothing: stills completed (${error.message})`, false));
+  } finally {
+    await game?.close();
+  }
+}
+
 report.results = results;
 writeProof('02-stills-and-recording.json', report);
 process.exit(summarize(results) ? 0 : 1);
+
+// ---- Helpers ----
+
+/**
+ * Holds the page's clock, and gives back how to step it a frame at a time until the sim has got
+ * somewhere, and how to take a still named after `name` and a moment.
+ */
+async function holdClock(page, name) {
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  const stepUntil = async (read, goal) => {
+    for (let frame = 0; frame < 600; frame += 1) {
+      const value = await page.evaluate(read);
+      if (value !== null && value >= goal) {
+        return value;
+      }
+      await page.clock.runFor(FRAME_MS);
+    }
+    throw new Error(`the sim never got to ${goal}`);
+  };
+  const takeStill = async (moment, value) => {
+    const file = `${name}-${moment}.png`;
+    await page.screenshot({ path: path.join(PROOF, file) });
+    report.stills.push({ file, at: value });
+    return file;
+  };
+  return { stepUntil, takeStill };
+}

@@ -185,13 +185,10 @@ try {
   await page.waitForFunction(() => window.__game.getLetters()[0]?.isBeingRead === true);
   const holding = await readGame(page);
   await pressInteract(page);
-  await page.waitForFunction(() => window.__game.getLetterPutAway()?.putAwayFor >= 0.38, null, {
+  await page.waitForFunction(() => window.__game.getLetterPutAway() !== undefined, null, {
     polling: 'raf',
   });
-  await page.screenshot({ path: path.join(PROOF, 'gives-nothing-rubbed-out.png') });
   const nothing = await readGame(page);
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: path.join(PROOF, 'gives-nothing-after.png') });
   results.push(
     check(
       'the letter gives nothing to the stick man that holds the paper already: no arrival in the slot, and the paper is for the spear',
