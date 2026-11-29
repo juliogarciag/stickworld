@@ -1,0 +1,20 @@
+PASS  the stick man has two slots, both empty and none selected at the start  ([[null,false],[null,false]])
+PASS  the slots are side by side in the top right corner, slot 1 to the left of slot 2, inside the page  (slot 1 at x 1136, slot 2 at x 1200)
+PASS  the airplane folded from the first letter’s paper is in slot 1, in its hand  (["paper airplane",null])
+PASS  K offers to read the spear’s letter
+PASS  reading the spear’s letter keeps the airplane: the paper goes into slot 2, in its hand  (["paper airplane","paper"])
+PASS  and teaches the spear  (["paper airplane","spear"])
+PASS  the next prompt is the roll, and there is nothing to switch: it holds an airplane already  (J: craft spear, L: false)
+PASS  rolled, the airplane and the spear are both held, the spear in its hand  (["paper airplane","spear"])
+PASS  J thrusts the spear  (thrust)
+PASS  the 1 key takes the airplane in its hand, and J would set it down  (paper airplane, J: place)
+PASS  pressing the selected slot’s key again changes nothing: there is no empty hand
+PASS  the 2 key takes the spear in its hand again  (spear, J: thrust)
+PASS  nothing was lost on the way: both are still held, and no sheet lies about or falls
+PASS  the level starts again with both still held, and the airplane, needed first, in its hand  (["paper airplane","spear"], in hand: paper airplane)
+PASS  no letter lies there to be read twice, and no sheet waits where the spear’s letter was  (letters 0, sheets 0)
+PASS  J sets the airplane down, its slot is empty, and the spear is in its hand without a key pressed  ([null,"spear"], in hand: spear)
+PASS  the key of the empty slot selects nothing
+PASS  no page errors
+
+ALL 18 CHECKS PASSED

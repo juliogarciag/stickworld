@@ -1,0 +1,345 @@
+{
+  "atStart": {
+    "tick": 18,
+    "slots": [
+      {
+        "slot": 1,
+        "item": null,
+        "isSelected": false,
+        "onPage": {
+          "x": 1136,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      },
+      {
+        "slot": 2,
+        "item": null,
+        "isSelected": false,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "wouldMake": null,
+    "knownRecipes": [],
+    "interaction": null,
+    "letters": [
+      "paper airplane",
+      "spear"
+    ],
+    "spareItems": 0,
+    "stickMan": {
+      "action": "standing",
+      "x": 2
+    },
+    "airplaneInWorld": null
+  },
+  "holdingAirplane": {
+    "tick": 68,
+    "slots": [
+      {
+        "slot": 1,
+        "item": "paper airplane",
+        "isSelected": true,
+        "onPage": {
+          "x": 1136,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      },
+      {
+        "slot": 2,
+        "item": null,
+        "isSelected": false,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "itemUse": "place",
+    "canSwitchItemUse": false,
+    "wouldMake": null,
+    "knownRecipes": [
+      "paper airplane"
+    ],
+    "interaction": null,
+    "letters": [
+      "spear"
+    ],
+    "spareItems": 0,
+    "stickMan": {
+      "action": "standing",
+      "x": 22.3
+    },
+    "airplaneInWorld": null
+  },
+  "reading": {
+    "tick": 120,
+    "slots": [
+      {
+        "slot": 1,
+        "item": "paper airplane",
+        "isSelected": false,
+        "onPage": {
+          "x": 1136,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      },
+      {
+        "slot": 2,
+        "item": "paper",
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "wouldMake": "spear",
+    "knownRecipes": [
+      "paper airplane",
+      "spear"
+    ],
+    "interaction": "putLetterAway",
+    "letters": [
+      "spear"
+    ],
+    "spareItems": 0,
+    "stickMan": {
+      "action": "standing",
+      "x": 43.8
+    },
+    "airplaneInWorld": null
+  },
+  "both": {
+    "tick": 169,
+    "slots": [
+      {
+        "slot": 1,
+        "item": "paper airplane",
+        "isSelected": false,
+        "onPage": {
+          "x": 1136,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      },
+      {
+        "slot": 2,
+        "item": "spear",
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "itemUse": "thrust",
+    "canSwitchItemUse": false,
+    "wouldMake": null,
+    "knownRecipes": [
+      "paper airplane",
+      "spear"
+    ],
+    "interaction": null,
+    "letters": [],
+    "spareItems": 0,
+    "stickMan": {
+      "action": "standing",
+      "x": 43.8
+    },
+    "airplaneInWorld": null
+  },
+  "retry": {
+    "tick": 816,
+    "slots": [
+      {
+        "slot": 1,
+        "item": "paper airplane",
+        "isSelected": true,
+        "onPage": {
+          "x": 1136,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      },
+      {
+        "slot": 2,
+        "item": "spear",
+        "isSelected": false,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "itemUse": "place",
+    "canSwitchItemUse": false,
+    "wouldMake": null,
+    "knownRecipes": [
+      "paper airplane",
+      "spear"
+    ],
+    "interaction": null,
+    "letters": [],
+    "spareItems": 0,
+    "stickMan": {
+      "action": "standing",
+      "x": 2
+    },
+    "airplaneInWorld": null
+  },
+  "setDown": {
+    "tick": 850,
+    "slots": [
+      {
+        "slot": 1,
+        "item": null,
+        "isSelected": false,
+        "onPage": {
+          "x": 1136,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      },
+      {
+        "slot": 2,
+        "item": "spear",
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "itemUse": "thrust",
+    "canSwitchItemUse": false,
+    "wouldMake": null,
+    "knownRecipes": [
+      "paper airplane",
+      "spear"
+    ],
+    "interaction": "lift",
+    "letters": [],
+    "spareItems": 0,
+    "stickMan": {
+      "action": "standing",
+      "x": 2
+    },
+    "airplaneInWorld": "resting"
+  },
+  "results": [
+    {
+      "name": "the stick man has two slots, both empty and none selected at the start",
+      "pass": true,
+      "details": "[[null,false],[null,false]]"
+    },
+    {
+      "name": "the slots are side by side in the top right corner, slot 1 to the left of slot 2, inside the page",
+      "pass": true,
+      "details": "slot 1 at x 1136, slot 2 at x 1200"
+    },
+    {
+      "name": "the airplane folded from the first letter’s paper is in slot 1, in its hand",
+      "pass": true,
+      "details": "[\"paper airplane\",null]"
+    },
+    {
+      "name": "K offers to read the spear’s letter",
+      "pass": true
+    },
+    {
+      "name": "reading the spear’s letter keeps the airplane: the paper goes into slot 2, in its hand",
+      "pass": true,
+      "details": "[\"paper airplane\",\"paper\"]"
+    },
+    {
+      "name": "and teaches the spear",
+      "pass": true,
+      "details": "[\"paper airplane\",\"spear\"]"
+    },
+    {
+      "name": "the next prompt is the roll, and there is nothing to switch: it holds an airplane already",
+      "pass": true,
+      "details": "J: craft spear, L: false"
+    },
+    {
+      "name": "rolled, the airplane and the spear are both held, the spear in its hand",
+      "pass": true,
+      "details": "[\"paper airplane\",\"spear\"]"
+    },
+    {
+      "name": "J thrusts the spear",
+      "pass": true,
+      "details": "thrust"
+    },
+    {
+      "name": "the 1 key takes the airplane in its hand, and J would set it down",
+      "pass": true,
+      "details": "paper airplane, J: place"
+    },
+    {
+      "name": "pressing the selected slot’s key again changes nothing: there is no empty hand",
+      "pass": true
+    },
+    {
+      "name": "the 2 key takes the spear in its hand again",
+      "pass": true,
+      "details": "spear, J: thrust"
+    },
+    {
+      "name": "nothing was lost on the way: both are still held, and no sheet lies about or falls",
+      "pass": true
+    },
+    {
+      "name": "the level starts again with both still held, and the airplane, needed first, in its hand",
+      "pass": true,
+      "details": "[\"paper airplane\",\"spear\"], in hand: paper airplane"
+    },
+    {
+      "name": "no letter lies there to be read twice, and no sheet waits where the spear’s letter was",
+      "pass": true,
+      "details": "letters 0, sheets 0"
+    },
+    {
+      "name": "J sets the airplane down, its slot is empty, and the spear is in its hand without a key pressed",
+      "pass": true,
+      "details": "[null,\"spear\"], in hand: spear"
+    },
+    {
+      "name": "the key of the empty slot selects nothing",
+      "pass": true
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "details": ""
+    }
+  ]
+}
