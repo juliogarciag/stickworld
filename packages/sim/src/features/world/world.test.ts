@@ -4,9 +4,10 @@ import type { Command } from '../../core/commands';
 import { Sim } from '../../core/sim';
 import { hashSnapshot } from '../../core/snapshot';
 import { features } from '..';
+import { putNewAirplaneOverHead } from '../airplane';
 import { getAirplane } from '../airplane/view';
 import { getFlag } from '../flag/view';
-import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID } from '../inventory/defs';
+import { PAPER_ITEM_ID } from '../inventory/defs';
 import { giveItem } from '../inventory/give';
 import { getItemSlots } from '../inventory/view';
 import { getItemUse } from '../item/view';
@@ -15,19 +16,29 @@ import { getStickMan } from '../player/view';
 import { getInteraction } from './view';
 
 describe("'world/interact' and 'item/use'", () => {
-  it('do one thing a press: next to both the airplane and the letter, a press lifts the airplane and the letter stays unread', () => {
+  it('do one thing a press: next to both the airplane and the letter, a press puts the airplane down, the next reads the letter, the next puts it away, and only then is the airplane lifted', () => {
     const sim = new Sim({ features, start: { seed: 1, level: 3 } });
     // In play the stick man cannot have an airplane before it has read the letter, so this one is
-    // handed to it.
-    giveItem(sim, AIRPLANE_ITEM_ID);
+    // put over its head.
+    putNewAirplaneOverHead(sim);
     walkTo(sim, getLetters(sim)[0]!.position.x - 0.4);
-    sim.step([SELECT_SLOT_1]);
-    sim.step([USE_ITEM]);
+    // What is in its hands comes before what lies next to it.
+    expect(getInteraction(sim)).toBe('putDown');
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)!.state).toBe('resting');
+    expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: false });
+    // Of what lies next to it, the letter comes before the airplane it has just put down.
+    expect(getInteraction(sim)).toBe('read');
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)!.state).toBe('resting');
+    expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: true });
+    expect(getInteraction(sim)).toBe('putLetterAway');
+    sim.step([INTERACT]);
+    expect(getLetters(sim)).toEqual([]);
     expect(getAirplane(sim)!.state).toBe('resting');
     expect(getInteraction(sim)).toBe('lift');
     sim.step([INTERACT]);
     expect(getAirplane(sim)!.state).toBe('carried');
-    expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: false });
     expect(getInteraction(sim)).toBe('putDown');
   });
 

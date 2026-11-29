@@ -10,7 +10,7 @@ import { AIRPLANE } from '../airplane/defs';
 import { getAirplane } from '../airplane/view';
 import { flagDef } from '../flag/defs';
 import { getFlag } from '../flag/view';
-import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID } from '../inventory/defs';
+import { PAPER_ITEM_ID, SPEAR_ITEM_ID } from '../inventory/defs';
 import { giveItem } from '../inventory/give';
 import { getItemSlots } from '../inventory/view';
 import { getItemUse } from '../item/view';
@@ -322,16 +322,18 @@ function makeBoxAhead(sim: Sim, box: { distance: number; height: number }): Box 
   return { left: x + box.distance, right: x + box.distance + 0.8, top: y - box.height, bottom: y };
 }
 
-/** In the airplane yard with the airplane folded, put down and lifted over the stick man's head. */
+/**
+ * In the airplane yard with the letter read and its paper folded into the airplane, which is over
+ * the stick man's head from the fold on.
+ */
 function createSimCarryingAirplane(): Sim {
   const sim = createSimOn(3);
-  giveItem(sim, PAPER_ITEM_ID);
   walkUntil(sim, () => getInteraction(sim) === 'read');
   sim.step([STOP]);
-  for (const command of [INTERACT, INTERACT, USE_ITEM, USE_ITEM, INTERACT]) {
+  for (const command of [INTERACT, INTERACT, USE_ITEM]) {
     sim.step([command]);
   }
-  expect(getItemSlots(sim)[0]!.itemDefId).not.toBe(AIRPLANE_ITEM_ID);
   expect(getAirplane(sim)!.state).toBe('carried');
+  expect(getStickMan(sim).isCarrying).toBe(true);
   return sim;
 }

@@ -234,10 +234,11 @@ function createSimSeatedInAirplane(): SimHandle {
     sim.step([{ type: 'player/walk', direction: 0 }]);
   };
   walkTo(getLetters(sim)[0]!.position.x);
-  // Read the letter, put it away, select the paper, open the recipes, fold, set down, lift.
-  for (const command of [interact, interact, useItem, useItem, interact]) {
+  // Read the letter, put it away, fold the paper: the airplane is over the stick man's head.
+  for (const command of [interact, interact, useItem]) {
     sim.step([command]);
   }
+  expect(getAirplane(sim)?.state).toBe('carried');
   // Carried to where putting it down leaves it on the edge with its nose out, then put down and
   // boarded.
   const edge = getLevelById(3).floor[0]!.end.x;

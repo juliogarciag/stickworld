@@ -1,0 +1,5 @@
+PASS  dev server up, started by this run
+PASS  before: the fold left the airplane in a slot, none in the world, and J would set it down  ({"slots":[{"slot":1,"itemDefId":201,"isSelected":true,"isKeyShown":false},{"slot":2,"itemDefId":null,"isSelected":false,"isKeyShown":false}],"itemUse":"place"})
+PASS  before: set down with J and lifted with K, the airplane was overhead and its slot empty  ([{"slot":1,"itemDefId":null,"isSelected":false,"isKeyShown":false},{"slot":2,"itemDefId":null,"isSelected":false,"isKeyShown":false}])
+
+ALL 3 CHECKS PASSED

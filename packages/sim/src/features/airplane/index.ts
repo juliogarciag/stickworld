@@ -134,22 +134,35 @@ export function isReadyToBoard(sim: Sim): boolean {
 }
 
 /**
- * What interacting does with the airplane, for `features/world`: put it down while the stick man
- * carries it, board it where it sits on an edge, or lift it anywhere else the stick man stands next
- * to it (ADR 0003).
+ * What interacting does with the airplane the stick man carries, for `features/world`: it is put
+ * down in front of the stick man. An answer of its own, since what is in the stick man's hands
+ * comes before everything that lies next to it, and the airplane on the floor after it
+ * (`getAirplaneInteraction`).
+ */
+export function getCarriedAirplaneInteraction(sim: Sim) {
+  const airplane = sim.getStateOf(airplaneSlice);
+  const canPutDown = airplane.isInWorld && airplane.isCarried && getPlayerBody(sim).isOnFloor;
+  if (!canPutDown) {
+    return undefined;
+  }
+  return { means: 'putDown' as const, perform: () => putDownInFront(sim) };
+}
+
+/**
+ * What interacting does with the airplane that lies next to the stick man, for `features/world`:
+ * board it where it sits on an edge, or lift it anywhere else (ADR 0003).
  */
 export function getAirplaneInteraction(sim: Sim) {
   const airplane = sim.getStateOf(airplaneSlice);
   const player = getPlayerBody(sim);
   const isMoving = airplane.isFalling || airplane.isFlying || airplane.isSliding;
-  const canInteract = airplane.isInWorld && !isMoving && player.isOnFloor;
-  if (!canInteract) {
-    return undefined;
-  }
-  if (airplane.isCarried) {
-    return { means: 'putDown' as const, perform: () => putDownInFront(sim) };
-  }
-  if (Math.abs(player.x - airplane.x) > AIRPLANE.reach) {
+  const isLyingWithinReach =
+    airplane.isInWorld &&
+    !airplane.isCarried &&
+    !isMoving &&
+    player.isOnFloor &&
+    Math.abs(player.x - airplane.x) <= AIRPLANE.reach;
+  if (!isLyingWithinReach) {
     return undefined;
   }
   if (isSittingOnEdge(sim)) {

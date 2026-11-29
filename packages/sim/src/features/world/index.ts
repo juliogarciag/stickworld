@@ -1,6 +1,6 @@
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
-import { getAirplaneInteraction } from '../airplane';
+import { getAirplaneInteraction, getCarriedAirplaneInteraction } from '../airplane';
 import { getLetterBeingRead, getLetterInteraction, getSpareItemInteraction } from '../letter';
 import { isFlagReached } from '../flag';
 import { isPlayerStruck } from '../player/body';
@@ -45,13 +45,17 @@ export function getInteractionNow(sim: Sim): Interaction | undefined {
 
 /**
  * Every interaction there is, most pressing first: the letter the stick man reads is put away, then
- * what it has in its hands comes before what lies next to it.
+ * what it has in its hands comes before what lies next to it, and of what lies next to it a letter
+ * and a sheet come before the airplane. So the stick man that puts the airplane down where a letter
+ * lies reads the letter with the next press, and lifts the airplane with the one after: it is not
+ * lifted again by the press that was meant for what it was put down to reach.
  */
 const ANSWERS = [
   getLetterBeingRead,
-  getAirplaneInteraction,
+  getCarriedAirplaneInteraction,
   getLetterInteraction,
   getSpareItemInteraction,
+  getAirplaneInteraction,
 ] as const;
 
 export type Interaction = NonNullable<ReturnType<(typeof ANSWERS)[number]>>;

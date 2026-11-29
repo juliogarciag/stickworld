@@ -5,6 +5,7 @@ import type { Command } from '../../core/commands';
 import { Sim } from '../../core/sim';
 import { hashSnapshot } from '../../core/snapshot';
 import { features } from '..';
+import { putNewAirplaneOverHead } from '../airplane';
 import { AIRPLANE } from '../airplane/defs';
 import { getAirplane } from '../airplane/view';
 import { teachRecipe } from '../crafting';
@@ -15,7 +16,7 @@ import { getPlayerBody, strikePlayerWith } from '../player/body';
 import { getStickMan } from '../player/view';
 import { getSpear } from '../spear/view';
 import { getInteraction } from '../world/view';
-import { AIRPLANE_ITEM_ID, ITEM_SLOT_COUNT, PAPER_ITEM_ID, SPEAR_ITEM_ID } from './defs';
+import { ITEM_SLOT_COUNT, PAPER_ITEM_ID, SPEAR_ITEM_ID } from './defs';
 import { giveItem } from './give';
 import { getHeldItem, getItemSlots } from './view';
 
@@ -43,13 +44,14 @@ describe('with both hands on the airplane over its head', () => {
     expect(getSpear(sim)).toMatchObject({ action: 'ready' });
   });
 
-  it('neither folds nor rolls the paper, nor switches what it would be made into: no key is offered and the presses do nothing', () => {
+  it('does not roll the paper, which is for the spear while there is an airplane: no key is offered and the presses do nothing', () => {
     const sim = createSimNextToAirplaneWith(PAPER_ITEM_ID);
     teachRecipe(sim, PAPER_AIRPLANE_RECIPE_ID);
     teachRecipe(sim, SPEAR_RECIPE_ID);
+    // There is one airplane at a time, so there is no fold to make, nor to switch to.
     expect(getItemUse(sim)).toBe('craft');
-    expect(canSwitchItemUse(sim)).toBe(true);
-    expect(getCrafting(sim)).toMatchObject({ canMake: SPEAR, couldMakeInstead: PAPER_AIRPLANE });
+    expect(canSwitchItemUse(sim)).toBe(false);
+    expect(getCrafting(sim)).toMatchObject({ canMake: SPEAR, couldMakeInstead: null });
     sim.step([INTERACT]);
     expect(getItemUse(sim)).toBeNull();
     expect(canSwitchItemUse(sim)).toBe(false);
@@ -60,23 +62,46 @@ describe('with both hands on the airplane over its head', () => {
     // Put down, the paper is what it was, and for what it was for.
     sim.step([INTERACT]);
     expect(getItemUse(sim)).toBe('craft');
-    expect(getCrafting(sim)).toMatchObject({ canMake: SPEAR, couldMakeInstead: PAPER_AIRPLANE });
+    expect(getCrafting(sim)).toMatchObject({ canMake: SPEAR, couldMakeInstead: null });
+    sim.step([USE_ITEM]);
+    expect(getItemSlots(sim)[0]).toMatchObject({ itemDefId: SPEAR_ITEM_ID, isSelected: true });
+  });
+
+  it('has no use for the paper while there is an airplane and the fold is all the stick man knows: the sheet waits in its slot, carried or not', () => {
+    const sim = createSimNextToAirplaneWith(PAPER_ITEM_ID);
+    teachRecipe(sim, PAPER_AIRPLANE_RECIPE_ID);
+    expect(getItemUse(sim)).toBeNull();
+    expect(getCrafting(sim)).toMatchObject({ canMake: null, couldMakeInstead: null });
+    sim.step([INTERACT]);
+    expect(getHeldItem(sim)).toEqual(PUT_AWAY);
+    expect(doesPressingChangeAnything(sim, [[USE_ITEM], [SWITCH_USE]])).toBe(false);
+    sim.step([INTERACT]);
+    expect(doesPressingChangeAnything(sim, [[USE_ITEM], [SWITCH_USE]])).toBe(false);
+    expect(getHeldItem(sim)).toEqual({ slot: 1, itemDefId: PAPER_ITEM_ID, isPutAway: false });
   });
 
   it("does nothing on 'inventory/select', for any slot: the selected slot stays the selected one", () => {
     const sim = createSimNextToAirplaneWith(SPEAR_ITEM_ID);
+    // A second item, so that there is another slot to choose: the paper, in its hand.
+    giveItem(sim, PAPER_ITEM_ID);
+    const slots = [
+      { slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: PAPER_ITEM_ID, isSelected: true },
+    ];
+    expect(getItemSlots(sim)).toEqual(slots);
     sim.step([INTERACT]);
     const presses = getItemSlots(sim).map((itemSlot): Command[] => [
       { type: 'inventory/select', slot: itemSlot.slot },
     ]);
     expect(doesPressingChangeAnything(sim, presses)).toBe(false);
     expect(getHeldItem(sim)).toEqual(PUT_AWAY);
-    expect(getItemSlots(sim)[0]).toEqual(SPEAR_SLOT);
-    // Hands free, the same key answers again.
+    expect(getItemSlots(sim)).toEqual(slots);
+    // Hands free, the same key answers again: it takes the other item in its hand.
     sim.step([INTERACT]);
+    expect(getHeldItem(sim)).toEqual({ slot: 2, itemDefId: PAPER_ITEM_ID, isPutAway: false });
     sim.step([SELECT_SLOT_1]);
-    expect(getItemSlots(sim)[0]!.isSelected).toBe(false);
-    expect(getHeldItem(sim)).toEqual(EMPTY_HAND);
+    expect(getItemSlots(sim)[0]).toEqual(SPEAR_SLOT);
+    expect(getHeldItem(sim)).toEqual(SPEAR_IN_HAND);
   });
 
   it('leaves the one key that puts the airplane down, and with it the selected item is in its hand again with no other press', () => {
@@ -90,17 +115,21 @@ describe('with both hands on the airplane over its head', () => {
     expect(getItemUse(sim)).toBe('thrust');
   });
 
-  it('keeps an empty hand empty: with no slot selected nothing is in its hand before, during or after', () => {
-    const sim = createSimNextToAirplaneWith(SPEAR_ITEM_ID);
-    sim.step([SELECT_SLOT_1]);
-    const nothingSelected = { ...SPEAR_SLOT, isSelected: false };
+  it('keeps an empty hand empty: with no item at all nothing is in its hand before, during or after', () => {
+    const sim = createSimNextToAirplaneWith(null);
+    const emptySlots = [
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ];
     expect(getHeldItem(sim)).toEqual(EMPTY_HAND);
     sim.step([INTERACT]);
+    expect(getStickMan(sim).isCarrying).toBe(true);
     expect(getHeldItem(sim)).toEqual(PUT_AWAY);
-    expect(getItemSlots(sim)[0]).toEqual(nothingSelected);
+    expect(getItemSlots(sim)).toEqual(emptySlots);
     sim.step([INTERACT]);
+    expect(getStickMan(sim).isCarrying).toBe(false);
     expect(getHeldItem(sim)).toEqual(EMPTY_HAND);
-    expect(getItemSlots(sim)[0]).toEqual(nothingSelected);
+    expect(getItemSlots(sim)).toEqual(emptySlots);
     expect(getSpear(sim)).toBeUndefined();
   });
 
@@ -203,7 +232,6 @@ const SPEAR_IN_HAND = { slot: 1, itemDefId: SPEAR_ITEM_ID, isPutAway: false };
 const EMPTY_HAND = { slot: null, itemDefId: null, isPutAway: false };
 const PUT_AWAY = { slot: null, itemDefId: null, isPutAway: true };
 const SPEAR = { defId: SPEAR_RECIPE_ID, name: 'spear' };
-const PAPER_AIRPLANE = { defId: PAPER_AIRPLANE_RECIPE_ID, name: 'paper airplane' };
 
 const EDGE = airplaneYard.floor[0]!.end.x;
 /**
@@ -214,19 +242,25 @@ const CLIMB_TICKS_THAT_CROSS = 28;
 
 /**
  * In the airplane yard, past its letter, with an airplane on the floor in front of the stick man,
- * within reach, and the item `itemDefId` in its hand: in the slot the airplane left, which is
- * still the selected one. The next interaction lifts the airplane.
+ * within reach, where it put it down, and the item `itemDefId` in its hand, in slot 1, or for null
+ * nothing in either slot. The next interaction lifts the airplane.
  */
-function createSimNextToAirplaneWith(itemDefId: number): Sim {
+function createSimNextToAirplaneWith(itemDefId: number | null): Sim {
   const sim = new Sim({ features, start: { seed: 1, level: airplaneYard.id } });
   // Out of reach of the letter, so that interacting is about the airplane alone.
   walkTo(sim, EDGE - 3);
-  giveItem(sim, AIRPLANE_ITEM_ID);
-  sim.step([SELECT_SLOT_1]);
-  sim.step([USE_ITEM]);
+  putNewAirplaneOverHead(sim);
+  expect(getAirplane(sim)!.state).toBe('carried');
+  sim.step([INTERACT]);
   expect(getAirplane(sim)!.state).toBe('resting');
-  expect(giveItem(sim, itemDefId)).toBe(true);
-  expect(getHeldItem(sim)).toEqual({ slot: 1, itemDefId, isPutAway: false });
+  if (itemDefId !== null) {
+    expect(giveItem(sim, itemDefId)).toBe(true);
+  }
+  expect(getHeldItem(sim)).toEqual({
+    slot: itemDefId === null ? null : 1,
+    itemDefId,
+    isPutAway: false,
+  });
   expect(getInteraction(sim)).toBe('lift');
   return sim;
 }
@@ -235,7 +269,7 @@ function createSimNextToAirplaneWith(itemDefId: number): Sim {
  * The same stick man, having carried the airplane to the edge, put it down there and boarded it:
  * seated in it on the first tick of its flight, the item `itemDefId` still in the selected slot.
  */
-function createSimSeatedWith(itemDefId: number): Sim {
+function createSimSeatedWith(itemDefId: number | null): Sim {
   const sim = createSimNextToAirplaneWith(itemDefId);
   sim.step([INTERACT]);
   walkTo(sim, EDGE - AIRPLANE.putDownAhead - 0.2);

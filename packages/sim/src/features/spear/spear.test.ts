@@ -6,13 +6,15 @@ import { createSim, restoreSim } from '../../core/create';
 import { Sim, type SimHandle } from '../../core/sim';
 import { features } from '..';
 import { hashSnapshot } from '../../core/snapshot';
+import { putNewAirplaneOverHead } from '../airplane';
+import { getAirplane } from '../airplane/view';
 import { SPEAR_RECIPE_ID } from '../crafting/defs';
 import { getCrafting } from '../crafting/view';
 import { clubEnemyDef } from '../enemy/clubEnemy/defs';
 import { ENEMY } from '../enemy/defs';
 import { getEnemies } from '../enemy/view';
 import { getFlag } from '../flag/view';
-import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID } from '../inventory/defs';
+import { PAPER_ITEM_ID, SPEAR_ITEM_ID } from '../inventory/defs';
 import { giveItem } from '../inventory/give';
 import { getItemSlots } from '../inventory/view';
 import { getItemUse } from '../item/view';
@@ -108,7 +110,7 @@ describe('a thrust', () => {
   });
 
   it('is not had sooner by putting the spear out of its hand and taking it up again: the drawing back runs on, and the point strikes nothing meanwhile', () => {
-    const sim = createSimWithSpearAndAirplane();
+    const sim = createSimWithSpearAndPaper();
     const tickOfFirstPress = sim.tick;
     sim.step([USE]);
     sim.step([SELECT_SECOND]);
@@ -124,25 +126,34 @@ describe('a thrust', () => {
     expect(sim.tick - tickOfFirstPress).toBe(THRUST_TICKS + RECOVER_TICKS);
   });
 
-  it('goes on where it had got to when the spear is back in its hand, by its key or because the other item was set down: the point strikes for what is left of the way out, and no sooner', () => {
-    const sim = createSimWithSpearAndAirplane();
+  it('is spent once the spear left its hand: back in its hand the thrust is where it had got to and costs the time it costs, but the point strikes nothing more, and the next thrust strikes', () => {
+    const sim = createSimWithSpearAndPaper();
     standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);
+    // The same thrust with the spear kept in its hand reaches the enemy.
+    const control = restoreSim(sim.takeSnapshot());
+    control.step([USE]);
+    stepFor(control, THRUST_TICKS);
+    expect(getEnemies(control)[0]!.torn).not.toBeNull();
     const tickOfPress = sim.tick;
     sim.step([USE]);
     sim.step([SELECT_SECOND]);
     expect(getSpear(sim)).toBeUndefined();
-    // Setting the airplane down leaves the spear in its hand again, in the middle of the thrust.
-    sim.step([USE]);
-    expect(getItemSlots(sim)[1]!.itemDefId).toBeNull();
+    // Taken up again by its key, the spear is in the middle of the thrust it left.
+    sim.step([SELECT_FIRST]);
     expect(getSpear(sim)!.action).toBe('thrusting');
     expect(getSpear(sim)!.progress).toBeCloseTo((sim.tick - tickOfPress) / THRUST_TICKS);
     stepUntil(sim, () => getSpear(sim)!.action === 'ready');
     expect(sim.tick - tickOfPress).toBe(THRUST_TICKS + RECOVER_TICKS);
+    expect(getEnemies(sim)[0]!.torn).toBeNull();
+    // The next thrust is a whole one again.
+    expect(getItemUse(sim)).toBe('thrust');
+    sim.step([USE]);
+    stepFor(sim, THRUST_TICKS);
     expect(getEnemies(sim)[0]!.torn).not.toBeNull();
   });
 
   it('strikes nothing while the spear is out of its hand', () => {
-    const sim = createSimWithSpearAndAirplane();
+    const sim = createSimWithSpearAndPaper();
     standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);
     sim.step([USE, SELECT_SECOND]);
     stepFor(sim, THRUST_TICKS + RECOVER_TICKS);
@@ -150,10 +161,11 @@ describe('a thrust', () => {
   });
 
   it('strikes nothing though the spear is taken up again at once, with the point still on its way out', () => {
-    const sim = createSimWithSpear();
+    const sim = createSimWithSpearAndPaper();
     standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);
     sim.step([USE]);
-    sim.step([SELECT_FIRST]);
+    sim.step([SELECT_SECOND]);
+    expect(getSpear(sim)).toBeUndefined();
     sim.step([SELECT_FIRST]);
     expect(getSpear(sim)!.action).toBe('thrusting');
     stepFor(sim, THRUST_TICKS + RECOVER_TICKS);
@@ -174,8 +186,7 @@ describe('a thrust', () => {
 
   it('is not made with both hands on an airplane over its head: no J is offered until the airplane is put down', () => {
     const sim = new Sim({ features, start: { seed: 1, level: clubYard.id } });
-    giveItem(sim, AIRPLANE_ITEM_ID);
-    sim.step([USE]);
+    putAirplaneDownInFront(sim);
     giveItem(sim, SPEAR_ITEM_ID);
     expect(getItemUse(sim)).toBe('thrust');
     sim.step([INTERACT]);
@@ -193,10 +204,8 @@ describe('a thrust', () => {
   it('strikes nothing more once the airplane is lifted in the middle of it, and is not had sooner by that: the time it costs runs on', () => {
     const sim = new Sim({ features, start: { seed: 1, level: clubYard.id } });
     standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);
-    // The airplane is on the floor in front of it, and the spear in the slot the airplane left.
-    giveItem(sim, AIRPLANE_ITEM_ID);
-    sim.step([SELECT_FIRST]);
-    sim.step([USE]);
+    // The airplane is on the floor in front of it, and the spear in its hand.
+    putAirplaneDownInFront(sim);
     giveItem(sim, SPEAR_ITEM_ID);
     const control = new Sim({ features, snapshot: sim.takeSnapshot() });
     // The same thrust with its hands left on the spear reaches the enemy.
@@ -226,9 +235,7 @@ describe('a thrust', () => {
   it('strikes nothing more though the airplane is put down again at once, with the point still on its way out', () => {
     const sim = new Sim({ features, start: { seed: 1, level: clubYard.id } });
     standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);
-    giveItem(sim, AIRPLANE_ITEM_ID);
-    sim.step([SELECT_FIRST]);
-    sim.step([USE]);
+    putAirplaneDownInFront(sim);
     giveItem(sim, SPEAR_ITEM_ID);
     sim.step([USE]);
     sim.step([INTERACT]);
@@ -521,18 +528,30 @@ function createSimWithSpear(): SimHandle {
 }
 
 /**
- * As `createSimWithSpear`, with a paper airplane in its other slot: the spear is still the item in
- * its hand, and the second slot's key puts it out of its hand.
+ * As `createSimWithSpear`, with a sheet of paper in its other slot, which has no use while it has
+ * the spear: the spear is still the item in its hand, and the second slot's key puts it out of its
+ * hand.
  */
-function createSimWithSpearAndAirplane(): SimHandle {
+function createSimWithSpearAndPaper(): SimHandle {
   const sim = createSimWithSpear();
-  giveItem(sim as Sim, AIRPLANE_ITEM_ID);
+  giveItem(sim as Sim, PAPER_ITEM_ID);
   giveItem(sim as Sim, SPEAR_ITEM_ID);
   expect(getItemSlots(sim)).toEqual([
     { slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true },
-    { slot: 2, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+    { slot: 2, itemDefId: PAPER_ITEM_ID, isSelected: false },
   ]);
   return sim;
+}
+
+/**
+ * A new airplane, which is over the stick man's head, is put down on the floor in front of it:
+ * the next interaction lifts it.
+ */
+function putAirplaneDownInFront(sim: Sim): void {
+  putNewAirplaneOverHead(sim);
+  sim.step([INTERACT]);
+  expect(getAirplane(sim)!.state).toBe('resting');
+  expect(getStickMan(sim).isCarrying).toBe(false);
 }
 
 /**
