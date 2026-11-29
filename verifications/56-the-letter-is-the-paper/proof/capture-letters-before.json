@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "name": "dev server up, started by this run",
+      "pass": true
+    },
+    {
+      "name": "the airplane letter held up, before",
+      "pass": true,
+      "details": "before-airplane-letter.png"
+    },
+    {
+      "name": "the spear letter held up, before",
+      "pass": true,
+      "details": "before-spear-letter.png"
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "details": ""
+    }
+  ]
+}

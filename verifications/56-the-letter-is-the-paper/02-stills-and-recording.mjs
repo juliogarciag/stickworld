@@ -1,0 +1,127 @@
+/* global window */
+/**
+ * How it looks, which cannot be asserted, only shown. For each letter: stills of the drawing at the
+ * three moments of its loop, stills of the half second in which the letter is put away (the two
+ * folds, the flight, the landing with the ticks around the slot, and after), and a screen
+ * recording of the whole of it at the speed it is played. The stills are taken with the page's
+ * clock held and stepped a frame at a time, so each is of the moment its name says; the checks
+ * here are that the sim was at that moment when the still was taken.
+ */
+import { renameSync } from 'node:fs';
+import path from 'node:path';
+import {
+  AIRPLANE_YARD,
+  CLUB_YARD,
+  loadLevel,
+  openGame,
+  pressInteract,
+  walkToLetter,
+} from './game.mjs';
+import { PROOF, check, summarize, writeProof } from './lib.mjs';
+
+const PORT = 5958;
+/** One frame of the page's clock, in milliseconds. */
+const FRAME_MS = 1000 / 60;
+const results = [];
+const report = { stills: [] };
+
+for (const [name, level] of [
+  ['airplane', AIRPLANE_YARD],
+  ['spear', CLUB_YARD],
+]) {
+  // ---- The recording: played with real time, as a person sees it.
+  let game;
+  try {
+    game = await openGame(PORT, results, { recordVideoDir: PROOF });
+    const { page } = game;
+    await loadLevel(page, level);
+    await walkToLetter(page);
+    await pressInteract(page);
+    await page.waitForTimeout(3600);
+    await pressInteract(page);
+    await page.waitForTimeout(1800);
+    const video = page.video();
+    await game.close();
+    game = undefined;
+    const file = `${name}-letter-put-away.webm`;
+    renameSync(await video.path(), path.join(PROOF, file));
+    results.push(check(`${name}: recording of the letter read and put away`, true, file));
+  } catch (error) {
+    results.push(check(`${name}: recording completed (${error.message})`, false));
+  } finally {
+    await game?.close();
+  }
+
+  // ---- The stills: the page's clock held, and stepped to each moment.
+  try {
+    game = await openGame(PORT, results);
+    const { page } = game;
+    await loadLevel(page, level);
+    await walkToLetter(page);
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now() + 1000));
+    const stepUntil = async (read, goal) => {
+      for (let frame = 0; frame < 600; frame += 1) {
+        const value = await page.evaluate(read);
+        if (value !== null && value >= goal) {
+          return value;
+        }
+        await page.clock.runFor(FRAME_MS);
+      }
+      throw new Error(`the sim never got to ${goal}`);
+    };
+    const takeStill = async (moment, value) => {
+      const file = `${name}-${moment}.png`;
+      await page.screenshot({ path: path.join(PROOF, file) });
+      report.stills.push({ file, at: value });
+      return file;
+    };
+
+    await pressInteract(page);
+    const readFor = () => window.__game.getLetters()[0]?.readFor ?? null;
+    const drawings = [];
+    for (const [moment, seconds] of [
+      ['drawing-1-sheet', 0.3],
+      ['drawing-2-half-made', 1.3],
+      ['drawing-3-made', 2.4],
+    ]) {
+      drawings.push(await takeStill(moment, await stepUntil(readFor, seconds)));
+    }
+    results.push(
+      check(`${name}: stills of the drawing at the three moments of its loop`, true, drawings.join(', ')),
+    );
+
+    await pressInteract(page);
+    const putAwayFor = () => window.__game.getLetterPutAway()?.putAwayFor ?? null;
+    const moments = [];
+    for (const [moment, seconds] of [
+      ['put-away-1-first-fold', 0.07],
+      ['put-away-2-folded-once', 0.16],
+      ['put-away-3-second-fold', 0.22],
+      ['put-away-4-flying', 0.38],
+      ['put-away-5-almost-there', 0.47],
+      ['put-away-6-landed-ticks', 0.72],
+      ['put-away-7-after', 1.4],
+    ]) {
+      const at = await stepUntil(putAwayFor, seconds);
+      moments.push({ file: await takeStill(moment, at), goal: seconds, at });
+    }
+    const isEachAtItsMoment = moments.every((moment) => moment.at - moment.goal < 0.05);
+    results.push(
+      check(
+        `${name}: stills of the letter put away, each taken at its moment of the sim`,
+        isEachAtItsMoment,
+        moments.map((moment) => `${moment.at.toFixed(2)} s`).join(', '),
+      ),
+    );
+    results.push(check(`${name}: no page errors`, game.pageErrors.length === 0, game.pageErrors.join(' | ')));
+  } catch (error) {
+    results.push(check(`${name}: stills completed (${error.message})`, false));
+  } finally {
+    await game?.close();
+  }
+}
+
+report.results = results;
+writeProof('02-stills-and-recording.json', report);
+process.exit(summarize(results) ? 0 : 1);

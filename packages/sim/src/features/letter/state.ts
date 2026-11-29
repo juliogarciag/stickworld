@@ -8,6 +8,14 @@ export interface LettersState {
   inLevel: number[];
   /** The def id of the letter the stick man reads, or null while it reads none. */
   beingRead: number | null;
+  /** The tick on which the stick man took up the letter it reads, or null while it reads none. */
+  readSinceTick: number | null;
+  /**
+   * The letter the stick man last put away on this level, or null when it has put none away since
+   * the level started: which one, on which tick, and the number of the slot (counted from 1) that
+   * was given what the letter became, or null when it gave nothing.
+   */
+  lastPutAway: { letterDefId: number; tick: number; givenSlot: number | null } | null;
   /**
    * The def id of the letter of the part of the level the stick man last stood on, or null for a
    * level without letters: how coming on to another letter's part is noticed.
@@ -21,13 +29,19 @@ export interface LettersState {
  */
 export const lettersSlice = defineSlice<LettersState>(
   'letters',
-  () => ({ inLevel: [], beingRead: null, partLetter: null }),
+  () => ({
+    inLevel: [],
+    beingRead: null,
+    readSinceTick: null,
+    lastPutAway: null,
+    partLetter: null,
+  }),
   { isCarriedAcrossLevels: false },
 );
 
 /**
- * The def ids of the letters the stick man has read. What the stick man has read it remembers
- * across levels and deaths.
+ * The def ids of the letters the stick man has read and put away. What the stick man has read it
+ * remembers across levels and deaths.
  */
 export const lettersReadSlice = defineSlice<number[]>('lettersRead', () => [], {
   isCarriedAcrossLevels: true,

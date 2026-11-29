@@ -91,15 +91,19 @@ describe('the Starter level', () => {
     expect(sim.level).toBe(starter.id);
     expect(getItemUse(sim)).toBeNull();
 
-    // The first letter: it teaches the airplane and gives the sheet it is folded from.
+    // The first letter: put away, it has taught the airplane and is the sheet it is folded from.
     walkTo(sim, AIRPLANE_LETTER_AT.x);
     expect(getInteraction(sim)).toBe('read');
     sim.step([INTERACT]);
-    expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: true, teaches: 'paper airplane' });
-    expect(getLetters(sim)[0]!.text).toMatch(/sheet of paper/);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getLetters(sim)[0]).toMatchObject({
+      isBeingRead: true,
+      recipeDefId: PAPER_AIRPLANE_RECIPE_ID,
+    });
+    expect(getLetters(sim)[0]!.words.request).toMatch(/fold me/i);
+    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: null, isSelected: false }]);
     expect(getInteraction(sim)).toBe('putLetterAway');
     sim.step([INTERACT]);
+    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
     expect(getLetters(sim).map((letter) => letter.defId)).toEqual([SPEAR_LETTER_ID]);
     expect(getItemUse(sim)).toBe('craft');
     expect(getCrafting(sim).canMake!.defId).toBe(PAPER_AIRPLANE_RECIPE_ID);
@@ -124,10 +128,11 @@ describe('the Starter level', () => {
     walkTo(sim, SPEAR_LETTER_AT.x);
     expect(getInteraction(sim)).toBe('read');
     sim.step([INTERACT]);
-    expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: true, teaches: 'spear' });
-    expect(getLetters(sim)[0]!.text).toMatch(/sheet of paper/);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: true, recipeDefId: SPEAR_RECIPE_ID });
+    expect(getLetters(sim)[0]!.words.request).toMatch(/roll me/i);
+    expect(getItemSlots(sim)[0]!.itemDefId).toBeNull();
     sim.step([INTERACT]);
+    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
     expect(getLetters(sim)).toEqual([]);
     expect(getEnemies(sim)[0]!.action).toBe('waiting');
     expect(getCrafting(sim).canMake!.defId).toBe(SPEAR_RECIPE_ID);

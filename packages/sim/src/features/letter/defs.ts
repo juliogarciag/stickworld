@@ -9,18 +9,24 @@ import { PAPER_ITEM_ID } from '../inventory/defs';
  */
 export interface LetterDef extends Def {
   /**
-   * What it says: what to do, not how. It never names a key (which keys there are is the client's
-   * business), and what the keys do is shown beside them as it becomes possible.
+   * The two lines that differ from one letter to the next, between the greeting and the sign-off
+   * every letter has (`LETTER_WORDS`): what the paper can become, and what the letter, which is
+   * that paper and speaks as "me", asks for. Neither names a key (which keys there are is the
+   * client's business), and what the keys do is shown beside them as it becomes possible.
    */
-  readonly text: string;
-  /** The def id of the recipe that reading it teaches. */
+  readonly fact: string;
+  readonly request: string;
+  /**
+   * The def id of the recipe that it teaches once it is put away. The drawing on the letter is of
+   * this recipe: the client draws the paper becoming what it makes.
+   */
   readonly teachesRecipe: number;
   /**
-   * The def id of the item that reading it gives the stick man when the stick man has neither that
-   * item nor what the recipe makes of it: in its hand, in place of what it held when it has no
-   * slot free. The letter says that it does. It is also what is there again for the stick man who
-   * has read it: lying where the letter was when the level starts again, or fallen from the sky
-   * where the stick man stands (`index.ts` says when).
+   * The def id of the item the letter becomes when it is put away, for the stick man that has
+   * neither that item nor what the recipe makes of it: in its hand, in place of what it held when
+   * it has no slot free. It is also what is there again for the stick man who has read the letter:
+   * lying where the letter was when the level starts again, or fallen from the sky where the stick
+   * man stands (`index.ts` says when).
    */
   readonly gives: number;
 }
@@ -35,18 +41,26 @@ export const letterDefs: readonly LetterDef[] = [
   {
     id: AIRPLANE_LETTER_ID,
     name: 'the letter about the paper airplane',
-    text: 'Take this sheet of paper. It can fly. Fold it into an airplane and carry it to the edge.',
+    fact: 'Did you know paper can fly?',
+    request: 'Fold me into one.',
     teachesRecipe: PAPER_AIRPLANE_RECIPE_ID,
     gives: PAPER_ITEM_ID,
   },
   {
     id: SPEAR_LETTER_ID,
     name: 'the letter about the spear',
-    text: 'Take this sheet of paper. Rolled tight it has a point. Roll it into a spear and thrust it at what stands in the way.',
+    fact: 'Rolled tight, paper has a point.',
+    request: 'Roll me into one.',
     teachesRecipe: SPEAR_RECIPE_ID,
     gives: PAPER_ITEM_ID,
   },
 ];
+
+/** What every letter starts and ends with, whatever it is about. */
+export const LETTER_WORDS = {
+  greeting: 'Dear stick man,',
+  signOff: '— your letter',
+} as const;
 
 /** The letter with this id, or undefined if none has it. */
 export function getLetterDef(id: number): LetterDef | undefined {
