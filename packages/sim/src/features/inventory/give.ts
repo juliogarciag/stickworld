@@ -5,9 +5,9 @@ import { inventorySlice } from './state';
 /**
  * How an item gets into a slot, for the features whose rules hand out items (a letter, a sheet
  * picked up, a level that gives the spear back). An item only ever goes into an empty slot:
- * nothing the stick man holds is replaced by what it is given (ADR 0012). And there is always an
- * empty slot for an item it does not hold: there are as many slots as items, and no slot holds
- * what another does (ADR 0013).
+ * nothing the stick man holds is replaced by what it is given (ADR 0012). There is always an
+ * empty slot for an item it does not hold (ADR 0013). The one item two slots may hold at once is
+ * the paper: each letter put away is a sheet of its own (`giveOneMoreItem`).
  */
 
 /**
@@ -35,6 +35,26 @@ export function giveItem(sim: Sim, itemDefId: number): boolean {
   }
   inventory.selectedSlot = inventory.slots.indexOf(itemDefId) + 1;
   return true;
+}
+
+/**
+ * Puts one more of the item `itemDefId` in the first empty slot, though the stick man may hold one
+ * already, and selects that slot: the number of the slot, counted from 1, or null when it was not
+ * given, with every slot taken or for an id that is not an item's. For what is a thing of its own
+ * each time it is given: the sheet of paper a letter becomes when it is put away, beside the sheet
+ * of another letter.
+ */
+export function giveOneMoreItem(sim: Sim, itemDefId: number): number | null {
+  const inventory = sim.getStateOf(inventorySlice);
+  const emptySlot = inventory.slots.indexOf(null);
+  const canHold = isItemDefId(itemDefId) && emptySlot !== -1;
+  if (!canHold) {
+    return null;
+  }
+  inventory.slots[emptySlot] = itemDefId;
+  setArrivalTick(sim, emptySlot);
+  inventory.selectedSlot = emptySlot + 1;
+  return emptySlot + 1;
 }
 
 // ---- Helpers ----

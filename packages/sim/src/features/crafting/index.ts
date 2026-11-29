@@ -158,7 +158,7 @@ interface ThingMadeInWorld {
 /**
  * The recipes the stick man knows that are made from the item it has in its hand, as it learned
  * them. One whose result the stick man has is not among them: it makes nothing it already has, so
- * no two slots hold the same item (ADR 0012) and there is one airplane at a time (ADR 0013).
+ * no two slots hold the same made thing (ADR 0012) and there is one airplane at a time (ADR 0013).
  */
 function getRecipesFromHeldItem(sim: Sim): RecipeDef[] {
   const held = getItemInHand(sim);

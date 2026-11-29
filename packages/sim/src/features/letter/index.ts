@@ -3,8 +3,8 @@ import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
 import { giveRecipeResult, hasRecipeResult, selectRecipe, teachRecipe } from '../crafting';
 import { getRecipeDef } from '../crafting/defs';
-import { giveItem } from '../inventory/give';
-import { findSlotHolding, isHoldingItem, selectItem } from '../inventory/held';
+import { giveItem, giveOneMoreItem } from '../inventory/give';
+import { isHoldingItem, selectItem } from '../inventory/held';
 import { isFlagReached } from '../flag';
 import { getPlayerBody, isPlayerStruck, startReading, stopReading } from '../player/body';
 import { LETTER, getLetterDef, type LetterDef } from './defs';
@@ -35,8 +35,8 @@ import { lettersReadSlice, lettersSlice, spareItemsSlice } from './state';
  *   the stick man stands, to be picked up the same way.
  *
  * None of this takes the place of an item the stick man holds (ADR 0012): what
- * is given goes into an empty slot. There always is one: two slots, and only the
- * paper and the spear to go in them, neither twice (ADR 0013).
+ * is given goes into an empty slot. Each letter is a sheet of its own, given
+ * beside the sheet of another letter (ADR 0013).
  *
  * An item picked up is for what its letter taught: that recipe is the chosen
  * one from then on. And the stick man that comes on to the part of a letter
@@ -265,10 +265,9 @@ function putSpareItemDown(sim: Sim, letter: PlacedLetter): void {
 /**
  * The stick man stops reading, and the letter it was reading is gone from the floor: it has taught
  * its recipe and become the item that recipe is made from, in the stick man's hand, so the key
- * that uses it has a use at once. It goes into an empty slot, and there is one: the stick man does
- * not hold it, and only one other item goes in a slot (ADR 0013). The stick man that already has
- * that item, or what the recipe makes of it, is given no second one. Nothing changes when the
- * stick man is not reading.
+ * that uses it has a use at once. It goes into an empty slot, also beside the sheet another letter
+ * became: two letters are two sheets. The stick man that already has what the recipe makes is
+ * given none. Nothing changes when the stick man is not reading.
  */
 function putAway(sim: Sim): void {
   const letters = sim.getStateOf(lettersSlice);
@@ -286,18 +285,14 @@ function putAway(sim: Sim): void {
     lettersRead.push(def.id);
   }
   teachRecipe(sim, def.teachesRecipe);
-  const isGiven = !hasSomethingOfLetter(sim, def);
-  if (isGiven) {
-    giveItem(sim, def.gives);
-  } else {
+  // The letter is the paper, so each letter is a sheet of its own: it is given though the stick
+  // man holds the sheet of another letter, in a slot of its own. Only the stick man that already
+  // has what this letter's recipe makes is given none.
+  const givenSlot = hasLetterRecipeResult(sim, def) ? null : giveOneMoreItem(sim, def.gives);
+  if (givenSlot === null) {
     selectItem(sim, def.gives);
   }
-  letters.lastPutAway = {
-    letterDefId: def.id,
-    tick: sim.tick,
-    readTicks,
-    givenSlot: isGiven ? findSlotHolding(sim, def.gives) : null,
-  };
+  letters.lastPutAway = { letterDefId: def.id, tick: sim.tick, readTicks, givenSlot };
 }
 
 /**
