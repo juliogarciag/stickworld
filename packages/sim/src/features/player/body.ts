@@ -95,6 +95,15 @@ export function stopCarrying(sim: Sim): void {
   sim.getStateOf(playerSlice).isCarrying = false;
 }
 
+/**
+ * True while both the stick man's hands are taken: on what it carries over its head, or on what it
+ * sits in. It has none left for what is in a slot, which is put away until its hands are free.
+ */
+export function arePlayerHandsFull(sim: Sim): boolean {
+  const player = sim.getStateOf(playerSlice);
+  return player.isCarrying || player.isSeated;
+}
+
 /** True from the tick a blow struck the stick man down until the level starts again. */
 export function isPlayerStruck(sim: Sim): boolean {
   return sim.getStateOf(playerSlice).ticksSinceStruck !== null;

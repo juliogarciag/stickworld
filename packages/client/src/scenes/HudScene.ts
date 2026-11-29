@@ -3,6 +3,7 @@ import {
   getCrafting,
   getFlag,
   getFlyingHint,
+  getHeldItem,
   getGame,
   getInteraction,
   getItemSlots,
@@ -69,7 +70,7 @@ export class HudScene extends Phaser.Scene {
     camera.setZoom(getZoomAtRest(camera));
     const { sim } = this.loop;
     const seen = getWorldSeenBy(camera);
-    this.itemSlots.show(buildItemSlotStrokes(getItemSlots(sim), seen));
+    this.itemSlots.show(buildItemSlotStrokes(getItemSlots(sim), seen, getHeldItem(sim)));
 
     const letter = getLetters(sim).find((candidate) => candidate.isBeingRead);
     const reading = letter ? { text: letter.text, teaches: letter.teaches } : null;

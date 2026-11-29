@@ -8,8 +8,9 @@ import { convertToPixels } from './units';
  * the end it is held by and coming to a point. Standing, walking and jumping it is held upright
  * at its side like a staff. In a thrust it is drawn along the line the sim tests (`getSpear`):
  * level, its point where the sim has it; while it is drawn back it comes upright again. Struck
- * down, the stick man lets go of it and it lies on the floor. Whether it holds one and where a
- * thrust is are the sim's; how it is held and what it looks like are decided here.
+ * down, the stick man lets go of it and it lies on the floor. Whether it has one in its hand and
+ * where a thrust is are the sim's: with both hands on the airplane the spear is put away, the sim
+ * gives none and none is drawn. How it is held and what it looks like are decided here.
  */
 
 /** The spear as it is drawn, in metres. */
@@ -22,15 +23,14 @@ export interface HeldSpear {
 }
 
 /**
- * The spear in the stick man's hand as it is drawn right now, or undefined when it holds none
- * (`spear` is what `getSpear` gave), and while it is seated.
+ * The spear in the stick man's hand as it is drawn right now, or undefined when it has none in its
+ * hand (`spear` is what `getSpear` gave).
  */
 export function getHeldSpear(
   stickMan: StickManView,
   spear: SpearView | undefined,
 ): HeldSpear | undefined {
-  const isShown = spear !== undefined && stickMan.action !== 'seated';
-  if (!isShown) {
+  if (spear === undefined) {
     return undefined;
   }
   const { feet, facing } = stickMan;

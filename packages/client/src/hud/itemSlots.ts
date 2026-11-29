@@ -1,4 +1,10 @@
-import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID, type ItemSlot } from '@stickworld/sim';
+import {
+  AIRPLANE_ITEM_ID,
+  PAPER_ITEM_ID,
+  SPEAR_ITEM_ID,
+  type HeldItemView,
+  type ItemSlot,
+} from '@stickworld/sim';
 import type { Stroke, StrokePoint } from '../render/strokes';
 import { PENCIL } from '../render/strokes/pencil';
 
@@ -7,8 +13,11 @@ import { PENCIL } from '../render/strokes/pencil';
  * out of the way of what is written on the sheet and of the letter the stick man holds
  * up: a box per slot
  * with the item it holds inside, and a second, heavier
- * box around the selected one. What a slot holds and whether it is selected
- * are the sim's (`getItemSlots`); only where and how it is drawn is decided here.
+ * box around the one whose item is in the stick man's hand. While its items are put away, both
+ * hands on the airplane, every slot is drawn faint, in the pale pencil, and none has the second
+ * box. What a slot holds is the sim's (`getItemSlots`), and so are which slot's item is in its
+ * hand and whether the slots are put away (`getHeldItem`); only where and how it is drawn is
+ * decided here.
  *
  * A slot has no number written under it: with one slot the key that selects
  * it is never needed, and a "1" under the box read as how many the stick man has. When
@@ -40,22 +49,30 @@ export function getItemSlotBox(slot: number, seen: Rectangle): Rectangle {
 
 /**
  * The strokes that draw `slots` when the HUD camera sees `seen`. For each slot, in this order: its
- * box, the item it holds, and last the second box when it is selected.
+ * box, the item it holds, and last the second box when its item is the one in the stick man's
+ * hand (`heldItem`, what `getHeldItem` gave). Put away, every slot is drawn in the pale pencil.
  */
-export function buildItemSlotStrokes(slots: readonly ItemSlot[], seen: Rectangle): Stroke[] {
+export function buildItemSlotStrokes(
+  slots: readonly ItemSlot[],
+  seen: Rectangle,
+  heldItem: HeldItemView,
+): Stroke[] {
+  // Graphite, or the pale pencil while the slots are put away.
+  const pencil = heldItem.isPutAway ? PUT_AWAY_PENCIL : GRAPHITE;
   return slots.flatMap((itemSlot) => {
     const box = getItemSlotBox(itemSlot.slot, seen);
     const buildStrokeIn = (shape: UnitPath): Stroke => ({
       points: shape.map((point) => getPointIn(box, point)),
       thickness: PENCIL.thickness,
+      ...pencil,
     });
     return [
-      { points: getCorners(box), thickness: PENCIL.thickness, isClosed: true },
+      { points: getCorners(box), thickness: PENCIL.thickness, isClosed: true, ...pencil },
       ...(itemSlot.itemDefId === null
         ? []
         : (ITEM_DRAWINGS[itemSlot.itemDefId] ?? UNKNOWN_ITEM)
       ).map(buildStrokeIn),
-      ...(itemSlot.isSelected
+      ...(itemSlot.slot === heldItem.slot
         ? [
             {
               points: getCorners(growBy(box, SLOT_LAYOUT.selectedOutset)),
@@ -88,6 +105,10 @@ const SLOT_LAYOUT = {
   /** How much heavier than a usual line the second box is. */
   selectedWeight: 1.5,
 } as const;
+
+/** The pencil the slots are drawn in: graphite when a stroke names none. */
+const GRAPHITE: Pick<Stroke, 'colour'> = {};
+const PUT_AWAY_PENCIL: Pick<Stroke, 'colour'> = { colour: 'pale' };
 
 /**
  * A path in shares of a slot's box: (0, 0) is its top left corner and (1, 1) its bottom right. A

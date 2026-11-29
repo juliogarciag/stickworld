@@ -1,6 +1,6 @@
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
-import { replaceSelectedItem, getSelectedItem } from '../inventory/held';
+import { getItemInHand, replaceSelectedItem } from '../inventory/held';
 import { getRecipeDef, type RecipeDef } from './defs';
 import { chosenRecipeSlice, knownRecipesSlice } from './state';
 
@@ -77,7 +77,8 @@ export function findRecipeToSwitchTo(sim: Sim): RecipeDef | undefined {
 /**
  * What using the held item does for crafting, for `features/item`: it makes the recipe the stick
  * man knows for it, and when it knows another, switching chooses that one. Undefined when the
- * stick man knows none.
+ * stick man knows none, and while nothing is in its hand: its items are put away with both hands
+ * on the airplane.
  */
 export function getCraftingUse(sim: Sim) {
   const recipe = findCraftableRecipe(sim);
@@ -96,6 +97,6 @@ export function getCraftingUse(sim: Sim) {
 
 /** The recipes the stick man knows that are made from the item it holds, as it learned them. */
 function getRecipesFromHeldItem(sim: Sim): RecipeDef[] {
-  const held = getSelectedItem(sim);
+  const held = getItemInHand(sim);
   return held === null ? [] : getKnownRecipes(sim).filter((known) => known.madeFrom === held);
 }

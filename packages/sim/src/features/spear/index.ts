@@ -3,7 +3,7 @@ import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
 import { strikeEnemiesWith } from '../enemy';
 import { SPEAR_ITEM_ID } from '../inventory/defs';
-import { getSelectedItem } from '../inventory/held';
+import { getItemInHand } from '../inventory/held';
 import { getPlayerBody, isPlayerStruck } from '../player/body';
 import { SPEAR } from './defs';
 import { thrustSlice } from './state';
@@ -34,10 +34,11 @@ export const spearFeature: Feature = {
     thrust.ticksSinceBegun += 1;
     const ticks = countThrustTicks(sim.dt);
     // A thrust begun goes on to its end whatever the stick man does next, a letter picked up or
-    // a flag reached included. Putting the spear out of its hand only takes the point away: the
-    // time the thrust costs runs on, so that nothing gets the next thrust sooner.
+    // a flag reached included. Putting the spear out of its hand, or away to lift the airplane,
+    // only takes the point away: the time the thrust costs runs on, so that nothing gets the next
+    // thrust sooner.
     const isStriking =
-      thrust.ticksSinceBegun <= ticks.goingOut && getSelectedItem(sim) === SPEAR_ITEM_ID;
+      thrust.ticksSinceBegun <= ticks.goingOut && getItemInHand(sim) === SPEAR_ITEM_ID;
     if (isStriking) {
       // Only what is in front of the stick man strikes: the shaft behind its hand does not.
       const spear = getSpearLine(sim);
@@ -57,15 +58,12 @@ export const spearFeature: Feature = {
 /**
  * What using the held item does when it is the spear, for `features/item`: the stick man thrusts
  * it the way it faces. Undefined while a thrust is under way, the drawing back included, and
- * while its hands are on something else: what it carries over its head, or what it sits in.
+ * while the spear is not in its hand: put away with both hands on what it carries over its head
+ * or on what it sits in (`getItemInHand`).
  */
 export function getSpearUse(sim: Sim) {
   const thrust = sim.getStateOf(thrustSlice);
-  const player = getPlayerBody(sim);
-  // Both hands on what it carries over its head, or on what it sits in, it has none for a thrust.
-  const hasHandFree = !player.isCarrying && !player.isSeated;
-  const canThrust =
-    getSelectedItem(sim) === SPEAR_ITEM_ID && thrust.ticksSinceBegun === null && hasHandFree;
+  const canThrust = getItemInHand(sim) === SPEAR_ITEM_ID && thrust.ticksSinceBegun === null;
   if (!canThrust) {
     return undefined;
   }

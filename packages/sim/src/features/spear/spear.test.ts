@@ -145,10 +145,46 @@ describe('a thrust', () => {
     sim.step([INTERACT]);
     expect(getStickMan(sim).isCarrying).toBe(true);
     expect(getItemUse(sim)).toBeNull();
+    // The spear is put away: it is in its slot, and not in its hand.
+    expect(getSpear(sim)).toBeUndefined();
     sim.step([USE]);
-    expect(getSpear(sim)!.action).toBe('ready');
     sim.step([INTERACT]);
+    // Put down, it is in its hand again, and the press made meanwhile began no thrust.
+    expect(getSpear(sim)!.action).toBe('ready');
     expect(getItemUse(sim)).toBe('thrust');
+  });
+
+  it('strikes nothing more once the airplane is lifted in the middle of it, and is not had sooner by that: the time it costs runs on', () => {
+    const sim = new Sim({ features, start: { seed: 1, level: clubYard.id } });
+    standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);
+    // The airplane is on the floor in front of it, and the spear in the slot the airplane left.
+    giveItem(sim, AIRPLANE_ITEM_ID);
+    sim.step([SELECT_FIRST]);
+    sim.step([USE]);
+    giveItem(sim, SPEAR_ITEM_ID);
+    const control = new Sim({ features, snapshot: sim.takeSnapshot() });
+    // The same thrust with its hands left on the spear reaches the enemy.
+    control.step([USE]);
+    stepFor(control, THRUST_TICKS);
+    expect(getEnemies(control)[0]!.torn).not.toBeNull();
+    // The thrust begins, and on the next tick the stick man lifts the airplane.
+    sim.step([USE]);
+    const tickOfPress = sim.tick;
+    expect(getSpear(sim)!.action).toBe('thrusting');
+    sim.step([INTERACT]);
+    expect(getStickMan(sim).isCarrying).toBe(true);
+    expect(getSpear(sim)).toBeUndefined();
+    stepFor(sim, THRUST_TICKS);
+    expect(getEnemies(sim)[0]!.torn).toBeNull();
+    // Put down at once, the spear is still being drawn back, for as long as a thrust costs.
+    sim.step([INTERACT]);
+    expect(getStickMan(sim).isCarrying).toBe(false);
+    expect(getSpear(sim)!.action).toBe('recovering');
+    expect(getItemUse(sim)).toBeNull();
+    sim.step([USE]);
+    stepUntil(sim, () => getSpear(sim)!.action === 'ready');
+    expect(sim.tick - tickOfPress).toBe(THRUST_TICKS + RECOVER_TICKS - 1);
+    expect(getEnemies(sim)[0]!.torn).toBeNull();
   });
 
   it('costs a miss more than a moment: the stick man is without a thrust for longer than the enemy takes to cover the ground the spear outreaches its club by', () => {

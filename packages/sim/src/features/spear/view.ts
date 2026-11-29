@@ -1,7 +1,7 @@
 import type { Point } from '../../content/levels/types';
 import { Sim, type SimHandle } from '../../core/sim';
 import { SPEAR_ITEM_ID } from '../inventory/defs';
-import { getSelectedItem } from '../inventory/held';
+import { getItemInHand } from '../inventory/held';
 import { SPEAR } from './defs';
 import { getSpearLine, getThrustProgress, type SpearAction } from './index';
 
@@ -27,13 +27,14 @@ export interface SpearView {
 }
 
 /**
- * The spear the stick man has in its hand, or undefined while it holds something else or nothing.
+ * The spear the stick man has in its hand, or undefined while it holds something else or nothing,
+ * and while the spear is put away: both its hands are on the airplane it carries or sits in.
  */
 export function getSpear(handle: SimHandle): SpearView | undefined {
   if (!(handle instanceof Sim)) {
     throw new TypeError('not a sim made by createSim or restoreSim');
   }
-  if (getSelectedItem(handle) !== SPEAR_ITEM_ID) {
+  if (getItemInHand(handle) !== SPEAR_ITEM_ID) {
     return undefined;
   }
   const { action, progress } = getThrustProgress(handle);
