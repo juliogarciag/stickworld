@@ -13,3 +13,5 @@ One file per decision, numbered, never edited after the fact (write a new one th
 - [0009 - Two recipes from one item: one is chosen, and a key switches the use of the item](0009-two-recipes-from-one-item-and-the-key-that-switches.md)
 - [0010 - A struck enemy is torn in two, and its halves fall off the sheet: the sim times all of it](0010-a-struck-enemy-is-torn-and-its-halves-fall-off-the-sheet.md)
 - [0011 - Several letters on one level: each is for a part of it, and what a read letter gave is given back by where the stick man is](0011-several-letters-on-one-level.md)
+- [0012 - Two item slots: a new item goes to an empty slot, and nothing held is replaced](0012-two-item-slots-and-nothing-held-is-replaced.md)
+- [0013 - The airplane is never in a slot: the fold makes it over the stick man's head](0013-the-airplane-is-never-in-a-slot.md)

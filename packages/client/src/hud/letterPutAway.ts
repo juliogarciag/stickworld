@@ -102,17 +102,27 @@ export function buildShownArrivals(
   return shown.filter((arrival) => isArrivalShown(arrival.landedFor));
 }
 
+/** Where a letter that is put away is drawn. */
+export interface LetterPutAwayPlace {
+  /** The box of the slot it flies to, or null for a letter that gave nothing. */
+  readonly slotBox: Rectangle | null;
+  /** What the HUD camera sees. */
+  readonly seen: Rectangle;
+  /** The room the held-up letter left at a side of the view (`buildLetterSheetLayout`). */
+  readonly roomAtSide?: number;
+}
+
 /**
- * The letter `leaving` (`findLeavingLetter`) as it is drawn when the HUD camera sees `seen` and the
- * slot it flies to is drawn in `slotBox`.
+ * The letter `leaving` (`findLeavingLetter`) as it is drawn when the HUD camera sees `place.seen`
+ * and the slot it flies to is drawn in `place.slotBox`.
  */
 export function buildLetterPutAway(
   leaving: LetterPutAwayView,
-  slotBox: Rectangle | null,
-  seen: Rectangle,
+  place: LetterPutAwayPlace,
 ): LetterPutAwayDrawing {
+  const { slotBox } = place;
   const progress = Math.max(0, leaving.putAwayFor) / PUT_AWAY.seconds;
-  const layout = buildLetterSheetLayout(leaving, seen);
+  const layout = buildLetterSheetLayout(leaving, place.seen, place.roomAtSide);
   const { sheet } = layout;
   const half = { ...sheet, height: sheet.height / 2 };
   const quarter = { ...half, width: half.width / 2 };

@@ -1,0 +1,117 @@
+{
+  "level": {
+    "id": 3,
+    "start": {
+      "x": 2,
+      "y": 0
+    },
+    "floor": [
+      {
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 10,
+          "y": 0
+        }
+      },
+      {
+        "start": {
+          "x": 18,
+          "y": 0
+        },
+        "end": {
+          "x": 27,
+          "y": 0
+        }
+      }
+    ],
+    "gaps": [
+      {
+        "start": 10,
+        "end": 18
+      }
+    ],
+    "placements": [
+      {
+        "defId": 300,
+        "name": "the letter about the paper airplane",
+        "x": 3.6
+      },
+      {
+        "defId": 100,
+        "name": "flag",
+        "x": 22
+      }
+    ],
+    "enemies": [],
+    "itemNames": {
+      "100": "flag",
+      "200": "paper",
+      "202": "spear",
+      "300": "the letter about the paper airplane",
+      "301": "the letter about the spear",
+      "400": "paper airplane",
+      "401": "spear",
+      "500": "club enemy",
+      "600": "paper airplane"
+    }
+  },
+  "results": [
+    {
+      "name": "dev server up, started by this run",
+      "pass": true
+    },
+    {
+      "name": "the fold puts the airplane over the stick man’s head on the yard too",
+      "pass": true,
+      "details": "\"carried\""
+    },
+    {
+      "name": "no sheet falls from the sky while the stick man has an airplane in the world, for three seconds of carrying",
+      "pass": true,
+      "details": "90 of 90 readings without a sheet"
+    },
+    {
+      "name": "put down past the edge the airplane falls into the gap and is lost: the stick man has none, in a slot or anywhere",
+      "pass": true,
+      "details": "[{\"slot\":1,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false}]"
+    },
+    {
+      "name": "a sheet of paper falls from the sky for the stick man that has neither paper nor an airplane, and K would pick it up",
+      "pass": true,
+      "details": "[{\"position\":{\"x\":9.773333333333394,\"y\":0},\"height\":0,\"itemDefId\":200,\"recipeDefId\":400}]"
+    },
+    {
+      "name": "the sheet picked up folds a new airplane with one press, over its head again",
+      "pass": true,
+      "details": "{\"before\":[{\"slot\":1,\"itemDefId\":200,\"isSelected\":true,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false}],\"after\":\"carried\"}"
+    },
+    {
+      "name": "with an airplane in the world and the spear held, the sheet has no use: J is not offered and the sheet waits in its slot",
+      "pass": true,
+      "details": "{\"itemUse\":null,\"crafting\":{\"knownRecipes\":[{\"defId\":400,\"name\":\"paper airplane\"},{\"defId\":401,\"name\":\"spear\"}],\"canMake\":null,\"couldMakeInstead\":null}}"
+    },
+    {
+      "name": "J changes nothing then: the paper is still in its slot and there is still one airplane",
+      "pass": true,
+      "details": "[{\"slot\":1,\"itemDefId\":200,\"isSelected\":true,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":202,\"isSelected\":false,\"isKeyShown\":true}]"
+    },
+    {
+      "name": "the slot keys choose between the paper and the spear: the key of the slot not in its hand is the one shown",
+      "pass": true,
+      "details": "[{\"slot\":1,\"itemDefId\":200,\"isSelected\":true,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":202,\"isSelected\":false,\"isKeyShown\":true}]"
+    },
+    {
+      "name": "once the airplane is lost the same sheet folds a new one, and the spear is kept, put away while it carries",
+      "pass": true,
+      "details": "{\"slots\":[{\"slot\":1,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":202,\"isSelected\":true,\"isKeyShown\":false}],\"held\":{\"slot\":null,\"itemDefId\":null,\"isPutAway\":true}}"
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "details": ""
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import type {
   FlagView,
   FlyingHint,
   GameView,
+  HeldItemView,
   InteractionMeaning,
   ItemSlot,
   LetterPutAwayView,
@@ -22,6 +23,7 @@ import type {
   StickManView,
 } from '@stickworld/sim';
 import {
+  canSelectItemSlot,
   canSwitchItemUse,
   getAirplane,
   getCrafting,
@@ -32,6 +34,7 @@ import {
   getGame,
   hashSnapshot,
   getInteraction,
+  getHeldItem,
   getItemArrivals,
   getItemSlots,
   getItemUse,
@@ -126,6 +129,11 @@ export interface GameDebugApi {
    * the HUD scene runs.
    */
   getItemSlots(): ShownItemSlot[];
+  /**
+   * The item in the stick man's hand and the slot it is from, and whether the slots are put away,
+   * as the sim has it.
+   */
+  getHeldItem(): HeldItemView;
   /** The level's letters that are there as the sim has them right now, from left to right. */
   getLetters(): LetterView[];
   /**
@@ -202,9 +210,13 @@ export interface MetresInView {
   readonly bottom: number;
 }
 
-/** An item slot with the rectangle of the page its box is drawn in, in CSS pixels. */
+/**
+ * An item slot with the rectangle of the page its box is drawn in, in CSS pixels, and whether its
+ * key would do something right now (`canSelectItemSlot`), which is when the HUD shows that key.
+ */
 export interface ShownItemSlot extends ItemSlot {
   readonly onPage: Rectangle;
+  readonly isKeyShown: boolean;
   /** Seconds since the item it holds was given into it, or null for a slot given nothing. */
   readonly arrivedFor: number | null;
 }
@@ -275,11 +287,13 @@ export function exposeDebugApi(sources: {
       // World pixels to canvas pixels by the camera's zoom, canvas pixels to CSS pixels by the
       // game's.
       const cssPixelsPerWorldPixel = seen.zoom * sources.game.scale.zoom;
+      const itemSlots = getItemSlots(sources.loop.sim);
       const arrivals = getItemArrivals(sources.loop.sim);
-      return getItemSlots(sources.loop.sim).map((itemSlot) => {
-        const box = getItemSlotBox(itemSlot.slot, seen);
+      return itemSlots.map((itemSlot) => {
+        const box = getItemSlotBox(itemSlot.slot, itemSlots.length, seen);
         return {
           ...itemSlot,
+          isKeyShown: canSelectItemSlot(sources.loop.sim, itemSlot.slot),
           arrivedFor:
             arrivals.find((arrival) => arrival.slot === itemSlot.slot)?.arrivedFor ?? null,
           onPage: {
@@ -291,6 +305,7 @@ export function exposeDebugApi(sources: {
         };
       });
     },
+    getHeldItem: () => getHeldItem(sources.loop.sim),
     getLetters: () => getLetters(sources.loop.sim),
     getLetterPutAway: () => getLetterPutAway(sources.loop.sim),
     getSpareItems: () => getSpareItems(sources.loop.sim),

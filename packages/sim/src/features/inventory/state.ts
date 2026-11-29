@@ -5,8 +5,8 @@ export interface Inventory {
   /** What each slot holds: an item's def id, or null when it is empty. Slot 1 is `slots[0]`. */
   slots: (number | null)[];
   /**
-   * The number of the selected slot, counted from 1 as the player counts them, or null when none
-   * is.
+   * The number of the selected slot, counted from 1 as the player counts them: the item in it is
+   * the one in the stick man's hand. Null only while every slot is empty.
    */
   selectedSlot: number | null;
   /**

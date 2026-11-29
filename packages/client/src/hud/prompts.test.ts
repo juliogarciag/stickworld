@@ -10,8 +10,8 @@ describe('getPromptsFor', () => {
   });
 
   it('names each key with what it would do, the item key first', () => {
-    expect(getPromptsFor({ ...KEYS, itemUse: 'place', interaction: 'lift' })).toEqual([
-      { key: 'J', words: 'set the airplane down' },
+    expect(getPromptsFor({ ...KEYS, itemUse: 'thrust', interaction: 'lift' })).toEqual([
+      { key: 'J', words: 'thrust the spear' },
       { key: 'K', words: 'lift the airplane' },
     ]);
     expect(getPromptsFor({ ...KEYS, itemUse: null, interaction: 'board' })).toEqual([
@@ -87,7 +87,7 @@ describe('getPromptsFor', () => {
 
   it('has words for everything a key can mean, and each names what it is done to', () => {
     const words = [
-      ...(['craft', 'place', 'thrust'] as const).map(
+      ...(['craft', 'thrust'] as const).map(
         (itemUse) =>
           getPromptsFor({ ...KEYS, itemUse, wouldMake: AIRPLANE_RECIPE, interaction: null })[0]
             ?.words,

@@ -1,8 +1,10 @@
 import {
+  canSelectItemSlot,
   canSwitchItemUse,
   getCrafting,
   getFlag,
   getFlyingHint,
+  getHeldItem,
   getGame,
   getInteraction,
   getItemArrivals,
@@ -13,7 +15,12 @@ import {
   getStickMan,
 } from '@stickworld/sim';
 import Phaser from 'phaser';
-import { buildItemSlotStrokes, getItemSlotBox, type Rectangle } from '../hud/itemSlots';
+import {
+  buildItemSlotStrokes,
+  getItemSlotBox,
+  measureItemSlotsRoom,
+  type Rectangle,
+} from '../hud/itemSlots';
 import { buildRecipeDrawingStrokes, getDrawingStage } from '../hud/letterDrawing';
 import {
   buildLetterPutAway,
@@ -28,6 +35,7 @@ import { getEndScreenProgress, isEndScreenShown, buildEndScreenStrokes } from '.
 import { keepUntilChanged } from '../hud/unchanged';
 import { ACTION_KEY_NAMES } from '../input/actionKeys';
 import { GAME_KEY_NAMES } from '../input/gameKeys';
+import { ITEM_SLOT_KEY_NAMES } from '../input/itemSlotKeys';
 import { FLIGHT_KEY_NAMES } from '../input/playerKeys';
 import type { GameLoop } from '../loop/GameLoop';
 import { getWorldSeenBy } from '../render/cameraView';
@@ -39,7 +47,8 @@ import { runEveryFrameAfterLevel } from './afterTheLevel';
 
 /**
  * What is shown over the sheet of paper and does not move with it: the item
- * slots, the letter the stick man reads and the one it has just put away, on its way to
+ * slots with the key of the one that is not in the stick man's hand, the letter
+ * the stick man reads and the one it has just put away, on its way to
  * a slot, what the keys would do right now, the words
  * that end the game with the key that plays it again, and the edge of a
  * sheet that is being turned away. It runs beside the level scene and is
@@ -92,24 +101,33 @@ export class HudScene extends Phaser.Scene {
     const { sim } = this.loop;
     const seen = getWorldSeenBy(camera);
     const slots = getItemSlots(sim);
+    // A key that would do nothing is not shown, and the sim says which would.
+    const keyNames = slots.map((itemSlot) =>
+      canSelectItemSlot(sim, itemSlot.slot) ? ITEM_SLOT_KEY_NAMES[itemSlot.slot - 1] : undefined,
+    );
     const putAway = getLetterPutAway(sim);
     const leaving = findLeavingLetter(putAway, slots);
     const arrivals = buildShownArrivals(getItemArrivals(sim), putAway, leaving);
+    const heldItem = getHeldItem(sim);
     this.itemSlots.show(
-      this.getItemSlotStrokes(JSON.stringify([slots, arrivals, seen]), () =>
-        buildItemSlotStrokes(slots, seen, arrivals),
+      this.getItemSlotStrokes(JSON.stringify([slots, heldItem, arrivals, keyNames, seen]), () =>
+        buildItemSlotStrokes(slots, seen, { heldItem, arrivals, keyNames }),
       ),
     );
+    const roomAtSide = measureItemSlotsRoom(slots.length);
 
     const letter = getLetters(sim).find((candidate) => candidate.isBeingRead);
     const reading = letter ? { words: letter.words, recipeDefId: letter.recipeDefId } : null;
     // The letter held up, or the one on its way from the stick man's hands: paper, so the level
     // does not show through it, with its lines, and over both the flap that is being folded.
-    const heldUp = this.getHeldUp(JSON.stringify([reading, leaving, seen]), () => {
+    const heldUp = this.getHeldUp(JSON.stringify([reading, leaving, seen, roomAtSide]), () => {
       if (reading !== null) {
-        const layout = buildLetterSheetLayout(reading, seen);
+        const layout = buildLetterSheetLayout(reading, seen, roomAtSide);
         return {
-          sheet: { paper: layout.sheet, strokes: buildLetterSheetStrokes(reading, seen) },
+          sheet: {
+            paper: layout.sheet,
+            strokes: buildLetterSheetStrokes(reading, seen, roomAtSide),
+          },
           flap: { paper: null, strokes: [] },
           drawingBox: layout.drawingBox,
         };
@@ -117,8 +135,8 @@ export class HudScene extends Phaser.Scene {
       if (leaving === null) {
         return NOTHING_HELD_UP;
       }
-      const slotBox = leaving.gave ? getItemSlotBox(leaving.gave.slot, seen) : null;
-      return { ...buildLetterPutAway(leaving, slotBox, seen), drawingBox: null };
+      const slotBox = leaving.gave ? getItemSlotBox(leaving.gave.slot, slots.length, seen) : null;
+      return { ...buildLetterPutAway(leaving, { slotBox, seen, roomAtSide }), drawingBox: null };
     });
     this.heldUpPaper.cover(heldUp.sheet.paper ? [heldUp.sheet.paper] : [], camera);
     this.heldUp.show(heldUp.sheet.strokes);
@@ -129,7 +147,12 @@ export class HudScene extends Phaser.Scene {
     const readFor = letter?.readFor ?? 0;
     this.letterDrawing.show(
       this.getLetterDrawingStrokes(
-        JSON.stringify([reading, reading && getDrawingStage(reading.recipeDefId, readFor), seen]),
+        JSON.stringify([
+          reading,
+          reading && getDrawingStage(reading.recipeDefId, readFor),
+          seen,
+          roomAtSide,
+        ]),
         () => {
           const isDrawn = reading !== null && drawingBox !== null;
           return isDrawn ? buildRecipeDrawingStrokes(reading.recipeDefId, readFor, drawingBox) : [];

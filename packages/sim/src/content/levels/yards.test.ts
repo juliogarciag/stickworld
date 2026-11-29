@@ -7,9 +7,9 @@ import { getAirplane } from '../../features/airplane/view';
 import { LEVEL_END } from '../../features/flag/defs';
 import { getFlag } from '../../features/flag/view';
 import { getGame } from '../../features/game/view';
-import { AIRPLANE_ITEM_ID } from '../../features/inventory/defs';
 import { getItemSlots } from '../../features/inventory/view';
 import { getLetters } from '../../features/letter/view';
+import { getInteraction } from '../../features/world/view';
 import { getStickMan } from '../../features/player/view';
 import { TICK_RATE } from '../tuning';
 import { airplaneYard } from './airplaneYard';
@@ -60,7 +60,7 @@ describe('the gap yard', () => {
 });
 
 describe('the airplane yard', () => {
-  it('is finished the intended way: read the letter, fold the paper it gives, set the airplane down on the edge, board it, climb for a moment, land and walk to the flag', () => {
+  it('is finished the intended way: read the letter, fold the paper it gives, carry the airplane to the edge, put it down there, board it, climb for a moment, land and walk to the flag', () => {
     const sim = createSim({ level: airplaneYard.id });
     boardOnEdge(sim);
     sim.step([{ type: 'airplane/steer', direction: 1 }]);
@@ -74,7 +74,7 @@ describe('the airplane yard', () => {
     walkUntilFlagIsReached(sim);
   });
 
-  it('is not finished by jumping its gap, nor by boarding and doing nothing: the yard starts again, the second time with the airplane in the stick man’s hand', () => {
+  it('is not finished by jumping its gap, nor by boarding and doing nothing: the yard starts again, the second time with a new airplane on the floor where its letter was and nothing in its slots', () => {
     const jumping = createSim({ level: airplaneYard.id });
     walkTo(jumping, GAP_TO_FLY.start - 0.2);
     jumping.step([WALK_RIGHT, JUMP]);
@@ -84,12 +84,15 @@ describe('the airplane yard', () => {
     expect(getStickMan(jumping).feet).toEqual(airplaneYard.start);
 
     const gliding = createSim({ level: airplaneYard.id });
+    const letterPosition = getLetters(gliding)[0]!.position;
     boardOnEdge(gliding);
     stepUntil(gliding, () => getStickMan(gliding).action !== 'seated');
     expect(getStickMan(gliding).feet).toEqual(airplaneYard.start);
-    expect(getAirplane(gliding)).toBeUndefined();
+    expect(getStickMan(gliding).isCarrying).toBe(false);
+    expect(getAirplane(gliding)).toMatchObject({ state: 'resting', position: letterPosition });
     expect(getItemSlots(gliding)).toEqual([
-      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
     ]);
   });
 });
@@ -134,18 +137,21 @@ function walkUntilFlagIsReached(sim: SimHandle): void {
 }
 
 /**
- * In the airplane yard, from its start: reads the letter, folds the paper, sets the airplane down
- * on the edge and boards it.
+ * In the airplane yard, from its start: reads the letter, folds the paper, which leaves the
+ * airplane over the stick man's head, carries it to the edge, puts it down there and boards it.
  */
 function boardOnEdge(sim: SimHandle): void {
   walkTo(sim, getLetters(sim)[0]!.position.x);
   for (const command of [INTERACT, INTERACT, USE_ITEM]) {
     sim.step([command]);
   }
-  expect(getItemSlots(sim)[0]!.itemDefId).toBe(AIRPLANE_ITEM_ID);
+  expect(getAirplane(sim)).toMatchObject({ state: 'carried' });
+  expect(getItemSlots(sim)[0]!.itemDefId).toBeNull();
   walkTo(sim, GAP_TO_FLY.start - AIRPLANE.putDownAhead - AIRPLANE.length / 4);
-  sim.step([USE_ITEM]);
+  expect(getInteraction(sim)).toBe('putDown');
+  sim.step([INTERACT]);
   expect(getAirplane(sim)).toMatchObject({ state: 'resting', isOnEdge: true });
+  expect(getInteraction(sim)).toBe('board');
   sim.step([INTERACT]);
   expect(getStickMan(sim).action).toBe('seated');
 }

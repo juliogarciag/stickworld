@@ -32,10 +32,17 @@ export interface LetterSheetLayout {
 /**
  * The letter the stick man reads laid out, centred near the top of what the HUD camera sees and as
  * tall as what is on it needs: the greeting, what the paper can become, the drawing of it, what the
- * letter asks for, and the sign-off at the right.
+ * letter asks for, and the sign-off at the right. `roomAtSide` is how far in from a side of the
+ * view something else is drawn (the item slots, `measureItemSlotsRoom`): on a narrow view the
+ * sheet is narrower, and its lines break sooner, so that it stays clear of that.
  */
-export function buildLetterSheetLayout(letter: LetterHeldUp, seen: Rectangle): LetterSheetLayout {
-  const width = Math.min(SHEET.width, seen.width - 2 * SHEET.topMargin);
+export function buildLetterSheetLayout(
+  letter: LetterHeldUp,
+  seen: Rectangle,
+  roomAtSide = 0,
+): LetterSheetLayout {
+  const marginAtSide = Math.max(SHEET.topMargin, roomAtSide + SHEET.clearOfSide);
+  const width = Math.min(SHEET.width, seen.width - 2 * marginAtSide);
   const left = seen.x + (seen.width - width) / 2 + SHEET.padding;
   const top = seen.y + SHEET.topMargin + SHEET.padding;
   const lineWidth = width - 2 * SHEET.padding;
@@ -89,8 +96,12 @@ export function buildLetterSheetLayout(letter: LetterHeldUp, seen: Rectangle): L
  * The sheet of the letter the stick man reads and what is written on it: first the sheet, then the
  * writing. Its drawing moves, and is drawn in the layout's `drawingBox` by `letterDrawing.ts`.
  */
-export function buildLetterSheetStrokes(letter: LetterHeldUp, seen: Rectangle): Stroke[] {
-  const layout = buildLetterSheetLayout(letter, seen);
+export function buildLetterSheetStrokes(
+  letter: LetterHeldUp,
+  seen: Rectangle,
+  roomAtSide = 0,
+): Stroke[] {
+  const layout = buildLetterSheetLayout(letter, seen, roomAtSide);
   return [buildSheetOutline(layout.sheet, SHEET.askew), ...layout.writing];
 }
 
@@ -106,6 +117,8 @@ export function buildSheetOutline(rectangle: Rectangle, askew: number): Stroke {
 export const SHEET = {
   width: 900,
   topMargin: 64,
+  /** The least room between the sheet and what is drawn at a side of the view. */
+  clearOfSide: 16,
   padding: 44,
   letterHeight: 30,
   /** How far each corner of the sheet is off a true rectangle. */

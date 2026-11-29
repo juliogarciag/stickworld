@@ -1,4 +1,7 @@
 import { Sim, type SimHandle } from '../../core/sim';
+import { arePlayerHandsFull } from '../player/body';
+import { getItemInHand } from './held';
+import { canSelectSlot } from './index';
 import { inventorySlice } from './state';
 
 /** One item slot as a view shows it. */
@@ -7,6 +10,11 @@ export interface ItemSlot {
   readonly slot: number;
   /** The def id of the item in the slot, or null when it is empty. */
   readonly itemDefId: number | null;
+  /**
+   * True for the slot whose item comes to the stick man's hand. It stays the selected one while
+   * the slots are put away, though its item is not in its hand then: `getHeldItem` says which
+   * slot's is, and a view marks that one.
+   */
   readonly isSelected: boolean;
 }
 
@@ -21,6 +29,50 @@ export function getItemSlots(handle: SimHandle): ItemSlot[] {
     itemDefId,
     isSelected: selectedSlot === index + 1,
   }));
+}
+
+/**
+ * True while the key of slot `slot` would do something: it would take the item in that slot in the
+ * stick man's hand. For a view that shows the key.
+ */
+export function canSelectItemSlot(handle: SimHandle, slot: number): boolean {
+  if (!(handle instanceof Sim)) {
+    throw new TypeError('not a sim made by createSim or restoreSim');
+  }
+  return canSelectSlot(handle, slot);
+}
+
+/** What the stick man has in its hand of what its slots hold, as a view shows it. */
+export interface HeldItemView {
+  /**
+   * The number of the slot the stick man's hand is on, counted from 1: the selected one. Null
+   * when none is selected, which is while no slot holds an item, and while the slots are put away.
+   */
+  readonly slot: number | null;
+  /**
+   * The def id of the item in its hand, or null when nothing is. No view draws from it yet (only
+   * the spear is drawn in its hand, from `getSpear`); checks read it.
+   */
+  readonly itemDefId: number | null;
+  /**
+   * True while both the stick man's hands are on something else (the airplane it carries or sits
+   * in): every slot keeps its item, but nothing comes out of one and selecting does nothing until
+   * its hands are free, when the selected slot's item is in its hand again.
+   */
+  readonly isPutAway: boolean;
+}
+
+/**
+ * The slot the stick man's hand is on and the item in its hand right now, and whether what the
+ * slots hold is put away.
+ */
+export function getHeldItem(handle: SimHandle): HeldItemView {
+  if (!(handle instanceof Sim)) {
+    throw new TypeError('not a sim made by createSim or restoreSim');
+  }
+  const isPutAway = arePlayerHandsFull(handle);
+  const { selectedSlot } = handle.getStateOf(inventorySlice);
+  return { slot: isPutAway ? null : selectedSlot, itemDefId: getItemInHand(handle), isPutAway };
 }
 
 /** An item that was given into a slot, as a view marks it. */

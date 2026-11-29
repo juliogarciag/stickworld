@@ -1,5 +1,5 @@
 import {
-  AIRPLANE_ITEM_ID,
+  AIRPLANE_DEF_ID,
   PAPER_AIRPLANE_RECIPE_ID,
   PAPER_ITEM_ID,
   SPEAR_ITEM_ID,
@@ -183,7 +183,7 @@ const RECIPE_DRAWINGS: Readonly<Record<number, readonly DrawingStep[]>> = {
     { drawing: getItemDrawing(PAPER_ITEM_ID), holdSeconds: HOLD.sheet },
     ...AIRPLANE_FOLDS.map((drawing) => ({ drawing, holdSeconds: HOLD.step })),
     // Folded in half along the crease and seen from its side: the airplane.
-    { drawing: getItemDrawing(AIRPLANE_ITEM_ID), holdSeconds: HOLD.made },
+    { drawing: getItemDrawing(AIRPLANE_DEF_ID), holdSeconds: HOLD.made },
   ],
   [SPEAR_RECIPE_ID]: [
     { drawing: getItemDrawing(PAPER_ITEM_ID), holdSeconds: HOLD.sheet },

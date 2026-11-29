@@ -1,4 +1,4 @@
-import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID } from '@stickworld/sim';
+import { AIRPLANE_DEF_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID } from '@stickworld/sim';
 import type { Stroke, StrokePoint } from '../render/strokes';
 import { PENCIL } from '../render/strokes/pencil';
 import type { Rectangle } from './itemSlots';
@@ -67,7 +67,7 @@ const ITEM_DRAWINGS: Readonly<Record<number, readonly UnitPath[]>> = {
     ],
   ],
   // The paper airplane from the side: a dart, with the fold along its middle.
-  [AIRPLANE_ITEM_ID]: [
+  [AIRPLANE_DEF_ID]: [
     [
       { x: 0.84, y: 0.44 },
       { x: 0.16, y: 0.26 },

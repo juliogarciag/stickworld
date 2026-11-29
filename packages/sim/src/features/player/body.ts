@@ -96,6 +96,17 @@ export function stopCarrying(sim: Sim): void {
 }
 
 /**
+ * True while both the stick man's hands are taken: on what it carries over its head, or on what it
+ * sits in. It has none left for what is in a slot, which is put away until its hands are free.
+ * Struck down it has let go of everything, from the tick of the blow.
+ */
+export function arePlayerHandsFull(sim: Sim): boolean {
+  const player = sim.getStateOf(playerSlice);
+  const isHoldingOn = player.isCarrying || player.isSeated;
+  return isHoldingOn && player.ticksSinceStruck === null;
+}
+
+/**
  * The stick man holds something up to read from now on: it stands where it is, and the keys that
  * walk and jump it do nothing, until `stopReading`. What it reads belongs to the feature that says
  * so. A key that is still held when it stops reading walks it on.

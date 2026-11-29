@@ -1,25 +1,31 @@
-import type { ItemSlot } from '@stickworld/sim';
+import type { HeldItemView, ItemSlot } from '@stickworld/sim';
 import type { Stroke, StrokePoint } from '../render/strokes';
 import { getRubbedOutSoFar, getWrittenSoFar } from '../render/strokes/partly';
 import { PENCIL } from '../render/strokes/pencil';
 import { buildStrokesInBox, getItemDrawing } from './itemDrawings';
+import { buildKeysAndWords } from './keysAndWords';
 
 /**
  * The item slots, drawn in pencil in the top right corner of the screen, small,
  * out of the way of what is written on the sheet and of the letter the stick man holds
  * up: a box per slot
  * with the item it holds inside, and a second, heavier
- * box around the selected one. What a slot holds and whether it is selected
- * are the sim's (`getItemSlots`); only where and how it is drawn is decided here.
+ * box around the one the stick man's hand is on, the selected one, whose item is the one in its
+ * hand. While its items are put away, both hands on the airplane, every slot is drawn faint, in
+ * the pale pencil, and none has the second box. What a slot holds is the sim's (`getItemSlots`),
+ * and so are which slot its hand is on and whether the slots are put away (`getHeldItem`); only
+ * where and how it is drawn is decided here.
  *
  * A slot that an item has just arrived in is marked for a moment: a few short
  * ticks around its box, drawn and then rubbed out. When it arrived is the sim's
  * (`getItemArrivals`); what arrives by flying in (the letter that is put away)
  * lands a little later than the sim has it, and until then the slot shows nothing.
  *
- * A slot has no number written under it: with one slot the key that selects
- * it is never needed, and a "1" under the box read as how many the stick man has. When
- * there are several slots, say which key is which some other way.
+ * A slot has no bare number written under it: a "1" under the box read as how many the stick
+ * man has. Which key takes a slot's item in its hand is shown the way every key is, in a box
+ * (`keysAndWords.ts`), under the slot, and only while the key would do something, which the sim
+ * says (`canSelectItemSlot`): under a slot that holds an item and is not the selected one. So no
+ * key is drawn until the stick man holds two things.
  */
 
 /** A rectangle of the HUD, in the HUD camera's world pixels. */
@@ -31,12 +37,14 @@ export interface Rectangle {
 }
 
 /**
- * Where slot number `slot` (counted from 1) is drawn when the HUD camera sees `seen`: a row from
- * the top right corner, the first slot in the corner and each next one to its left.
+ * Where slot number `slot` (counted from 1) of `slotCount` is drawn when the HUD camera sees
+ * `seen`: a row that ends in the top right corner, read from left to right as the keys are, so
+ * the last slot is in the corner and the first is furthest to its left.
  */
-export function getItemSlotBox(slot: number, seen: Rectangle): Rectangle {
+export function getItemSlotBox(slot: number, slotCount: number, seen: Rectangle): Rectangle {
+  const slotsToRight = slotCount - slot;
   const rightOffset =
-    SLOT_LAYOUT.margin + SLOT_LAYOUT.side + (slot - 1) * (SLOT_LAYOUT.side + SLOT_LAYOUT.spacing);
+    SLOT_LAYOUT.margin + SLOT_LAYOUT.side + slotsToRight * (SLOT_LAYOUT.side + SLOT_LAYOUT.spacing);
   return {
     x: seen.x + seen.width - rightOffset,
     y: seen.y + SLOT_LAYOUT.margin,
@@ -59,23 +67,66 @@ export interface ShownArrival {
 }
 
 /**
+ * How far in from the right side of what the HUD camera sees a row of `slotCount` slots reaches,
+ * the second box of a selected one included: the room that what is drawn beside them, the letter
+ * the stick man holds up, has to leave.
+ */
+export function measureItemSlotsRoom(slotCount: number): number {
+  return (
+    SLOT_LAYOUT.margin +
+    slotCount * SLOT_LAYOUT.side +
+    Math.max(0, slotCount - 1) * SLOT_LAYOUT.spacing +
+    SLOT_LAYOUT.selectedOutset
+  );
+}
+
+/** What is shown at the slots beside what they hold. */
+export interface ShownAtItemSlots {
+  /**
+   * The slot the stick man's hand is on and whether the slots are put away, as `getHeldItem` gave
+   * it: the second box goes around that slot, and put away every slot is drawn faint with none.
+   * Left out, the second box is around the selected slot and nothing is faint.
+   */
+  readonly heldItem?: HeldItemView;
+  /** The items on their way into a slot or just landed in one. */
+  readonly arrivals?: readonly ShownArrival[];
+  /**
+   * The keys to show as the player knows them, the first for slot 1; a slot with none there gets
+   * no key. Whether a slot's key would do something is the sim's (`canSelectItemSlot`).
+   */
+  readonly keyNames?: readonly (string | undefined)[];
+}
+
+/**
  * The strokes that draw `slots` when the HUD camera sees `seen`. For each slot, in this order: its
- * box, the item it holds, the second box when it is selected, and last the ticks around it while
- * `arrivals` has it as just landed.
+ * box, the item it holds, the second box when it is the one the stick man's hand is on, under it
+ * its key in a box when `shown.keyNames` has one for it, and last the ticks around it while
+ * `shown.arrivals` has it as just landed. Put away (`shown.heldItem`), the box and the item are
+ * drawn in the pale pencil.
  */
 export function buildItemSlotStrokes(
   slots: readonly ItemSlot[],
   seen: Rectangle,
-  arrivals: readonly ShownArrival[] = [],
+  shown: ShownAtItemSlots = {},
 ): Stroke[] {
+  const { heldItem } = shown;
+  // The pale pencil while the slots are put away. A stroke that names none is graphite.
+  const pencil: Pick<Stroke, 'colour'> = heldItem?.isPutAway ? { colour: 'pale' } : {};
   return slots.flatMap((itemSlot) => {
-    const box = getItemSlotBox(itemSlot.slot, seen);
-    const arrival = arrivals.find((candidate) => candidate.slot === itemSlot.slot);
+    const box = getItemSlotBox(itemSlot.slot, slots.length, seen);
+    const isHandOnSlot = heldItem ? heldItem.slot === itemSlot.slot : itemSlot.isSelected;
+    const keyName = shown.keyNames?.[itemSlot.slot - 1];
+    const arrival = shown.arrivals?.find((candidate) => candidate.slot === itemSlot.slot);
     const isItemShown = itemSlot.itemDefId !== null && arrival?.isFlyingIn !== true;
     return [
-      { points: getCorners(box), thickness: PENCIL.thickness, isClosed: true },
-      ...(isItemShown ? buildStrokesInBox(box, getItemDrawing(itemSlot.itemDefId)) : []),
-      ...(itemSlot.isSelected
+      { points: getCorners(box), thickness: PENCIL.thickness, isClosed: true, ...pencil },
+      ...(isItemShown
+        ? buildStrokesInBox(box, getItemDrawing(itemSlot.itemDefId)).map((stroke) => ({
+            ...stroke,
+            ...pencil,
+          }))
+        : []),
+      ...(isHandOnSlot
         ? [
             {
               points: getCorners(growBy(box, SLOT_LAYOUT.selectedOutset)),
@@ -84,6 +135,7 @@ export function buildItemSlotStrokes(
             },
           ]
         : []),
+      ...(keyName === undefined ? [] : buildSlotKeyStrokes(keyName, box)),
       ...(arrival === undefined ? [] : buildArrivalTicks(box, arrival.landedFor)),
     ];
   });
@@ -118,7 +170,25 @@ const SLOT_LAYOUT = {
   selectedOutset: 9,
   /** How much heavier than a usual line the second box is. */
   selectedWeight: 1.5,
+  /** From the bottom of a slot to the top of the box of its key. */
+  keyBelow: 20,
 } as const;
+
+/** A slot's key: smaller than a key in a prompt, since it only says which slot is which. */
+const SLOT_KEY = { keySide: 40, keyPadding: 10, letterHeight: 20, keyGap: 0 } as const;
+
+/** The key called `keyName` in its box, under the middle of the slot drawn in `box`. */
+function buildSlotKeyStrokes(keyName: string, box: Rectangle): Stroke[] {
+  return buildKeysAndWords({
+    keys: [keyName],
+    words: '',
+    position: {
+      x: box.x + (box.width - SLOT_KEY.keySide) / 2,
+      y: box.y + box.height + SLOT_LAYOUT.keyBelow,
+    },
+    sizes: SLOT_KEY,
+  }).strokes;
+}
 
 /** The four corners of `box`, starting at the top left, the way a hand draws a square. */
 function getCorners(rectangle: Rectangle): StrokePoint[] {

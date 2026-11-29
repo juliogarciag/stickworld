@@ -1,5 +1,6 @@
 import type { Def } from '../../content/defs';
-import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID } from '../inventory/defs';
+import { AIRPLANE_DEF_ID } from '../airplane/defs';
+import { PAPER_ITEM_ID, SPEAR_ITEM_ID } from '../inventory/defs';
 
 /**
  * The recipes: what an item the stick man holds can be made into. Ids 400-499 are this
@@ -9,7 +10,11 @@ import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID } from '../inventory/def
 export interface RecipeDef extends Def {
   /** The def id of the item the recipe uses up. */
   readonly madeFrom: number;
-  /** The def id of the item it leaves in the same slot. */
+  /**
+   * The def id of what it makes. An item is left in the same slot. A thing of the world, which
+   * the airplane is, leaves the slot empty and is made where that thing's feature says: the
+   * airplane over the stick man's head (ADR 0013).
+   */
   readonly makes: number;
 }
 
@@ -24,7 +29,7 @@ export const recipeDefs: readonly RecipeDef[] = [
     id: PAPER_AIRPLANE_RECIPE_ID,
     name: 'paper airplane',
     madeFrom: PAPER_ITEM_ID,
-    makes: AIRPLANE_ITEM_ID,
+    makes: AIRPLANE_DEF_ID,
   },
   {
     id: SPEAR_RECIPE_ID,

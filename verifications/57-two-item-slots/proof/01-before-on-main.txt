@@ -1,0 +1,4 @@
+PASS  on main the stick man has one slot, and the airplane is in it  (["paper airplane"])
+PASS  on main reading the spear’s letter takes the airplane: only the paper is held  (["paper"])
+
+ALL 2 CHECKS PASSED

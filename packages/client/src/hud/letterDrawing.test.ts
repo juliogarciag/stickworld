@@ -1,5 +1,5 @@
 import {
-  AIRPLANE_ITEM_ID,
+  AIRPLANE_DEF_ID,
   PAPER_AIRPLANE_RECIPE_ID,
   PAPER_ITEM_ID,
   SPEAR_ITEM_ID,
@@ -16,7 +16,7 @@ import {
 
 describe('the drawing on a letter', () => {
   it.each([
-    ['the airplane', PAPER_AIRPLANE_RECIPE_ID, AIRPLANE_ITEM_ID],
+    ['the airplane', PAPER_AIRPLANE_RECIPE_ID, AIRPLANE_DEF_ID],
     ['the spear', SPEAR_RECIPE_ID, SPEAR_ITEM_ID],
   ])(
     'starts as the paper of the item slots and ends as %s of the item slots',

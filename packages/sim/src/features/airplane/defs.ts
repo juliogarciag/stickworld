@@ -1,8 +1,16 @@
+import type { Def } from '../../content/defs';
+
 /**
- * The paper airplane once it is out of the stick man's slot and in the world: its size
- * and how it is put down, lifted, carried and lost. Metres and seconds, y
+ * The paper airplane. Ids 600-699 are this feature's block in content/defs.ts. It is a thing of
+ * the world and never an item: no slot holds it (ADR 0013).
+ */
+export const AIRPLANE_DEF_ID = 600;
+
+export const airplaneDefs: readonly Def[] = [{ id: AIRPLANE_DEF_ID, name: 'paper airplane' }];
+
+/**
+ * Its size and how it is put down, lifted, carried and lost. Metres and seconds, y
  * pointing down. Game feel lives here: change a number, never the logic.
- * The item the stick man holds before placing it is `AIRPLANE_ITEM_ID` (inventory).
  */
 export const AIRPLANE = {
   /** From nose to tail. Big enough to sit on. */

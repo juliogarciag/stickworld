@@ -1,7 +1,7 @@
 import {
-  AIRPLANE_ITEM_ID,
   PAPER_AIRPLANE_RECIPE_ID,
   PAPER_ITEM_ID,
+  SPEAR_ITEM_ID,
   type ItemSlot,
   type LetterPutAwayView,
 } from '@stickworld/sim';
@@ -117,7 +117,7 @@ describe('the letter being put away', () => {
   });
 
   it('flies to the slot that was given the paper, getting smaller all the way, and ends inside its box', () => {
-    const slotBox = getItemSlotBox(1, CAMERA_SEES);
+    const slotBox = getItemSlotBox(1, 1, CAMERA_SEES);
     const centreOfSlot = { x: slotBox.x + slotBox.width / 2, y: slotBox.y + slotBox.height / 2 };
     const measureAt = (progress: number) => {
       const box = measureBox(buildStrokes(makePutAway(progress * PUT_AWAY.seconds)));
@@ -143,6 +143,27 @@ describe('the letter being put away', () => {
     expect(last.top + last.height).toBeLessThan(slotBox.y + slotBox.height);
   });
 
+  it('goes by the slot it was given into when the stick man holds two sheets: the letter is on its way to that slot, and only that slot waits for it', () => {
+    const flying = { ...makePutAway(0.2), gave: { itemDefId: PAPER_ITEM_ID, slot: 2 } };
+    const twoSheets: ItemSlot[] = [
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: PAPER_ITEM_ID, isSelected: true },
+    ];
+    expect(findLeavingLetter(flying, twoSheets)).toBe(flying);
+    // The sheet in the second slot was rolled while the letter flew: the first slot still holds
+    // paper, and the letter is no longer on its way.
+    const rolled = [twoSheets[0]!, { ...twoSheets[1]!, itemDefId: SPEAR_ITEM_ID }];
+    expect(findLeavingLetter(flying, rolled)).toBeNull();
+    // The first sheet arrived long ago and is shown as it is; only the second is held back.
+    const arrivals = [
+      { slot: 1, itemDefId: PAPER_ITEM_ID, arrivedFor: 60 },
+      { slot: 2, itemDefId: PAPER_ITEM_ID, arrivedFor: 0.2 },
+    ];
+    expect(buildShownArrivals(arrivals, flying, flying)).toEqual([
+      { slot: 2, landedFor: 0.2 - PUT_AWAY.seconds, isFlyingIn: true },
+    ]);
+  });
+
   it('is on its way until it has landed, and no longer once the paper it became is no longer in its slot', () => {
     const paperInSlot: ItemSlot[] = [{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }];
     const flying = makePutAway(PUT_AWAY.seconds - 0.01);
@@ -150,12 +171,15 @@ describe('the letter being put away', () => {
     expect(findLeavingLetter(makePutAway(PUT_AWAY.seconds), paperInSlot)).toBeNull();
     expect(findLeavingLetter(makePutAway(60), paperInSlot)).toBeNull();
     expect(findLeavingLetter(undefined, paperInSlot)).toBeNull();
-    // The key that uses the paper was pressed while it flew: the airplane is in the slot.
-    const airplaneInSlot = [{ ...paperInSlot[0]!, itemDefId: AIRPLANE_ITEM_ID }];
-    expect(findLeavingLetter(flying, airplaneInSlot)).toBeNull();
+    // The key that uses the paper was pressed while it flew: the spear is in the slot, or, the
+    // paper folded into the airplane, nothing is.
+    const spearInSlot = [{ ...paperInSlot[0]!, itemDefId: SPEAR_ITEM_ID }];
+    expect(findLeavingLetter(flying, spearInSlot)).toBeNull();
+    const emptySlot = [{ ...paperInSlot[0]!, itemDefId: null, isSelected: false }];
+    expect(findLeavingLetter(flying, emptySlot)).toBeNull();
     // A letter that gave nothing has no slot to wait for.
     const givingNothing = { ...flying, gave: null };
-    expect(findLeavingLetter(givingNothing, airplaneInSlot)).toBe(givingNothing);
+    expect(findLeavingLetter(givingNothing, spearInSlot)).toBe(givingNothing);
   });
 
   it('lands the paper in its slot when the sheet does: nothing of it is shown there before, and the ticks come after', () => {
@@ -176,7 +200,7 @@ describe('the letter being put away', () => {
 
   it('shows what was made of the paper at once when the key that uses it was pressed while the sheet flew', () => {
     const flying = makePutAway(0.2);
-    const made = { slot: 1, itemDefId: AIRPLANE_ITEM_ID, arrivedFor: 0.2 };
+    const made = { slot: 1, itemDefId: SPEAR_ITEM_ID, arrivedFor: 0.2 };
     expect(buildShownArrivals([made], flying, null)).toEqual([
       { slot: 1, landedFor: 0.2 - PUT_AWAY.seconds, isFlyingIn: false },
     ]);
@@ -260,8 +284,8 @@ function makePutAway(putAwayFor: number): LetterPutAwayView {
 
 /** `leaving` as it is drawn on its way to the first slot, or rubbed out when it gave nothing. */
 function buildPutAway(leaving: LetterPutAwayView): LetterPutAwayDrawing {
-  const slotBox = leaving.gave ? getItemSlotBox(leaving.gave.slot, CAMERA_SEES) : null;
-  return buildLetterPutAway(leaving, slotBox, CAMERA_SEES);
+  const slotBox = leaving.gave ? getItemSlotBox(leaving.gave.slot, 1, CAMERA_SEES) : null;
+  return buildLetterPutAway(leaving, { slotBox, seen: CAMERA_SEES });
 }
 
 /** Every line of `leaving` as it is drawn: those of the sheet, then those of the flap. */

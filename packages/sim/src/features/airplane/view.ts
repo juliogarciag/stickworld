@@ -10,6 +10,11 @@ import { airplaneSlice } from './state';
  * the stick man's hands are the view's business.
  */
 export interface AirplaneView {
+  /**
+   * The tick it was made on. Two airplanes are told apart by it: a view that eases the airplane
+   * from where it last drew it starts afresh for another one.
+   */
+  readonly madeAtTick: number;
   /** The middle of its underside, in metres. */
   readonly position: Point;
   /** Which way its nose points: 1 right, -1 left. */
@@ -45,8 +50,8 @@ export interface AirplaneView {
 }
 
 /**
- * The airplane in the world, or undefined while there is none: it is an item in the stick man's
- * slot, or lost, or not made yet.
+ * The airplane, or undefined while there is none: it is lost, or not made yet. It is never an
+ * item in a slot (ADR 0013).
  */
 export function getAirplane(handle: SimHandle): AirplaneView | undefined {
   if (!(handle instanceof Sim)) {
@@ -57,6 +62,7 @@ export function getAirplane(handle: SimHandle): AirplaneView | undefined {
     return undefined;
   }
   return {
+    madeAtTick: airplane.madeAtTick,
     position: { x: airplane.x, y: airplane.y },
     facing: airplane.facing,
     length: AIRPLANE.length,
@@ -92,7 +98,7 @@ export function getSteeringAsked(handle: SimHandle): SteerDirection {
 /**
  * What the stick man is told about the airplane the stick man has before the stick man has flown
  * it, for a view that says so beside the keys: `takeToEdge` until it sits on an edge, then
- * `createSimReadyToBoard` while it sits there, where the key boards it.
+ * `readyToBoard` while it sits there, where the key boards it.
  */
 export type FlyingHint = 'takeToEdge' | 'readyToBoard';
 

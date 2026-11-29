@@ -8,11 +8,11 @@ import type { Def } from '../../content/defs';
 /** The sheet of paper a letter gives: what the stick man makes things of. */
 export const PAPER_ITEM_ID = 200;
 
-/**
- * The paper airplane the stick man folds the paper into (the `crafting` feature's recipe). Placed
- * on the floor it is the `airplane` feature's.
+/*
+ * 201 was the paper airplane as an item in a slot. It is retired and never used again (ADR 0013):
+ * the airplane is too big for a slot, and is only ever a thing of the world (`AIRPLANE_DEF_ID`,
+ * the `airplane` feature's).
  */
-export const AIRPLANE_ITEM_ID = 201;
 
 /**
  * The spear the stick man rolls the paper into: a sheet rolled tight to a point (the `crafting`
@@ -20,12 +20,15 @@ export const AIRPLANE_ITEM_ID = 201;
  */
 export const SPEAR_ITEM_ID = 202;
 
-/** How many item slots the stick man has. The player counts them from 1. */
-export const ITEM_SLOT_COUNT = 1;
+/**
+ * How many item slots the stick man has. The player counts them from 1. Two, and two items that
+ * go in them, the paper and the spear: a spear and a sheet, or a sheet from each of two letters,
+ * never two spears (ADR 0012, ADR 0013).
+ */
+export const ITEM_SLOT_COUNT = 2;
 
 export const itemDefs: readonly Def[] = [
   { id: PAPER_ITEM_ID, name: 'paper' },
-  { id: AIRPLANE_ITEM_ID, name: 'paper airplane' },
   { id: SPEAR_ITEM_ID, name: 'spear' },
 ];
 

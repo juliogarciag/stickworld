@@ -1,3 +1,4 @@
+import { airplaneDefs } from '../features/airplane/defs';
 import { enemyDefs } from '../features/enemy/defs';
 import { flagDefs } from '../features/flag/defs';
 import { recipeDefs } from '../features/crafting/defs';
@@ -17,8 +18,9 @@ import { letterDefs } from '../features/letter/defs';
  *     300-399  letter
  *     400-499  crafting: the recipes
  *     500-599  enemy: the kinds of enemy
+ *     600-699  airplane: the paper airplane, a thing of the world and not an item
  *
- * The next free block is 600-699.
+ * The next free block is 700-799.
  */
 export interface Def {
   readonly id: number;
@@ -31,6 +33,7 @@ export const defs: readonly Def[] = [
   ...letterDefs,
   ...recipeDefs,
   ...enemyDefs,
+  ...airplaneDefs,
 ];
 
 assertUniqueIds(defs);

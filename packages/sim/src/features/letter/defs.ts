@@ -23,8 +23,8 @@ export interface LetterDef extends Def {
   readonly teachesRecipe: number;
   /**
    * The def id of the item the letter becomes when it is put away, for the stick man that has
-   * neither that item nor what the recipe makes of it: in its hand, in place of what it held when
-   * it has no slot free. It is also what is there again for the stick man who has read the letter:
+   * neither that item nor what the recipe makes of it: in its hand, in an empty slot, which there
+   * always is for it. It is also what is there again for the stick man who has read the letter:
    * lying where the letter was when the level starts again, or fallen from the sky where the stick
    * man stands (`index.ts` says when).
    */

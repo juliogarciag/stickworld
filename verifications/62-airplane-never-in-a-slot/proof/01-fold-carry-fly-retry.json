@@ -1,0 +1,197 @@
+{
+  "level": {
+    "id": 5,
+    "start": {
+      "x": 2,
+      "y": 0
+    },
+    "floor": [
+      {
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 13,
+          "y": 0
+        }
+      },
+      {
+        "start": {
+          "x": 13.8,
+          "y": 0
+        },
+        "end": {
+          "x": 18,
+          "y": 0
+        }
+      },
+      {
+        "start": {
+          "x": 19.5,
+          "y": 0
+        },
+        "end": {
+          "x": 29,
+          "y": 0
+        }
+      },
+      {
+        "start": {
+          "x": 37,
+          "y": 0
+        },
+        "end": {
+          "x": 76,
+          "y": 0
+        }
+      }
+    ],
+    "gaps": [
+      {
+        "start": 13,
+        "end": 13.8
+      },
+      {
+        "start": 18,
+        "end": 19.5
+      },
+      {
+        "start": 29,
+        "end": 37
+      }
+    ],
+    "placements": [
+      {
+        "defId": 300,
+        "name": "the letter about the paper airplane",
+        "x": 22.5
+      },
+      {
+        "defId": 301,
+        "name": "the letter about the spear",
+        "x": 44
+      },
+      {
+        "defId": 100,
+        "name": "flag",
+        "x": 73
+      }
+    ],
+    "enemies": [
+      62
+    ],
+    "itemNames": {
+      "100": "flag",
+      "200": "paper",
+      "202": "spear",
+      "300": "the letter about the paper airplane",
+      "301": "the letter about the spear",
+      "400": "paper airplane",
+      "401": "spear",
+      "500": "club enemy",
+      "600": "paper airplane"
+    }
+  },
+  "results": [
+    {
+      "name": "dev server up, started by this run",
+      "pass": true
+    },
+    {
+      "name": "the letter gives the paper into a slot, and J would fold it",
+      "pass": true,
+      "details": "{\"slots\":[{\"slot\":1,\"itemDefId\":200,\"isSelected\":true,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false}],\"itemUse\":\"craft\"}"
+    },
+    {
+      "name": "J folds the paper and the airplane is over the stick man’s head at once, carried",
+      "pass": true,
+      "details": "{\"madeAtTick\":831,\"position\":{\"x\":22.569999999999883,\"y\":-1.82},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"carried\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":false}"
+    },
+    {
+      "name": "no slot holds an airplane: the paper left its slot and both slots are empty",
+      "pass": true,
+      "details": "[{\"slot\":1,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false}]"
+    },
+    {
+      "name": "carrying, J has no use, K would put the airplane down, and the stick man is told to take it to the edge",
+      "pass": true,
+      "details": "{\"itemUse\":null,\"interaction\":\"putDown\",\"flyingHint\":\"takeToEdge\"}"
+    },
+    {
+      "name": "J, L and the slot keys change nothing while the airplane is carried",
+      "pass": true,
+      "details": "{\"airplane\":\"carried\",\"held\":{\"slot\":null,\"itemDefId\":null,\"isPutAway\":true}}"
+    },
+    {
+      "name": "K puts the airplane down on the edge, where it is ready to board",
+      "pass": true,
+      "details": "{\"airplane\":{\"madeAtTick\":831,\"position\":{\"x\":28.896666666666345,\"y\":0},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"resting\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":true},\"interaction\":\"board\"}"
+    },
+    {
+      "name": "J does nothing to an airplane on the floor: it is K’s alone",
+      "pass": true,
+      "details": "{\"itemUse\":null,\"airplane\":\"resting\"}"
+    },
+    {
+      "name": "the flight crosses the long gap and the airplane lies on the far side, still in the world",
+      "pass": true,
+      "details": "stands at 42.02"
+    },
+    {
+      "name": "with an airplane in the world the fold is not offered: the paper is for the spear, with nothing to switch",
+      "pass": true,
+      "details": "{\"knownRecipes\":[{\"defId\":400,\"name\":\"paper airplane\"},{\"defId\":401,\"name\":\"spear\"}],\"canMake\":{\"defId\":401,\"name\":\"spear\"},\"couldMakeInstead\":null}"
+    },
+    {
+      "name": "J rolls the spear, in the slot the paper was in, and it is in the stick man’s hand",
+      "pass": true,
+      "details": "[{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false}]"
+    },
+    {
+      "name": "K lifts the airplane (never J), and with both hands on it the spear is put away in its slot",
+      "pass": true,
+      "details": "{\"held\":{\"slot\":null,\"itemDefId\":null,\"isPutAway\":true},\"slots\":[{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false}]}"
+    },
+    {
+      "name": "with the spear in a slot too, J, L and the slot keys change nothing while the airplane is carried, and no slot’s key is shown",
+      "pass": true,
+      "details": "[{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false}]"
+    },
+    {
+      "name": "K puts the airplane down and the spear is in its hand again with no other press",
+      "pass": true,
+      "details": "{\"slot\":1,\"itemDefId\":202,\"isPutAway\":false}"
+    },
+    {
+      "name": "the level starts again with a new airplane lying where its letter was, not in a slot and not in its hands",
+      "pass": true,
+      "details": "{\"madeAtTick\":2861,\"position\":{\"x\":22.5,\"y\":0},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"resting\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":false}"
+    },
+    {
+      "name": "the spear it died with is kept and in its hand, and no letter or sheet lies there to be read or picked up twice",
+      "pass": true,
+      "details": "{\"slots\":[{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"isKeyShown\":false},{\"slot\":2,\"itemDefId\":null,\"isSelected\":false,\"isKeyShown\":false}],\"letters\":[],\"spare\":[]}"
+    },
+    {
+      "name": "past both gaps the airplane lies there and K lifts it: nothing is read, picked up or folded, and no sheet fell",
+      "pass": true,
+      "details": "{\"interaction\":\"lift\",\"airplane\":\"carried\"}"
+    },
+    {
+      "name": "the retry is lift, put down, board, fly: on the far side the spear is in its hand again, nothing read or rolled twice",
+      "pass": true,
+      "details": "{\"held\":{\"slot\":1,\"itemDefId\":202,\"isPutAway\":false},\"spare\":[]}"
+    },
+    {
+      "name": "the spear tears the enemy and the stick man reaches the flag",
+      "pass": true,
+      "details": "{\"flag\":true,\"action\":\"cheering\"}"
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "details": ""
+    }
+  ]
+}

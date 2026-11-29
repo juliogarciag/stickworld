@@ -1,0 +1,22 @@
+PASS  dev server up, started by this run
+PASS  hands free next to the airplane: the spear is in its hand, J thrusts, K lifts  ({"spear":"ready","heldItem":{"slot":1,"itemDefId":202,"isPutAway":false},"itemUse":"thrust"})
+PASS  carrying: the sim gives no spear in its hand, and says the slots are put away  ({"spear":null,"heldItem":{"slot":null,"itemDefId":null,"isPutAway":true}})
+PASS  carrying: the spear stays in its slot, which stays the selected one  ({"slot":1,"itemDefId":202,"isSelected":true,"arrivedFor":5.266666666666667,"onPage":{"x":1200,"y":32,"width":48,"height":48}})
+PASS  carrying: J and L are not offered, and K is to put the airplane down  ({"itemUse":null,"interaction":"putDown"})
+PASS  carrying: the slot is drawn faint on the HUD, with nothing in it as dark as graphite  (graphite pixels in the slot: 1434 in its hand, 0 put away)
+PASS  carrying: J does nothing  ({"airplane":"carried","spear":null,"slot":{"slot":1,"itemDefId":202,"isSelected":true,"arrivedFor":8.05,"onPage":{"x":1200,"y":32,"width":48,"height":48}}})
+PASS  carrying: L does nothing  ({"airplane":"carried","spear":null,"slot":{"slot":1,"itemDefId":202,"isSelected":true,"arrivedFor":8.366666666666667,"onPage":{"x":1200,"y":32,"width":48,"height":48}}})
+PASS  carrying: 1 does nothing  ({"airplane":"carried","spear":null,"slot":{"slot":1,"itemDefId":202,"isSelected":true,"arrivedFor":8.633333333333333,"onPage":{"x":1200,"y":32,"width":48,"height":48}}})
+PASS  put down: the spear is in its hand again, ready, with no other press, and J thrusts  ({"spear":"ready","heldItem":{"slot":1,"itemDefId":202,"isPutAway":false}})
+PASS  put down: the slot is drawn in graphite again  (1425 graphite pixels in the slot)
+PASS  J then K at once: the airplane is lifted and the spear is out of its hand  ({"spear":null})
+PASS  put down on the edge: the spear is in its hand, and K boards the airplane  ({"spear":"ready","interaction":"board"})
+PASS  seated: no spear in its hand, the slots put away, J and L not offered  ({"spear":null,"heldItem":{"slot":null,"itemDefId":null,"isPutAway":true},"itemUse":null})
+PASS  seated: J and 1 do nothing  ({"action":"seated","slot":{"slot":1,"itemDefId":202,"isSelected":true,"arrivedFor":16.916666666666668,"onPage":{"x":1200,"y":32,"width":48,"height":48}}})
+PASS  jumped out: the spear is in its hand again with no other press  ({"action":"jumping","spear":"ready"})
+PASS  the paper: J folds it with hands free, and is not offered while carrying  ({"free":"craft","carried":null})
+PASS  the paper: J and L while carrying leave it a sheet of paper in its slot  ({"slot":1,"itemDefId":200,"isSelected":true,"arrivedFor":3,"onPage":{"x":1200,"y":32,"width":48,"height":48}})
+PASS  the paper: put down, J folds it again  ({"itemUse":"craft"})
+PASS  no page errors
+
+ALL 20 CHECKS PASSED

@@ -141,6 +141,16 @@ describe('easeAirplanesOverTime', () => {
     const elsewhere = { ...RESTING, position: { x: 40, y: 0 } };
     expect(shownFor(elsewhere, FRAME)!.position).toEqual(elsewhere.position);
   });
+
+  it('starts afresh for another airplane though none was gone in between: the one a level that starts again gives is not slid in from where the last one lay', () => {
+    const shownFor = easeAirplanesOverTime();
+    shownFor({ ...RESTING, position: { x: 40, y: 0 } }, FRAME);
+    const givenBack = { ...RESTING, madeAtTick: RESTING.madeAtTick + 1 };
+    expect(shownFor(givenBack, FRAME)!.position).toEqual(givenBack.position);
+    // The same airplane lifted is still eased from the floor to the stick man's hands.
+    const lifted = { ...givenBack, state: 'carried' as const, position: { x: 5, y: -1.8 } };
+    expect(shownFor(lifted, FRAME)!.position.y).toBeGreaterThan(lifted.position.y);
+  });
 });
 
 // ---- Helpers ----
@@ -155,6 +165,7 @@ const ON_FLOOR: ShownAirplane = {
   noseDown: 0,
 };
 const RESTING: AirplaneView = {
+  madeAtTick: 100,
   position: { x: 5, y: 0 },
   facing: 1,
   length: 1.4,

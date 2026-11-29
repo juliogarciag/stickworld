@@ -80,7 +80,10 @@ describe("'game/playAgain'", () => {
     expect(sim.tick).toBe(tick + 1);
     expect(sim.seed).toBe(1);
     expect(getStickMan(sim)).toMatchObject({ feet: levels[0]!.start, action: 'standing' });
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: null, isSelected: false }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getCrafting(sim).knownRecipes).toEqual([]);
     expect(sim.takeSnapshot().slices.lettersRead).toEqual([]);
     expect(getGame(sim)).toEqual({ isOver: false, isPlayAgainOffered: false });

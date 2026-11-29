@@ -1,55 +1,104 @@
 import { describe, expect, it } from 'vitest';
 import { airplaneYard } from '../../content/levels/airplaneYard';
 import { STICK_MAN_HEIGHT } from '../../content/tuning';
+import type { Blow } from '../../core/blow';
 import type { Command } from '../../core/commands';
 import { Sim } from '../../core/sim';
 import { features } from '..';
-import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID } from '../inventory/defs';
+import { PAPER_ITEM_ID } from '../inventory/defs';
 import { giveItem } from '../inventory/give';
-import { getItemSlots } from '../inventory/view';
+import { getHeldItem, getItemSlots } from '../inventory/view';
 import { getItemUse } from '../item/view';
+import { AIRPLANE_LETTER_ID } from '../letter/defs';
 import { getLetters } from '../letter/view';
+import { getPlayerBody, strikePlayerWith } from '../player/body';
 import { PLAYER } from '../player/defs';
 import { getStickMan } from '../player/view';
 import { getInteraction } from '../world/view';
 import { AIRPLANE, FLIGHT } from './defs';
-import { __testing__, hasAirplane } from './index';
-import { getAirplane, getFlyingHint } from './view';
+import { __testing__, hasAirplane, putNewAirplaneOnFloor, putNewAirplaneOverHead } from './index';
+import { getAirplane, getFlyingHint, getSteeringAsked } from './view';
 
-describe('placing the airplane', () => {
-  it('puts it on the floor in front of the stick man, the way the stick man faces, and empties the slot', () => {
-    const sim = createSimHoldingAirplane();
-    sim.step([{ type: 'player/walk', direction: -1 }]);
-    sim.step([{ type: 'player/walk', direction: 0 }]);
+describe("a new airplane over the stick man's head", () => {
+  it('is carried from the moment the paper is folded: the paper is gone from its slot and both hands are on the airplane', () => {
+    const sim = createSimCarryingAirplane();
     const { feet } = getStickMan(sim);
-    sim.step([USE_ITEM]);
     expect(getAirplane(sim)).toEqual({
-      position: { x: feet.x - AIRPLANE.putDownAhead, y: 0 },
-      facing: -1,
+      position: { x: feet.x, y: feet.y - STICK_MAN_HEIGHT - AIRPLANE.carriedAbove },
+      facing: 1,
+      madeAtTick: expect.any(Number),
       length: AIRPLANE.length,
       height: AIRPLANE.height,
-      state: 'resting',
+      state: 'carried',
       verticalSpeed: 0,
       speed: 0,
       pitch: 0,
       stallSpeed: FLIGHT.stallSpeed,
       isOnEdge: false,
     });
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: null, isSelected: true }]);
+    expect(getStickMan(sim).isCarrying).toBe(true);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
+    expect(getHeldItem(sim)).toEqual({ slot: null, itemDefId: null, isPutAway: true });
     expect(getItemUse(sim)).toBeNull();
+    expect(getInteraction(sim)).toBe('putDown');
   });
 
-  it("needs the airplane to be the selected item, and the stick man's feet on the floor", () => {
-    const unselected = createSimHoldingAirplane();
-    unselected.step([SELECT_SLOT_1]);
-    unselected.step([USE_ITEM]);
-    expect(getAirplane(unselected)).toBeUndefined();
+  it('is made by `putNewAirplaneOverHead` where the stick man stands, facing the way it faces, with nothing asked of its slots', () => {
+    const sim = new Sim({ features, start: { seed: 1, level: 3 } });
+    sim.step([{ type: 'player/walk', direction: -1 }]);
+    sim.step([{ type: 'player/walk', direction: 0 }]);
+    expect(hasAirplane(sim)).toBe(false);
+    putNewAirplaneOverHead(sim);
+    const { feet } = getStickMan(sim);
+    expect(hasAirplane(sim)).toBe(true);
+    expect(getAirplane(sim)).toMatchObject({
+      state: 'carried',
+      facing: -1,
+      position: { x: feet.x, y: feet.y - STICK_MAN_HEIGHT - AIRPLANE.carriedAbove },
+      speed: 0,
+      pitch: 0,
+    });
+    expect(getStickMan(sim).isCarrying).toBe(true);
+    expect(getInteraction(sim)).toBe('putDown');
+  });
 
-    const jumping = createSimHoldingAirplane();
-    jumping.step([{ type: 'player/jump' }]);
-    jumping.step([USE_ITEM]);
-    expect(getAirplane(jumping)).toBeUndefined();
-    expect(getItemSlots(jumping)[0]?.itemDefId).toBe(AIRPLANE_ITEM_ID);
+  it('is not made while there is an airplane in the world already: there is one at a time', () => {
+    const resting = createSimWithAirplaneOnFloor();
+    const before = resting.takeSnapshot();
+    putNewAirplaneOverHead(resting);
+    expect(resting.takeSnapshot()).toEqual(before);
+    expect(getAirplane(resting)!.state).toBe('resting');
+    expect(getStickMan(resting).isCarrying).toBe(false);
+
+    const carrying = createSimCarryingAirplane();
+    const carriedBefore = carrying.takeSnapshot();
+    putNewAirplaneOverHead(carrying);
+    expect(carrying.takeSnapshot()).toEqual(carriedBefore);
+  });
+
+  it('keeps which way the player last asked to steer', () => {
+    const sim = new Sim({ features, start: { seed: 1, level: 3 } });
+    sim.step([{ type: 'airplane/steer', direction: 1 }]);
+    putNewAirplaneOverHead(sim);
+    expect(getSteeringAsked(sim)).toBe(1);
+  });
+});
+
+describe('using the held item', () => {
+  it('never puts the airplane down: carried or resting, with nothing else, the key has no use and changes nothing', () => {
+    for (const createSim of [createSimCarryingAirplane, createSimWithAirplaneOnFloor]) {
+      const sim = createSim();
+      const untouched = createSim();
+      const { state } = getAirplane(sim)!;
+      expect(getItemUse(sim)).toBeNull();
+      sim.step([USE_ITEM]);
+      untouched.step();
+      expect(getAirplane(sim)!.state).toBe(state);
+      expect(sim.takeSnapshot()).toEqual(untouched.takeSnapshot());
+    }
   });
 });
 
@@ -81,6 +130,32 @@ describe('lifting, carrying and putting down', () => {
     expect(getStickMan(sim)).toMatchObject({ action: 'walking', isCarrying: true });
   });
 
+  it('puts it down on the floor in front of the stick man, the way the stick man faces', () => {
+    const sim = createSimCarryingAirplane();
+    sim.step([{ type: 'player/walk', direction: -1 }]);
+    sim.step([{ type: 'player/walk', direction: 0 }]);
+    const { feet } = getStickMan(sim);
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)).toEqual({
+      position: { x: feet.x - AIRPLANE.putDownAhead, y: 0 },
+      facing: -1,
+      madeAtTick: expect.any(Number),
+      length: AIRPLANE.length,
+      height: AIRPLANE.height,
+      state: 'resting',
+      verticalSpeed: 0,
+      speed: 0,
+      pitch: 0,
+      stallSpeed: FLIGHT.stallSpeed,
+      isOnEdge: false,
+    });
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
+    expect(getItemUse(sim)).toBeNull();
+  });
+
   it("puts it down in front of the stick man and leaves the stick man's hands free", () => {
     const sim = createSimCarryingAirplane();
     const { feet } = getStickMan(sim);
@@ -106,19 +181,23 @@ describe('lifting, carrying and putting down', () => {
     expect(getAirplane(carrying)!.state).toBe('carried');
   });
 
-  it("shortens the stick man's jump while the stick man carries it, by the tuning value", () => {
-    expect(measureHeightOfJump(createSimHoldingAirplane())).toBeCloseTo(PLAYER.jumpHeight, 1);
+  it("shortens the stick man's jump while the stick man carries it, by a tuning value of its own", () => {
+    expect(measureHeightOfJump(createSimWithAirplaneOnFloor())).toBeCloseTo(PLAYER.jumpHeight, 1);
     expect(measureHeightOfJump(createSimCarryingAirplane())).toBeCloseTo(
       PLAYER.jumpHeightCarrying,
       1,
     );
-    expect(PLAYER.jumpHeightCarrying).toBeLessThanOrEqual(PLAYER.jumpHeight);
+    expect(PLAYER.jumpHeightCarrying).toBeLessThan(PLAYER.jumpHeight);
   });
 
-  it('jumps with it as high as the movement tuning says, when that is tuned', () => {
+  it('jumps with it as high as the movement tuning says, when that is tuned: lower than with free hands, when the carrying jump is tuned lower', () => {
     const sim = createSimCarryingAirplane();
     sim.step([{ type: 'player/tuneMovement', tuning: { jumpHeightCarrying: 1.5 } }]);
     expect(measureHeightOfJump(sim)).toBeCloseTo(1.5, 1);
+    // Its hands free again, the jump is the whole one: the two numbers are told apart.
+    sim.step([INTERACT]);
+    expect(getStickMan(sim).isCarrying).toBe(false);
+    expect(measureHeightOfJump(sim)).toBeCloseTo(PLAYER.jumpHeight, 1);
   });
 
   it("stays over the stick man's head through a jump on the floor", () => {
@@ -177,9 +256,9 @@ describe('the edge', () => {
   });
 
   it('is lifted, not boarded, where its nose sticks out past the end of the paper: there is nowhere to fly to', () => {
-    const sim = createSimHoldingAirplane();
+    const sim = createSimCarryingAirplane();
     walkTo(sim, AIRPLANE.putDownAhead + 0.2);
-    sim.step([USE_ITEM]);
+    sim.step([INTERACT]);
     const airplane = getAirplane(sim)!;
     expect(airplane).toMatchObject({ state: 'resting', facing: -1, isOnEdge: false });
     expect(airplane.position.x - airplane.length / 2).toBeLessThan(0);
@@ -200,70 +279,170 @@ describe('the edge', () => {
 });
 
 describe('losing the airplane', () => {
-  it('falls and is lost when it is set down from the slot too far past the edge', () => {
-    const sim = createSimHoldingAirplane();
-    walkTo(sim, EDGE - 0.2);
-    sim.step([USE_ITEM]);
-    expectAirplaneToFallAndBeLost(sim);
-    expect(getStickMan(sim).action).toBe('standing');
-  });
-
   it('falls and is lost when the stick man puts it down too far past the edge', () => {
     const sim = createSimCarryingAirplane();
     walkTo(sim, EDGE - 0.2);
     sim.step([INTERACT]);
     expect(getStickMan(sim).isCarrying).toBe(false);
     expectAirplaneToFallAndBeLost(sim);
+    expect(getStickMan(sim).action).toBe('standing');
   });
 
   it("falls out of the stick man's hands when the stick man carries it off the edge: it is not carried down the gap with the stick man", () => {
     const sim = createSimCarryingAirplane();
     sim.step([{ type: 'player/walk', direction: 1 }]);
     let hasLetGoDuringFall = false;
-    for (let tick = 0; tick < 600 && getAirplane(sim); tick += 1) {
-      sim.step();
+    const states = recordUntilLevelStartsAgain(sim, () => {
       const airplane = getAirplane(sim);
       if (airplane?.state === 'falling') {
         hasLetGoDuringFall = true;
         expect(getStickMan(sim).isCarrying).toBe(false);
         expect(airplane.position.x).toBeGreaterThan(EDGE);
       }
-    }
+    });
     expect(hasLetGoDuringFall).toBe(true);
-    expect(getAirplane(sim)).toBeUndefined();
+    expect(states).toEqual(STATES_OF_AIRPLANE_LET_GO_OVER_GAP);
+    expectOnlyNewAirplaneAtLetterPosition(sim);
   });
 
   it("falls out of the stick man's hands when the stick man jumps into the gap with it", () => {
     const sim = createSimCarryingAirplane();
     walkTo(sim, EDGE - 0.3);
     sim.step([{ type: 'player/walk', direction: 1 }, { type: 'player/jump' }]);
-    const states = new Set<string>();
-    for (let tick = 0; tick < 600 && getAirplane(sim); tick += 1) {
-      sim.step();
-      states.add(getAirplane(sim)?.state ?? 'lost');
-    }
-    expect([...states]).toEqual(['carried', 'falling', 'lost']);
+    expect(recordUntilLevelStartsAgain(sim)).toEqual(STATES_OF_AIRPLANE_LET_GO_OVER_GAP);
+    expectOnlyNewAirplaneAtLetterPosition(sim);
   });
 
-  it("is gone from the floor when the stick man dies while it rests there: the level starts again with one in the stick man's hand instead", () => {
+  it("falls out of the stick man's hands when the stick man is struck down, and comes down on the floor", () => {
+    const sim = createSimCarryingAirplane();
+    const { x } = getAirplane(sim)!.position;
+    expect(strikePlayerWith(sim, makeBlowAcross(sim))).toBe(true);
+    sim.step();
+    expect(getAirplane(sim)).toMatchObject({ state: 'falling', position: { x } });
+    expect(getStickMan(sim)).toMatchObject({ action: 'struck', isCarrying: false });
+    expect(getInteraction(sim)).toBeNull();
+    for (let tick = 0; tick < 600 && getAirplane(sim)!.state !== 'resting'; tick += 1) {
+      sim.step();
+    }
+    expect(getAirplane(sim)).toMatchObject({ state: 'resting', position: { x, y: 0 } });
+    expect(getStickMan(sim).action).toBe('struck');
+  });
+
+  it('is gone from the floor when the stick man dies while it rests there: the level starts again with a new one lying where the letter was instead', () => {
     const sim = createSimWithAirplaneOnFloor();
+    const left = getAirplane(sim)!;
+    expect(left.position.x).not.toBe(LETTER_POSITION.x);
     sim.step([{ type: 'player/walk', direction: -1 }]);
-    for (let tick = 0; tick < 600 && getAirplane(sim); tick += 1) {
+    // One at rest after another: by its state alone the new one is not told from the one left.
+    expect(recordUntilLevelStartsAgain(sim)).toEqual(['resting']);
+    expectOnlyNewAirplaneAtLetterPosition(sim);
+    expect(getAirplane(sim)!.madeAtTick).toBeGreaterThan(left.madeAtTick);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
+    expect(getLetters(sim)[0]).toBeUndefined();
+  });
+});
+
+describe('an airplane given back on the floor', () => {
+  it('is laid by `putNewAirplaneOnFloor` at the position, its nose to the right, with the hands of the stick man free', () => {
+    const sim = new Sim({ features, start: { seed: 1, level: 3 } });
+    sim.step([{ type: 'player/walk', direction: -1 }]);
+    sim.step([{ type: 'player/walk', direction: 0 }]);
+    const position = { x: getStickMan(sim).feet.x + AIRPLANE.reach - 0.2, y: 0 };
+    putNewAirplaneOnFloor(sim, position);
+    expect(hasAirplane(sim)).toBe(true);
+    expect(getAirplane(sim)).toEqual({
+      position,
+      facing: 1,
+      madeAtTick: sim.tick,
+      length: AIRPLANE.length,
+      height: AIRPLANE.height,
+      state: 'resting',
+      verticalSpeed: 0,
+      speed: 0,
+      pitch: 0,
+      stallSpeed: FLIGHT.stallSpeed,
+      isOnEdge: false,
+    });
+    expect(getStickMan(sim).isCarrying).toBe(false);
+    expect(getHeldItem(sim).isPutAway).toBe(false);
+    expect(getFlyingHint(sim)).toBe('takeToEdge');
+    // It stays where it was laid, and the key lifts it from within reach.
+    for (let tick = 0; tick < 60; tick += 1) {
       sim.step();
     }
-    expect(getAirplane(sim)).toBeUndefined();
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
-    expect(getStickMan(sim).feet).toEqual(airplaneYard.start);
+    expect(getAirplane(sim)).toMatchObject({ state: 'resting', position });
+    expect(getInteraction(sim)).toBe('lift');
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)!.state).toBe('carried');
+    expect(getStickMan(sim).isCarrying).toBe(true);
   });
 
-  it("is kept as an item when the stick man dies with it in the stick man's slot", () => {
-    const sim = createSimHoldingAirplane();
-    sim.step([{ type: 'player/walk', direction: -1 }]);
-    for (let tick = 0; tick < 300; tick += 1) {
-      sim.step();
+  it('is not laid while there is an airplane in the world already: there is one at a time', () => {
+    for (const createSim of [createSimCarryingAirplane, createSimWithAirplaneOnFloor]) {
+      const sim = createSim();
+      const before = sim.takeSnapshot();
+      putNewAirplaneOnFloor(sim, { x: 1, y: 0 });
+      expect(sim.takeSnapshot()).toEqual(before);
     }
-    expect(getItemSlots(sim)[0]?.itemDefId).toBe(AIRPLANE_ITEM_ID);
-    expect(getLetters(sim)[0]).toBeUndefined();
+  });
+
+  it('keeps which way the player last asked to steer', () => {
+    const sim = new Sim({ features, start: { seed: 1, level: 3 } });
+    sim.step([{ type: 'airplane/steer', direction: -1 }]);
+    putNewAirplaneOnFloor(sim, { x: 1, y: 0 });
+    expect(getSteeringAsked(sim)).toBe(-1);
+  });
+
+  it('is told from the airplane before it by the tick it was made on, a new one after a lost flight included', () => {
+    const sim = createSimCarryingAirplane();
+    const folded = getAirplane(sim)!;
+    // Put down and lifted, it is the same airplane.
+    sim.step([INTERACT]);
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)!.madeAtTick).toBe(folded.madeAtTick);
+    walkTo(sim, EDGE - AIRPLANE.putDownAhead - AIRPLANE.length / 4);
+    sim.step([INTERACT]);
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)).toMatchObject({ state: 'flying', madeAtTick: folded.madeAtTick });
+    recordUntilLevelStartsAgain(sim);
+    expectOnlyNewAirplaneAtLetterPosition(sim);
+    expect(getAirplane(sim)!.madeAtTick).toBeGreaterThan(folded.madeAtTick);
+  });
+});
+
+describe('`hasAirplane`', () => {
+  it('is true only while there is an airplane in the world: not before the fold, and not once it is lost', () => {
+    const sim = new Sim({ features, start: { seed: 1, level: 3 } });
+    expect(hasAirplane(sim)).toBe(false);
+    walkTo(sim, getLetters(sim)[0]!.position.x);
+    sim.step([INTERACT]);
+    sim.step([INTERACT]);
+    expect(getItemSlots(sim)[0]?.itemDefId).toBe(PAPER_ITEM_ID);
+    expect(hasAirplane(sim)).toBe(false);
+    sim.step([USE_ITEM]);
+    expect(getAirplane(sim)!.state).toBe('carried');
+    expect(hasAirplane(sim)).toBe(true);
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)!.state).toBe('resting');
+    expect(hasAirplane(sim)).toBe(true);
+    sim.step([INTERACT]);
+    walkTo(sim, EDGE - 0.2);
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)!.state).toBe('falling');
+    expect(hasAirplane(sim)).toBe(true);
+    expectAirplaneToFallAndBeLost(sim);
+  });
+
+  it('is true while it flies with the stick man seated in it', () => {
+    const sim = createSimCarryingAirplane();
+    walkTo(sim, EDGE - AIRPLANE.putDownAhead - 0.2);
+    sim.step([INTERACT]);
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)!.state).toBe('flying');
+    expect(hasAirplane(sim)).toBe(true);
   });
 });
 
@@ -275,10 +454,10 @@ describe('that the airplane has to be taken to an edge', () => {
     expect(getFlyingHint(sim)).toBeNull();
   });
 
-  it("is said from the moment the stick man has one, in the stick man's slot, on the floor away from an edge or over the stick man's head", () => {
-    const sim = createSimHoldingAirplane();
+  it("is said from the moment the stick man has one, over the stick man's head from the fold on or on the floor away from an edge", () => {
+    const sim = createSimCarryingAirplane();
     expect(getFlyingHint(sim)).toBe('takeToEdge');
-    sim.step([USE_ITEM]);
+    sim.step([INTERACT]);
     expect(getAirplane(sim)).toMatchObject({ state: 'resting', isOnEdge: false });
     expect(getFlyingHint(sim)).toBe('takeToEdge');
     sim.step([INTERACT]);
@@ -325,17 +504,10 @@ describe('that the airplane has to be taken to an edge', () => {
     sim.step([INTERACT]);
     expect(getStickMan(sim).action).toBe('seated');
     expect(getFlyingHint(sim)).toBeNull();
-    for (
-      let tick = 0;
-      tick < 600 &&
-      !(getStickMan(sim).action === 'standing' && getStickMan(sim).feet.x === airplaneYard.start.x);
-      tick += 1
-    ) {
-      sim.step();
-    }
-    // The flight was lost: the stick man is back at the start with an airplane in the stick man's
-    // hand, and is told again where it goes.
-    expect(getItemSlots(sim)[0]?.itemDefId).toBe(AIRPLANE_ITEM_ID);
+    recordUntilLevelStartsAgain(sim);
+    // The flight was lost: the stick man is back at the start with a new airplane lying where the
+    // letter was, and is told again where it goes.
+    expectOnlyNewAirplaneAtLetterPosition(sim);
     expect(getFlyingHint(sim)).toBe('takeToEdge');
   });
 
@@ -358,7 +530,11 @@ describe('that the airplane has to be taken to an edge', () => {
 
   it('is not said on a level with no gap to fly over', () => {
     const sim = new Sim({ features, start: { seed: 1, level: 1 } });
-    giveItem(sim, AIRPLANE_ITEM_ID);
+    putNewAirplaneOverHead(sim);
+    expect(getAirplane(sim)!.state).toBe('carried');
+    expect(getFlyingHint(sim)).toBeNull();
+    sim.step([INTERACT]);
+    expect(getAirplane(sim)!.state).toBe('resting');
     expect(getFlyingHint(sim)).toBeNull();
   });
 });
@@ -380,6 +556,9 @@ describe('the airplane in a snapshot', () => {
 // ---- Helpers ----
 
 const EDGE = airplaneYard.floor[0]!.end.x;
+const LETTER_POSITION = airplaneYard.placements.find(
+  (placement) => placement.defId === AIRPLANE_LETTER_ID,
+)!.position;
 const FAR_SIDE = airplaneYard.floor[1]!.start.x;
 /**
  * A climb of this many ticks from the boarding crosses the airplane yard's gap: well inside the
@@ -387,35 +566,92 @@ const FAR_SIDE = airplaneYard.floor[1]!.start.x;
  */
 const CLIMB_TICKS_THAT_CROSS = 28;
 
-const SELECT_SLOT_1: Command = { type: 'inventory/select', slot: 1 };
 const USE_ITEM: Command = { type: 'item/use' };
 const INTERACT: Command = { type: 'world/interact' };
 
-/** In the airplane yard, at the start, with the airplane item in the selected slot. */
-function createSimHoldingAirplane(): Sim {
+/**
+ * What becomes of an airplane the stick man lets go of over a gap it dies in, tick by tick with
+ * every run of the same state as one: it falls, and the level that starts again when the stick man
+ * is out of sight lays a new one on the floor where the letter was. The stick man falls faster
+ * than paper does, so the level starts again before the airplane that fell is gone.
+ */
+const STATES_OF_AIRPLANE_LET_GO_OVER_GAP = ['carried', 'falling', 'resting'];
+
+/**
+ * In the airplane yard, where the letter was, with the letter read and put away and the paper it
+ * gave folded: the airplane is over the stick man's head from the fold on.
+ */
+function createSimCarryingAirplane(): Sim {
   const sim = new Sim({ features, start: { seed: 1, level: 3 } });
-  giveItem(sim, PAPER_ITEM_ID);
   walkTo(sim, getLetters(sim)[0]!.position.x);
   // Read the letter, put it away, which selects the paper the stick man holds already, fold.
   for (const command of [INTERACT, INTERACT, USE_ITEM]) {
     sim.step([command]);
   }
-  expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
+  expect(getAirplane(sim)!.state).toBe('carried');
   return sim;
 }
 
+/** The same, with the airplane put down in front of the stick man. */
 function createSimWithAirplaneOnFloor(): Sim {
-  const sim = createSimHoldingAirplane();
-  sim.step([USE_ITEM]);
+  const sim = createSimCarryingAirplane();
+  sim.step([INTERACT]);
   expect(getAirplane(sim)!.state).toBe('resting');
   return sim;
 }
 
-function createSimCarryingAirplane(): Sim {
-  const sim = createSimWithAirplaneOnFloor();
-  sim.step([INTERACT]);
-  expect(getAirplane(sim)!.state).toBe('carried');
-  return sim;
+/**
+ * Steps until the stick man has dropped below the floor and the level has started again, the stick
+ * man back where it starts, and gives the airplane's state after every tick, every run of the same
+ * state as one, with `'lost'` for a tick with no airplane. `check` runs after every tick.
+ */
+function recordUntilLevelStartsAgain(sim: Sim, check: () => void = () => undefined): string[] {
+  const states: string[] = [];
+  let hasDroppedBelowFloor = false;
+  for (let tick = 0; tick < 1200; tick += 1) {
+    sim.step();
+    states.push(getAirplane(sim)?.state ?? 'lost');
+    check();
+    const { feet } = getStickMan(sim);
+    hasDroppedBelowFloor ||= feet.y > 0;
+    const isBackAtStart = feet.x === airplaneYard.start.x && feet.y === airplaneYard.start.y;
+    const hasStartedAgain = hasDroppedBelowFloor && isBackAtStart;
+    if (hasStartedAgain) {
+      return collapseRepeats(states);
+    }
+  }
+  throw new Error('the level never started again');
+}
+
+/** `states` with every run of the same state as one. */
+function collapseRepeats<State>(states: readonly State[]): State[] {
+  return states.filter((state, index) => state !== states[index - 1]);
+}
+
+/**
+ * The only airplane there is now is the new one the level that started again laid on the floor
+ * where the letter was: the stick man is where it starts, its hands free.
+ */
+function expectOnlyNewAirplaneAtLetterPosition(sim: Sim): void {
+  expect(getStickMan(sim)).toMatchObject({ feet: airplaneYard.start, isCarrying: false });
+  expect(getHeldItem(sim).isPutAway).toBe(false);
+  expect(getAirplane(sim)).toMatchObject({
+    state: 'resting',
+    position: LETTER_POSITION,
+    facing: 1,
+    isOnEdge: false,
+  });
+}
+
+/** A blow through the middle of the stick man where it is now, from one side to the other. */
+function makeBlowAcross(sim: Sim): Blow {
+  const { x, y } = getPlayerBody(sim);
+  return {
+    start: { x: x - 1, y: y - STICK_MAN_HEIGHT / 2 },
+    end: { x: x + 1, y: y - STICK_MAN_HEIGHT / 2 },
+    thickness: 0.2,
+    direction: 1,
+  };
 }
 
 /** Walks the stick man to `x` and stops it there, within one tick's walk. */
