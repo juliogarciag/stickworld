@@ -12,14 +12,14 @@ import type { SimHandle } from '@stickworld/sim';
  * The sheet that is leaving: the sim as it was on the last tick of the finished level, and how the
  * level's camera looked at it.
  */
-export interface FinishedSheet {
+interface FinishedSheet {
   /** Never stepped: it is only read, to draw the level as it was left. */
   readonly sim: SimHandle;
   readonly camera: { readonly scrollX: number; readonly scrollY: number; readonly zoom: number };
 }
 
 /** A page turn in progress. */
-export interface TurningPage extends FinishedSheet {
+interface TurningPage extends FinishedSheet {
   /**
    * Where the right edge of the leaving sheet is, as a share of the view's width from its left
    * side: 1 as the turn starts, 0 or less once it is out of view.

@@ -114,7 +114,7 @@ export function buildSheetOutline(rectangle: Rectangle, askew: number): Stroke {
 }
 
 /** Sizes in the HUD camera's world pixels, which are the level's. */
-export const SHEET = {
+const SHEET = {
   width: 900,
   topMargin: 64,
   /** The least room between the sheet and what is drawn at a side of the view. */

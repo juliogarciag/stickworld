@@ -181,7 +181,7 @@ export function findLettersPlacedIn(level: Level): PlacedLetter[] {
  * without letters: the last one, from left to right, that lies on the floor line at `x` or on one
  * that starts before it, and the first letter where there is none.
  */
-export function findLetterFor(level: Level, x: number): PlacedLetter | undefined {
+function findLetterFor(level: Level, x: number): PlacedLetter | undefined {
   const placed = findLettersPlacedIn(level);
   const lastLineReached = level.floor.filter((line) => line.start.x <= x).at(-1);
   const reached = placed.filter(

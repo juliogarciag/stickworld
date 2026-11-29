@@ -72,7 +72,7 @@ export function moveOneTick(sim: Sim): void {
  * It falls from here on, keeping the sideways and the downward part of the way it was going.
  * Nothing changes for one that is not gliding.
  */
-export function stopGliding(airplane: AirplaneState): void {
+function stopGliding(airplane: AirplaneState): void {
   if (!airplane.isFlying) {
     return;
   }

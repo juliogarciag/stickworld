@@ -4,7 +4,7 @@ import type { ClubEnemyAction } from './clubEnemy/defs';
 /**
  * What an enemy is doing. Each kind has its own things to do; every kind starts a level `waiting`.
  */
-export type EnemyAction = ClubEnemyAction;
+type EnemyAction = ClubEnemyAction;
 
 export interface EnemyState {
   /** Which kind of enemy it is: an id of `enemyDefs`. */

@@ -1,0 +1,19 @@
+# Probes: files planted to show what knip reports and what it leaves alone, then removed.
+#
+# packages/sim/src/features/probeUnused.ts          a file nothing imports           -> reported
+# packages/client/src/render/probeTested.ts         imports 'left-pad' (not listed)  -> reported
+#                                                   export const looseProbe          -> reported
+#                                                   export const __testing__         -> NOT reported:
+# packages/client/src/render/probeTested.test.ts      this test imports it
+# verifications/_template/probeLib.mjs              imports 'not-listed-package'     -> reported
+# verifications/1-look-test/probeFrozen.mjs         a frozen folder: an unlisted
+#                                                   import and an unused file        -> NOT reported
+$ pnpm knip
+Unused files (1)
+packages/sim/src/features/probeUnused.ts
+Unlisted dependencies (2)
+left-pad            packages/client/src/render/probeTested.ts:1:21
+not-listed-package  verifications/_template/probeLib.mjs:1:8      
+Unused exports (1)
+looseProbe  packages/client/src/render/probeTested.ts:3:14
+exit code: 1

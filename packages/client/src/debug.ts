@@ -64,7 +64,7 @@ import { LEVEL_SCENE } from './scenes/LevelScene';
  * What dev tooling and end-to-end checks can reach from the page. Dev builds only; listed in
  * AGENTS.md.
  */
-export interface GameDebugApi {
+interface GameDebugApi {
   /** The sim being played. A new object after `loadLevel`. */
   readonly sim: SimHandle;
   readonly game: Phaser.Game;
@@ -194,7 +194,7 @@ export interface GameDebugApi {
 /**
  * The camera as a check needs it: zoom, where it looks, and how big the view is in screen pixels.
  */
-export interface CameraView {
+interface CameraView {
   readonly zoom: number;
   readonly scrollX: number;
   readonly scrollY: number;
@@ -203,7 +203,7 @@ export interface CameraView {
 }
 
 /** A part of the level, in metres: y points down, as in the sim. */
-export interface MetresInView {
+interface MetresInView {
   readonly left: number;
   readonly right: number;
   readonly top: number;
@@ -214,7 +214,7 @@ export interface MetresInView {
  * An item slot with the rectangle of the page its box is drawn in, in CSS pixels, and whether its
  * key would do something right now (`canSelectItemSlot`), which is when the HUD shows that key.
  */
-export interface ShownItemSlot extends ItemSlot {
+interface ShownItemSlot extends ItemSlot {
   readonly onPage: Rectangle;
   readonly isKeyShown: boolean;
   /** Seconds since the item it holds was given into it, or null for a slot given nothing. */

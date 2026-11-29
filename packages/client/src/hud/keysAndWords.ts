@@ -10,7 +10,7 @@ import { buildWriting } from './handwriting';
  */
 
 /** How big the boxes and the words are, in the pixels of whoever draws them. */
-export interface KeySizes {
+interface KeySizes {
   /** The side of a key's box. A key with a long name gets a wider one. */
   readonly keySide: number;
   /** The least room between a key's name and the sides of its box. */

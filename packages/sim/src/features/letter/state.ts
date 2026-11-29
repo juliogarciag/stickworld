@@ -57,7 +57,7 @@ export const lettersReadSlice = defineSlice<number[]>('lettersRead', () => [], {
  * The item a letter gave, there again for the stick man who has read that letter: lying where the
  * letter was when the level starts again, or come down from the sky where the stick man stood.
  */
-export interface SpareItemState {
+interface SpareItemState {
   /** The def id of the letter it is given again for: what it is, and what it is to be made into. */
   letterDefId: number;
   /** Where it lies, or will lie once it has come down, in metres. */

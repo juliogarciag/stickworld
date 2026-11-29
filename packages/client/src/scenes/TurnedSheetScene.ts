@@ -44,4 +44,4 @@ export class TurnedSheetScene extends Phaser.Scene {
   }
 }
 
-export const TURNED_SHEET_SCENE = 'turned-sheet';
+const TURNED_SHEET_SCENE = 'turned-sheet';

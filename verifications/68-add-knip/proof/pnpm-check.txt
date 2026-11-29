@@ -1,0 +1,52 @@
+$ pnpm install --frozen-lockfile && pnpm check
+Scope: all 3 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 331ms using pnpm v10.9.0
+
+> stickworld@0.0.0 check <repo>
+> pnpm test && pnpm typecheck && pnpm lint && pnpm format:check && pnpm knip
+
+
+> stickworld@0.0.0 test <repo>
+> vitest run
+
+
+ RUN  v5.1.1 <repo>
+
+
+ Test Files  57 passed (57)
+      Tests  747 passed (747)
+   Start at  14:03:49
+   Duration  3.15s (tests 43%, transform 41%, import 14%, worker 2%)
+
+    Isolate  57 workers spawned · ~119ms startup each (spawn + environment, per file)
+             at least ~635ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+> stickworld@0.0.0 typecheck <repo>
+> tsc -p tsconfig.json && pnpm -r typecheck
+
+(node:30650) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Scope: 2 of 3 workspace projects
+packages/sim typecheck$ tsc -p tsconfig.json
+packages/sim typecheck: Done
+packages/client typecheck$ tsc -p tsconfig.json && tsc -p tsconfig.node.json
+packages/client typecheck: Done
+
+> stickworld@0.0.0 lint <repo>
+> eslint .
+
+
+> stickworld@0.0.0 format:check <repo>
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> stickworld@0.0.0 knip <repo>
+> knip
+
+exit code: 0
