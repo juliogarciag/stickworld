@@ -8,7 +8,9 @@ import { getSpearLine, getThrustProgress, type SpearAction } from './index';
 /** The spear in the stick man's hand as a view needs it. How it is held is the view's business. */
 export interface SpearView {
   /**
-   * `ready` to be thrust, `thrusting` while its point goes out, which is the only time it hurts,
+   * `ready` to be thrust, `thrusting` while its point goes out, which is the only time it hurts
+   * (and it hurts nothing in a thrust it left the stick man's hand in, though that thrust is still
+   * shown going out when it is taken up again),
    * or `recovering` while the stick man draws it back and cannot thrust again.
    */
   readonly action: SpearAction;

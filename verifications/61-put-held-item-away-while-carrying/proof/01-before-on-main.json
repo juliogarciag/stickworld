@@ -2,7 +2,7 @@
   "nextToAirplane": {
     "tick": 183,
     "level": 3,
-    "x": 5.300000000000012,
+    "x": 5.226666666666678,
     "action": "standing",
     "isCarrying": false,
     "airplane": "resting",
@@ -27,9 +27,9 @@
     "wouldMake": null
   },
   "carrying": {
-    "tick": 199,
+    "tick": 202,
     "level": 3,
-    "x": 5.300000000000012,
+    "x": 5.226666666666678,
     "action": "standing",
     "isCarrying": true,
     "airplane": "carried",
@@ -54,9 +54,9 @@
     "wouldMake": null
   },
   "afterSlotKey": {
-    "tick": 475,
+    "tick": 411,
     "level": 3,
-    "x": 5.300000000000012,
+    "x": 5.226666666666678,
     "action": "standing",
     "isCarrying": true,
     "airplane": "carried",
@@ -81,9 +81,9 @@
     "wouldMake": null
   },
   "carryingWithPaper": {
-    "tick": 197,
+    "tick": 196,
     "level": 3,
-    "x": 5.300000000000012,
+    "x": 5.226666666666678,
     "action": "standing",
     "isCarrying": true,
     "airplane": "carried",

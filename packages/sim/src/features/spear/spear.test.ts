@@ -122,6 +122,17 @@ describe('a thrust', () => {
     expect(getEnemies(sim)[0]!.torn).toBeNull();
   });
 
+  it('strikes nothing though the spear is taken up again at once, with the point still on its way out', () => {
+    const sim = createSimWithSpear();
+    standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);
+    sim.step([USE]);
+    sim.step([SELECT_FIRST]);
+    sim.step([SELECT_FIRST]);
+    expect(getSpear(sim)!.action).toBe('thrusting');
+    stepFor(sim, THRUST_TICKS + RECOVER_TICKS);
+    expect(getEnemies(sim)[0]!.torn).toBeNull();
+  });
+
   it('goes to the left as well as to the right: the enemy behind which the stick man has got is torn by a thrust back at it', () => {
     const sim = createSimWithSpear();
     standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);

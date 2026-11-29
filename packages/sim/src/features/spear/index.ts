@@ -37,6 +37,8 @@ export const spearFeature: Feature = {
     // a flag reached included. Putting the spear out of its hand, or away to lift the airplane,
     // only takes the point away, for the rest of this thrust, taken up again or not: the time the
     // thrust costs runs on, so that nothing gets the next thrust sooner.
+    // Seen once a tick, here: out of its hand and back within one tick is not seen, which no
+    // player's hands can do.
     if (getItemInHand(sim) !== SPEAR_ITEM_ID) {
       thrust.isSpent = true;
     }

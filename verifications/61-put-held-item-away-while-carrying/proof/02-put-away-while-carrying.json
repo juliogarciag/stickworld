@@ -1,8 +1,8 @@
 {
   "handsFree": {
-    "tick": 182,
+    "tick": 189,
     "level": 3,
-    "x": 5.300000000000012,
+    "x": 5.4100000000000135,
     "action": "standing",
     "isCarrying": false,
     "airplane": "resting",
@@ -31,9 +31,9 @@
     "wouldMake": null
   },
   "carrying": {
-    "tick": 436,
+    "tick": 425,
     "level": 3,
-    "x": 5.300000000000012,
+    "x": 5.4100000000000135,
     "action": "standing",
     "isCarrying": true,
     "airplane": "carried",
@@ -62,13 +62,13 @@
     "wouldMake": null
   },
   "graphitePixelsInSlot": {
-    "inHand": 1434,
+    "inHand": 1447,
     "putAway": 0
   },
   "carryingAfter_j": {
-    "tick": 689,
+    "tick": 687,
     "level": 3,
-    "x": 5.300000000000012,
+    "x": 5.4100000000000135,
     "action": "standing",
     "isCarrying": true,
     "airplane": "carried",
@@ -97,9 +97,9 @@
     "wouldMake": null
   },
   "carryingAfter_l": {
-    "tick": 709,
+    "tick": 706,
     "level": 3,
-    "x": 5.300000000000012,
+    "x": 5.4100000000000135,
     "action": "standing",
     "isCarrying": true,
     "airplane": "carried",
@@ -128,9 +128,9 @@
     "wouldMake": null
   },
   "carryingAfter_1": {
-    "tick": 729,
+    "tick": 725,
     "level": 3,
-    "x": 5.300000000000012,
+    "x": 5.4100000000000135,
     "action": "standing",
     "isCarrying": true,
     "airplane": "carried",
@@ -159,9 +159,9 @@
     "wouldMake": null
   },
   "putDown": {
-    "tick": 745,
+    "tick": 740,
     "level": 3,
-    "x": 5.300000000000012,
+    "x": 5.4100000000000135,
     "action": "standing",
     "isCarrying": false,
     "airplane": "resting",
@@ -190,9 +190,9 @@
     "wouldMake": null
   },
   "liftedInThrust": {
-    "tick": 1002,
+    "tick": 1020,
     "level": 3,
-    "x": 5.300000000000012,
+    "x": 5.4100000000000135,
     "action": "standing",
     "isCarrying": true,
     "airplane": "carried",
@@ -221,9 +221,9 @@
     "wouldMake": null
   },
   "seated": {
-    "tick": 1202,
+    "tick": 1215,
     "level": 3,
-    "x": 10.876467415914297,
+    "x": 10.7554093130524,
     "action": "seated",
     "isCarrying": false,
     "airplane": "flying",
@@ -252,9 +252,9 @@
     "wouldMake": null
   },
   "seatedAfterKeys": {
-    "tick": 1221,
+    "tick": 1231,
     "level": 3,
-    "x": 13.099653661496472,
+    "x": 12.64641437928835,
     "action": "seated",
     "isCarrying": false,
     "airplane": "flying",
@@ -283,9 +283,9 @@
     "wouldMake": null
   },
   "jumpedOut": {
-    "tick": 1232,
+    "tick": 1245,
     "level": 3,
-    "x": 13.440576493174113,
+    "x": 13.099653661496472,
     "action": "jumping",
     "isCarrying": false,
     "airplane": "falling",
@@ -315,9 +315,9 @@
   },
   "paper": {
     "free": {
-      "tick": 181,
+      "tick": 192,
       "level": 3,
-      "x": 5.300000000000012,
+      "x": 5.4100000000000135,
       "action": "standing",
       "isCarrying": false,
       "airplane": "resting",
@@ -346,9 +346,9 @@
       "wouldMake": "paper airplane"
     },
     "carried": {
-      "tick": 199,
+      "tick": 211,
       "level": 3,
-      "x": 5.300000000000012,
+      "x": 5.4100000000000135,
       "action": "standing",
       "isCarrying": true,
       "airplane": "carried",
@@ -377,9 +377,9 @@
       "wouldMake": null
     },
     "afterKeys": {
-      "tick": 227,
+      "tick": 241,
       "level": 3,
-      "x": 5.300000000000012,
+      "x": 5.4100000000000135,
       "action": "standing",
       "isCarrying": true,
       "airplane": "carried",
@@ -436,7 +436,7 @@
     {
       "name": "carrying: the slot is drawn faint on the HUD, with nothing in it as dark as graphite",
       "pass": true,
-      "details": "graphite pixels in the slot: 1434 in its hand, 0 put away"
+      "details": "graphite pixels in the slot: 1447 in its hand, 0 put away"
     },
     {
       "name": "carrying: J does nothing",
@@ -461,7 +461,7 @@
     {
       "name": "put down: the slot is drawn in graphite again",
       "pass": true,
-      "details": "1460 graphite pixels in the slot"
+      "details": "1463 graphite pixels in the slot"
     },
     {
       "name": "J then K at once: the airplane is lifted and the spear is out of its hand",
