@@ -21,7 +21,8 @@ export const inventoryFeature: Feature = {
       return;
     }
     const { slot } = command as { slot?: unknown };
-    if (canSelectSlot(sim, slot)) {
+    const isSelectable = typeof slot === 'number' && canSelectSlot(sim, slot);
+    if (isSelectable) {
       sim.getStateOf(inventorySlice).selectedSlot = slot;
     }
   },
@@ -33,13 +34,9 @@ export const inventoryFeature: Feature = {
  * struck down, when it takes no commands. An empty slot is not selected, and the selected one
  * stays selected when it is asked for again: there is no use for an empty hand.
  */
-export function canSelectSlot(sim: Sim, slot: unknown): slot is number {
+export function canSelectSlot(sim: Sim, slot: number): boolean {
   const inventory = sim.getStateOf(inventorySlice);
-  const isSlotNumber =
-    typeof slot === 'number' &&
-    Number.isInteger(slot) &&
-    slot >= 1 &&
-    slot <= inventory.slots.length;
+  const isSlotNumber = Number.isInteger(slot) && slot >= 1 && slot <= inventory.slots.length;
   if (!isSlotNumber) {
     return false;
   }

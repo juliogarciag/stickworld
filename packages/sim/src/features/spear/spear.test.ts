@@ -138,7 +138,7 @@ describe('a thrust', () => {
     expect(getSpear(sim)!.progress).toBeCloseTo((sim.tick - tickOfPress) / THRUST_TICKS);
     stepUntil(sim, () => getSpear(sim)!.action === 'ready');
     expect(sim.tick - tickOfPress).toBe(THRUST_TICKS + RECOVER_TICKS);
-    expect(getEnemies(sim)[0]?.torn ?? 'gone').not.toBeNull();
+    expect(getEnemies(sim)[0]!.torn).not.toBeNull();
   });
 
   it('strikes nothing while the spear is out of its hand', () => {

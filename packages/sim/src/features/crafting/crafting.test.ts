@@ -121,6 +121,8 @@ describe('two recipes made from the same item', () => {
 
     const unselected = createSimKnowingBoth();
     // An airplane in its other slot, and in its hand: the paper is held, and not what is used.
+    // Holding the airplane would leave nothing to switch to anyway: that the paper has to be in
+    // its hand is held by 'needs the paper in the stick man's hand' above.
     giveItem(unselected, AIRPLANE_ITEM_ID);
     expect(canSwitchItemUse(unselected)).toBe(false);
     const chosenBefore = unselected.takeSnapshot().slices['chosenRecipe'];
