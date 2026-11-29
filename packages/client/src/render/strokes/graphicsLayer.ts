@@ -21,6 +21,7 @@ export function createGraphicsStrokeLayer(scene: Phaser.Scene): StrokeLayer {
   const graphite = Phaser.Display.Color.HexStringToColor(PENCIL.colour).color;
   const colouredPencils = {
     green: Phaser.Display.Color.HexStringToColor(COLOURED_PENCILS.green).color,
+    pale: Phaser.Display.Color.HexStringToColor(COLOURED_PENCILS.pale).color,
   } satisfies Record<ColouredPencil, number>;
   let strokes: readonly Stroke[] = [];
   /** What the last drawing was made from. Nothing is redrawn while all of it is the same. */

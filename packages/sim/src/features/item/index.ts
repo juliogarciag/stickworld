@@ -60,7 +60,9 @@ export function findItemUseSwitch(sim: Sim): (() => void) | undefined {
 }
 
 /**
- * Every use an item has. No item is answered for by two of these yet, so the order decides
+ * Every use an item has. Each asks what is in the stick man's hand (`getItemInHand`), so none
+ * answers while its items are put away: with both hands on the airplane the command does nothing.
+ * No item is answered for by two of these yet, so the order decides
  * nothing so far; the two things the paper is made into are one answer, crafting's.
  */
 const ANSWERS = [getCraftingUse, getAirplaneItemUse, getSpearUse] as const;

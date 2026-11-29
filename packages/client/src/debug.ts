@@ -9,6 +9,7 @@ import type {
   FlagView,
   FlyingHint,
   GameView,
+  HeldItemView,
   InteractionMeaning,
   ItemSlot,
   ItemUseMeaning,
@@ -32,6 +33,7 @@ import {
   getGame,
   hashSnapshot,
   getInteraction,
+  getHeldItem,
   getItemSlots,
   getItemUse,
   getLetters,
@@ -123,6 +125,11 @@ export interface GameDebugApi {
    * Empty until the HUD scene runs.
    */
   getItemSlots(): ShownItemSlot[];
+  /**
+   * The item in the stick man's hand and the slot it is from, and whether the slots are put away,
+   * as the sim has it.
+   */
+  getHeldItem(): HeldItemView;
   /** The level's letters that are there as the sim has them right now, from left to right. */
   getLetters(): LetterView[];
   /**
@@ -284,6 +291,7 @@ export function exposeDebugApi(sources: {
         };
       });
     },
+    getHeldItem: () => getHeldItem(sources.loop.sim),
     getLetters: () => getLetters(sources.loop.sim),
     getSpareItems: () => getSpareItems(sources.loop.sim),
     getCrafting: () => getCrafting(sources.loop.sim),

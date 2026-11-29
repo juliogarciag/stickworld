@@ -31,9 +31,12 @@ export const PENCIL = {
 } as const;
 
 /**
- * The coloured pencils, for the few lines that must stand out from the graphite: green for what the
- * stick man got right. Muted like a pencil, not a marker, so they still read as drawn on the paper.
+ * The pencils that are not the graphite one, for the few lines that must differ from it: green for
+ * what the stick man got right, and pale, a hard pencil that leaves a faint grey line, for what is
+ * there but not to hand. Muted like a pencil, not a marker, so they still read as drawn on the
+ * paper.
  */
 export const COLOURED_PENCILS = {
   green: '#3f8a3a',
+  pale: '#aaa8a2',
 } as const;

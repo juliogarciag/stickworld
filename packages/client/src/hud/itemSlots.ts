@@ -1,4 +1,10 @@
-import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID, type ItemSlot } from '@stickworld/sim';
+import {
+  AIRPLANE_ITEM_ID,
+  PAPER_ITEM_ID,
+  SPEAR_ITEM_ID,
+  type HeldItemView,
+  type ItemSlot,
+} from '@stickworld/sim';
 import type { Stroke, StrokePoint } from '../render/strokes';
 import { PENCIL } from '../render/strokes/pencil';
 import { buildKeysAndWords } from './keysAndWords';
@@ -8,9 +14,11 @@ import { buildKeysAndWords } from './keysAndWords';
  * out of the way of what is written on the sheet and of the letter the stick man holds
  * up: a box per slot
  * with the item it holds inside, and a second, heavier
- * box around the selected one, whose item is the one in the stick man's hand. What a slot
- * holds and whether it is selected
- * are the sim's (`getItemSlots`); only where and how it is drawn is decided here.
+ * box around the one the stick man's hand is on, the selected one, whose item is the one in its
+ * hand. While its items are put away, both hands on the airplane, every slot is drawn faint, in
+ * the pale pencil, and none has the second box. What a slot holds is the sim's (`getItemSlots`),
+ * and so are which slot its hand is on and whether the slots are put away (`getHeldItem`); only
+ * where and how it is drawn is decided here.
  *
  * A slot has no bare number written under it: a "1" under the box read as how many the stick
  * man has. Which key takes a slot's item in its hand is shown the way every key is, in a box
@@ -58,32 +66,46 @@ export function measureItemSlotsRoom(slotCount: number): number {
   );
 }
 
+/** What `buildItemSlotStrokes` draws from. */
+export interface ItemSlotsToDraw {
+  /** Every slot, as `getItemSlots` gave them. */
+  readonly slots: readonly ItemSlot[];
+  /** What the HUD camera sees. */
+  readonly seen: Rectangle;
+  /** The slot the stick man's hand is on and whether the slots are put away (`getHeldItem`). */
+  readonly heldItem: HeldItemView;
+  /**
+   * The keys to show as the player knows them, the first for slot 1; a slot with none there gets
+   * no key. Whether a slot's key would do something is the sim's (`canSelectItemSlot`).
+   */
+  readonly keyNames?: readonly (string | undefined)[];
+}
+
 /**
- * The strokes that draw `slots` when the HUD camera sees `seen`. For each slot, in this order: its
- * box, the item it holds, the second box when it is selected, and last, under it, its key in a
- * box. `keyNames` are the keys to show as the player knows them, the first for slot 1; a slot with
- * none there gets no key. Whether a slot's key would do something is the sim's
- * (`canSelectItemSlot`).
+ * The strokes that draw the item slots. For each slot, in this order: its box, the item it holds,
+ * the second box when it is the one the stick man's hand is on, and last, under it, its key in a
+ * box. Put away, every slot is drawn in the pale pencil.
  */
-export function buildItemSlotStrokes(
-  slots: readonly ItemSlot[],
-  seen: Rectangle,
-  keyNames: readonly (string | undefined)[] = [],
-): Stroke[] {
+export function buildItemSlotStrokes(input: ItemSlotsToDraw): Stroke[] {
+  const { slots, seen, heldItem } = input;
+  const keyNames = input.keyNames ?? [];
+  // The pale pencil while the slots are put away. A stroke that names none is graphite.
+  const pencil: Pick<Stroke, 'colour'> = heldItem.isPutAway ? { colour: 'pale' } : {};
   return slots.flatMap((itemSlot) => {
     const box = getItemSlotBox(itemSlot.slot, slots.length, seen);
     const keyName = keyNames[itemSlot.slot - 1];
     const buildStrokeIn = (shape: UnitPath): Stroke => ({
       points: shape.map((point) => getPointIn(box, point)),
       thickness: PENCIL.thickness,
+      ...pencil,
     });
     return [
-      { points: getCorners(box), thickness: PENCIL.thickness, isClosed: true },
+      { points: getCorners(box), thickness: PENCIL.thickness, isClosed: true, ...pencil },
       ...(itemSlot.itemDefId === null
         ? []
         : (ITEM_DRAWINGS[itemSlot.itemDefId] ?? UNKNOWN_ITEM)
       ).map(buildStrokeIn),
-      ...(itemSlot.isSelected
+      ...(itemSlot.slot === heldItem.slot
         ? [
             {
               points: getCorners(growBy(box, SLOT_LAYOUT.selectedOutset)),

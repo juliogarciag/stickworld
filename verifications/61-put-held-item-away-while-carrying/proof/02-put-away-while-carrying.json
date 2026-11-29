@@ -1,0 +1,512 @@
+{
+  "handsFree": {
+    "tick": 189,
+    "level": 3,
+    "x": 5.4100000000000135,
+    "action": "standing",
+    "isCarrying": false,
+    "airplane": "resting",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": {
+      "slot": 1,
+      "itemDefId": 202,
+      "isPutAway": false
+    },
+    "spear": "ready",
+    "itemUse": "thrust",
+    "canSwitchItemUse": false,
+    "interaction": "lift",
+    "wouldMake": null
+  },
+  "carrying": {
+    "tick": 425,
+    "level": 3,
+    "x": 5.4100000000000135,
+    "action": "standing",
+    "isCarrying": true,
+    "airplane": "carried",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": {
+      "slot": null,
+      "itemDefId": null,
+      "isPutAway": true
+    },
+    "spear": null,
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "interaction": "putDown",
+    "wouldMake": null
+  },
+  "graphitePixelsInSlot": {
+    "inHand": 1447,
+    "putAway": 0
+  },
+  "carryingAfter_j": {
+    "tick": 687,
+    "level": 3,
+    "x": 5.4100000000000135,
+    "action": "standing",
+    "isCarrying": true,
+    "airplane": "carried",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": {
+      "slot": null,
+      "itemDefId": null,
+      "isPutAway": true
+    },
+    "spear": null,
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "interaction": "putDown",
+    "wouldMake": null
+  },
+  "carryingAfter_l": {
+    "tick": 706,
+    "level": 3,
+    "x": 5.4100000000000135,
+    "action": "standing",
+    "isCarrying": true,
+    "airplane": "carried",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": {
+      "slot": null,
+      "itemDefId": null,
+      "isPutAway": true
+    },
+    "spear": null,
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "interaction": "putDown",
+    "wouldMake": null
+  },
+  "carryingAfter_1": {
+    "tick": 725,
+    "level": 3,
+    "x": 5.4100000000000135,
+    "action": "standing",
+    "isCarrying": true,
+    "airplane": "carried",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": {
+      "slot": null,
+      "itemDefId": null,
+      "isPutAway": true
+    },
+    "spear": null,
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "interaction": "putDown",
+    "wouldMake": null
+  },
+  "putDown": {
+    "tick": 740,
+    "level": 3,
+    "x": 5.4100000000000135,
+    "action": "standing",
+    "isCarrying": false,
+    "airplane": "resting",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": {
+      "slot": 1,
+      "itemDefId": 202,
+      "isPutAway": false
+    },
+    "spear": "ready",
+    "itemUse": "thrust",
+    "canSwitchItemUse": false,
+    "interaction": "lift",
+    "wouldMake": null
+  },
+  "liftedInThrust": {
+    "tick": 1020,
+    "level": 3,
+    "x": 5.4100000000000135,
+    "action": "standing",
+    "isCarrying": true,
+    "airplane": "carried",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": {
+      "slot": null,
+      "itemDefId": null,
+      "isPutAway": true
+    },
+    "spear": null,
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "interaction": "putDown",
+    "wouldMake": null
+  },
+  "seated": {
+    "tick": 1215,
+    "level": 3,
+    "x": 10.7554093130524,
+    "action": "seated",
+    "isCarrying": false,
+    "airplane": "flying",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": {
+      "slot": null,
+      "itemDefId": null,
+      "isPutAway": true
+    },
+    "spear": null,
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "interaction": null,
+    "wouldMake": null
+  },
+  "seatedAfterKeys": {
+    "tick": 1231,
+    "level": 3,
+    "x": 12.64641437928835,
+    "action": "seated",
+    "isCarrying": false,
+    "airplane": "flying",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": {
+      "slot": null,
+      "itemDefId": null,
+      "isPutAway": true
+    },
+    "spear": null,
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "interaction": null,
+    "wouldMake": null
+  },
+  "jumpedOut": {
+    "tick": 1245,
+    "level": 3,
+    "x": 13.099653661496472,
+    "action": "jumping",
+    "isCarrying": false,
+    "airplane": "falling",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": {
+      "slot": 1,
+      "itemDefId": 202,
+      "isPutAway": false
+    },
+    "spear": "ready",
+    "itemUse": "thrust",
+    "canSwitchItemUse": false,
+    "interaction": null,
+    "wouldMake": null
+  },
+  "paper": {
+    "free": {
+      "tick": 192,
+      "level": 3,
+      "x": 5.4100000000000135,
+      "action": "standing",
+      "isCarrying": false,
+      "airplane": "resting",
+      "slots": [
+        {
+          "slot": 1,
+          "itemDefId": 200,
+          "isSelected": true,
+          "onPage": {
+            "x": 1200,
+            "y": 32,
+            "width": 48,
+            "height": 48
+          }
+        }
+      ],
+      "heldItem": {
+        "slot": 1,
+        "itemDefId": 200,
+        "isPutAway": false
+      },
+      "spear": null,
+      "itemUse": "craft",
+      "canSwitchItemUse": false,
+      "interaction": "lift",
+      "wouldMake": "paper airplane"
+    },
+    "carried": {
+      "tick": 211,
+      "level": 3,
+      "x": 5.4100000000000135,
+      "action": "standing",
+      "isCarrying": true,
+      "airplane": "carried",
+      "slots": [
+        {
+          "slot": 1,
+          "itemDefId": 200,
+          "isSelected": true,
+          "onPage": {
+            "x": 1200,
+            "y": 32,
+            "width": 48,
+            "height": 48
+          }
+        }
+      ],
+      "heldItem": {
+        "slot": null,
+        "itemDefId": null,
+        "isPutAway": true
+      },
+      "spear": null,
+      "itemUse": null,
+      "canSwitchItemUse": false,
+      "interaction": "putDown",
+      "wouldMake": null
+    },
+    "afterKeys": {
+      "tick": 241,
+      "level": 3,
+      "x": 5.4100000000000135,
+      "action": "standing",
+      "isCarrying": true,
+      "airplane": "carried",
+      "slots": [
+        {
+          "slot": 1,
+          "itemDefId": 200,
+          "isSelected": true,
+          "onPage": {
+            "x": 1200,
+            "y": 32,
+            "width": 48,
+            "height": 48
+          }
+        }
+      ],
+      "heldItem": {
+        "slot": null,
+        "itemDefId": null,
+        "isPutAway": true
+      },
+      "spear": null,
+      "itemUse": null,
+      "canSwitchItemUse": false,
+      "interaction": "putDown",
+      "wouldMake": null
+    }
+  },
+  "results": [
+    {
+      "name": "dev server up, started by this run",
+      "pass": true
+    },
+    {
+      "name": "hands free next to the airplane: the spear is in its hand, J thrusts, K lifts",
+      "pass": true,
+      "details": "{\"spear\":\"ready\",\"heldItem\":{\"slot\":1,\"itemDefId\":202,\"isPutAway\":false},\"itemUse\":\"thrust\"}"
+    },
+    {
+      "name": "carrying: the sim gives no spear in its hand, and says the slots are put away",
+      "pass": true,
+      "details": "{\"spear\":null,\"heldItem\":{\"slot\":null,\"itemDefId\":null,\"isPutAway\":true}}"
+    },
+    {
+      "name": "carrying: the spear stays in its slot, which stays the selected one",
+      "pass": true,
+      "details": "{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"onPage\":{\"x\":1200,\"y\":32,\"width\":48,\"height\":48}}"
+    },
+    {
+      "name": "carrying: J and L are not offered, and K is to put the airplane down",
+      "pass": true,
+      "details": "{\"itemUse\":null,\"interaction\":\"putDown\"}"
+    },
+    {
+      "name": "carrying: the slot is drawn faint on the HUD, with nothing in it as dark as graphite",
+      "pass": true,
+      "details": "graphite pixels in the slot: 1447 in its hand, 0 put away"
+    },
+    {
+      "name": "carrying: J does nothing",
+      "pass": true,
+      "details": "{\"airplane\":\"carried\",\"spear\":null,\"slot\":{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"onPage\":{\"x\":1200,\"y\":32,\"width\":48,\"height\":48}}}"
+    },
+    {
+      "name": "carrying: L does nothing",
+      "pass": true,
+      "details": "{\"airplane\":\"carried\",\"spear\":null,\"slot\":{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"onPage\":{\"x\":1200,\"y\":32,\"width\":48,\"height\":48}}}"
+    },
+    {
+      "name": "carrying: 1 does nothing",
+      "pass": true,
+      "details": "{\"airplane\":\"carried\",\"spear\":null,\"slot\":{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"onPage\":{\"x\":1200,\"y\":32,\"width\":48,\"height\":48}}}"
+    },
+    {
+      "name": "put down: the spear is in its hand again, ready, with no other press, and J thrusts",
+      "pass": true,
+      "details": "{\"spear\":\"ready\",\"heldItem\":{\"slot\":1,\"itemDefId\":202,\"isPutAway\":false}}"
+    },
+    {
+      "name": "put down: the slot is drawn in graphite again",
+      "pass": true,
+      "details": "1463 graphite pixels in the slot"
+    },
+    {
+      "name": "J then K at once: the airplane is lifted and the spear is out of its hand",
+      "pass": true,
+      "details": "{\"spear\":null}"
+    },
+    {
+      "name": "put down on the edge: the spear is in its hand, and K boards the airplane",
+      "pass": true,
+      "details": "{\"spear\":\"ready\",\"interaction\":\"board\"}"
+    },
+    {
+      "name": "seated: no spear in its hand, the slots put away, J and L not offered",
+      "pass": true,
+      "details": "{\"spear\":null,\"heldItem\":{\"slot\":null,\"itemDefId\":null,\"isPutAway\":true},\"itemUse\":null}"
+    },
+    {
+      "name": "seated: J and 1 do nothing",
+      "pass": true,
+      "details": "{\"action\":\"seated\",\"slot\":{\"slot\":1,\"itemDefId\":202,\"isSelected\":true,\"onPage\":{\"x\":1200,\"y\":32,\"width\":48,\"height\":48}}}"
+    },
+    {
+      "name": "jumped out: the spear is in its hand again with no other press",
+      "pass": true,
+      "details": "{\"action\":\"jumping\",\"spear\":\"ready\"}"
+    },
+    {
+      "name": "the paper: J folds it with hands free, and is not offered while carrying",
+      "pass": true,
+      "details": "{\"free\":\"craft\",\"carried\":null}"
+    },
+    {
+      "name": "the paper: J and L while carrying leave it a sheet of paper in its slot",
+      "pass": true,
+      "details": "{\"slot\":1,\"itemDefId\":200,\"isSelected\":true,\"onPage\":{\"x\":1200,\"y\":32,\"width\":48,\"height\":48}}"
+    },
+    {
+      "name": "the paper: put down, J folds it again",
+      "pass": true,
+      "details": "{\"itemUse\":\"craft\"}"
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "details": ""
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import {
   getCrafting,
   getFlag,
   getFlyingHint,
+  getHeldItem,
   getGame,
   getInteraction,
   getItemSlots,
@@ -77,7 +78,14 @@ export class HudScene extends Phaser.Scene {
     const slotKeys = itemSlots.map((itemSlot) =>
       canSelectItemSlot(sim, itemSlot.slot) ? ITEM_SLOT_KEY_NAMES[itemSlot.slot - 1] : undefined,
     );
-    this.itemSlots.show(buildItemSlotStrokes(itemSlots, seen, slotKeys));
+    this.itemSlots.show(
+      buildItemSlotStrokes({
+        slots: itemSlots,
+        seen,
+        heldItem: getHeldItem(sim),
+        keyNames: slotKeys,
+      }),
+    );
     const roomAtSide = measureItemSlotsRoom(itemSlots.length);
 
     const letter = getLetters(sim).find((candidate) => candidate.isBeingRead);

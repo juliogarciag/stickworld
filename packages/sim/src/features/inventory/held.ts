@@ -1,4 +1,5 @@
 import type { Sim } from '../../core/sim';
+import { arePlayerHandsFull } from '../player/body';
 import { isItemDefId } from './defs';
 import { inventorySlice } from './state';
 
@@ -7,15 +8,23 @@ import { inventorySlice } from './state';
  * recipe turns the item in the selected slot into another, placing an
  * airplane empties the slot. Using an item up like that (`replaceSelectedItem`) is the only way
  * an item leaves a slot (ADR 0012).
+ *
+ * What is in a slot is not always in the stick man's hand. With both hands on something else
+ * (`arePlayerHandsFull`: the airplane over its head, or the one it sits in) every slot is put
+ * away: each keeps its item and the selected slot stays the selected one, but nothing is in its
+ * hand, so no item is used, shown in its hand or chosen. The moment its hands are free the
+ * selected slot's item is in its hand again, with no press: nothing is stored to make it so.
  */
 
 /**
- * The def id of the item in the selected slot, or null when no slot is selected or the selected one
- * is empty.
+ * The def id of the item in the stick man's hand: the one in the selected slot, or null when no
+ * slot is selected, the selected one is empty, or its hands are full and its items put away.
+ * Every rule about using the held item asks this, never the selected slot itself.
  */
-export function getSelectedItem(sim: Sim): number | null {
+export function getItemInHand(sim: Sim): number | null {
   const { slots, selectedSlot } = sim.getStateOf(inventorySlice);
-  return selectedSlot === null ? null : (slots[selectedSlot - 1] ?? null);
+  const isNothingInHand = selectedSlot === null || arePlayerHandsFull(sim);
+  return isNothingInHand ? null : (slots[selectedSlot - 1] ?? null);
 }
 
 /** True when one of the stick man's slots holds the item `itemDefId`. */

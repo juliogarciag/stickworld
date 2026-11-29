@@ -32,7 +32,13 @@ export {
 export { getFlag, type FlagView } from './features/flag/view';
 export type { InventoryCommand, InventorySelectCommand } from './features/inventory/commands';
 export { AIRPLANE_ITEM_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID } from './features/inventory/defs';
-export { canSelectItemSlot, getItemSlots, type ItemSlot } from './features/inventory/view';
+export {
+  canSelectItemSlot,
+  getHeldItem,
+  getItemSlots,
+  type HeldItemView,
+  type ItemSlot,
+} from './features/inventory/view';
 export type { ItemCommand, ItemSwitchUseCommand, ItemUseCommand } from './features/item/commands';
 export type { ItemUseMeaning } from './features/item';
 export { canSwitchItemUse, getItemUse } from './features/item/view';

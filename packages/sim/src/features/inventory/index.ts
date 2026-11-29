@@ -1,6 +1,6 @@
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
-import { isPlayerStruck } from '../player/body';
+import { arePlayerHandsFull, isPlayerStruck } from '../player/body';
 import { inventorySlice } from './state';
 
 /**
@@ -10,7 +10,8 @@ import { inventorySlice } from './state';
  * those that use an item up through `replaceSelectedItem` (held.ts). The
  * selected slot always holds an item while any slot does: `'inventory/select'`
  * only chooses between the items held, since an empty hand has no use
- * (ADR 0012).
+ * (ADR 0012). While both the stick man's hands are on something else its items
+ * are put away (held.ts), and `'inventory/select'` does nothing.
  */
 export const inventoryFeature: Feature = {
   name: 'inventory',
@@ -30,8 +31,9 @@ export const inventoryFeature: Feature = {
 
 /**
  * True when `'inventory/select'` for `slot` would take another item in the stick man's hand: it is
- * the number of a slot that holds an item and is not the selected one, and the stick man is not
- * struck down, when it takes no commands. An empty slot is not selected, and the selected one
+ * the number of a slot that holds an item and is not the selected one, and the stick man is neither
+ * struck down, when it takes no commands, nor has its hands full, when its items are put away and
+ * the selected slot stays the selected one until its hands are free. An empty slot is not selected, and the selected one
  * stays selected when it is asked for again: there is no use for an empty hand.
  */
 export function canSelectSlot(sim: Sim, slot: number): boolean {
@@ -41,5 +43,6 @@ export function canSelectSlot(sim: Sim, slot: number): boolean {
     return false;
   }
   const isHoldingItemThere = inventory.slots[slot - 1] !== null;
-  return isHoldingItemThere && inventory.selectedSlot !== slot && !isPlayerStruck(sim);
+  const isHeard = !isPlayerStruck(sim) && !arePlayerHandsFull(sim);
+  return isHoldingItemThere && inventory.selectedSlot !== slot && isHeard;
 }

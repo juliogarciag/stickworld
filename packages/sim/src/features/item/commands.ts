@@ -1,5 +1,6 @@
 /**
- * Uses the item in the selected slot. What that does depends on the item and
+ * Uses the item in the stick man's hand: the selected slot's, unless both its hands are on the
+ * airplane, when nothing is used. What that does depends on the item and
  * on what the stick man knows: the paper is folded into what the stick man has learned to make of
  * it, the airplane is put on the floor, the spear is thrust. `getItemUseNow` (index.ts) says which.
  */

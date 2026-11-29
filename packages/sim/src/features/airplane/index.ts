@@ -3,7 +3,7 @@ import { STICK_MAN_HEIGHT } from '../../content/tuning';
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
 import { AIRPLANE_ITEM_ID } from '../inventory/defs';
-import { isHoldingItem, replaceSelectedItem, getSelectedItem } from '../inventory/held';
+import { getItemInHand, isHoldingItem, replaceSelectedItem } from '../inventory/held';
 import { startCarrying, stopCarrying, getPlayerBody, isPlayerStruck } from '../player/body';
 import { getFloorHeightAt, getLowestFloorHeight } from '../player/floor';
 import type { SteerDirection } from './commands';
@@ -118,7 +118,7 @@ export function isReadyToBoard(sim: Sim): boolean {
  */
 export function getAirplaneItemUse(sim: Sim) {
   const canPlace =
-    getSelectedItem(sim) === AIRPLANE_ITEM_ID &&
+    getItemInHand(sim) === AIRPLANE_ITEM_ID &&
     getPlayerBody(sim).isOnFloor &&
     !sim.getStateOf(airplaneSlice).isInWorld;
   if (!canPlace) {

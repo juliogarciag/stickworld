@@ -21,15 +21,15 @@ export interface Stroke {
   /** True for a loop (a head): the pencil comes back past where it started. */
   readonly isClosed?: boolean;
   /**
-   * A coloured pencil for the few lines that must stand out from the graphite (`COLOURED_PENCILS`);
-   * graphite when absent.
+   * Another pencil for the few lines that must differ from the graphite (`COLOURED_PENCILS`): a
+   * coloured one to stand out, the pale one to stand back. Graphite when absent.
    */
   readonly colour?: ColouredPencil;
 }
 
 /**
- * The coloured pencils there are, by name. What each looks like is `COLOURED_PENCILS` in
- * `./pencil`.
+ * The pencils there are beside the graphite one, by name. What each looks like is
+ * `COLOURED_PENCILS` in `./pencil`.
  */
 export type ColouredPencil = keyof typeof COLOURED_PENCILS;
 

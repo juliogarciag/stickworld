@@ -1,0 +1,136 @@
+{
+  "nextToAirplane": {
+    "tick": 183,
+    "level": 3,
+    "x": 5.226666666666678,
+    "action": "standing",
+    "isCarrying": false,
+    "airplane": "resting",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": null,
+    "spear": "ready",
+    "itemUse": "thrust",
+    "canSwitchItemUse": false,
+    "interaction": "lift",
+    "wouldMake": null
+  },
+  "carrying": {
+    "tick": 202,
+    "level": 3,
+    "x": 5.226666666666678,
+    "action": "standing",
+    "isCarrying": true,
+    "airplane": "carried",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": null,
+    "spear": "ready",
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "interaction": "putDown",
+    "wouldMake": null
+  },
+  "afterSlotKey": {
+    "tick": 411,
+    "level": 3,
+    "x": 5.226666666666678,
+    "action": "standing",
+    "isCarrying": true,
+    "airplane": "carried",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 202,
+        "isSelected": false,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": null,
+    "spear": null,
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "interaction": "putDown",
+    "wouldMake": null
+  },
+  "carryingWithPaper": {
+    "tick": 196,
+    "level": 3,
+    "x": 5.226666666666678,
+    "action": "standing",
+    "isCarrying": true,
+    "airplane": "carried",
+    "slots": [
+      {
+        "slot": 1,
+        "itemDefId": 200,
+        "isSelected": true,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "heldItem": null,
+    "spear": null,
+    "itemUse": "craft",
+    "canSwitchItemUse": false,
+    "interaction": "putDown",
+    "wouldMake": "paper airplane"
+  },
+  "results": [
+    {
+      "name": "dev server up, started by this run",
+      "pass": true
+    },
+    {
+      "name": "on main, carrying the airplane, the sim still gives the spear as in its hand",
+      "pass": true,
+      "details": "getSpear().action ready"
+    },
+    {
+      "name": "on main, the slot key is heard while carrying: it unselects the slot",
+      "pass": true,
+      "details": "isSelected false"
+    },
+    {
+      "name": "on main, carrying the airplane, J is still offered for the paper",
+      "pass": true,
+      "details": "getItemUse() craft"
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "details": ""
+    }
+  ]
+}
