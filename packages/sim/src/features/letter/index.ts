@@ -8,14 +8,15 @@ import { AIRPLANE_ITEM_ID } from '../inventory/defs';
 import { giveItemInHand } from '../inventory/give';
 import { findSlotHolding, isHoldingItem, selectItem } from '../inventory/held';
 import { isFlagReached } from '../flag';
-import { getPlayerBody, isPlayerStruck } from '../player/body';
+import { getPlayerBody, isPlayerStruck, startReading, stopReading } from '../player/body';
 import { LETTER, getLetterDef, type LetterDef } from './defs';
 import { lettersReadSlice, lettersSlice, spareItemsSlice } from './state';
 
 /**
  * The letters a level leaves on the floor. Interacting next to one reads it,
- * and while the stick man reads nothing else changes. Interacting again, walking
- * away or being struck down puts it away, and the letter is the paper: put
+ * and while the stick man reads it stands where it is: the keys that walk and
+ * jump it do nothing, and nothing is given. Interacting again puts it away, and
+ * so does being struck down, and the letter is the paper: put
  * away, it teaches its recipe and becomes the item the recipe is made from, in
  * the stick man's hand. Then it is gone from the floor, and what it taught the
  * stick man knows for good. What the stick man can lose is the item, and it is
@@ -206,6 +207,7 @@ export function getLetterInteraction(sim: Sim) {
     perform: () => {
       letters.beingRead = def.id;
       letters.readSinceTick = sim.tick;
+      startReading(sim);
     },
   };
 }
@@ -254,6 +256,7 @@ function putAway(sim: Sim): void {
   if (!def) {
     return;
   }
+  stopReading(sim);
   const lettersRead = sim.getStateOf(lettersReadSlice);
   if (!lettersRead.includes(def.id)) {
     lettersRead.push(def.id);

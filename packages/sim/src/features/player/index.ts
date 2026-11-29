@@ -94,7 +94,10 @@ export const playerFeature: Feature = {
     if (direction !== 0) {
       player.facing = direction;
     }
-    if (isStandingCheering(sim)) {
+    // Cheering or reading, the stick man does not jump, and a jump asked for then is not kept for
+    // later.
+    const isJumpDropped = isStandingCheering(sim) || player.isReading;
+    if (isJumpDropped) {
       player.ticksSinceJumpAsked = null;
     }
     // Only a fall that began by walking off an edge has momentum: on the floor and in a jump the
@@ -131,11 +134,11 @@ export const playerFeature: Feature = {
 
 /**
  * Which way the stick man walks this tick: the way the player asked, or nowhere while the stick man
- * cheers under the flag or lies struck down.
+ * cheers under the flag, lies struck down or holds something up to read.
  */
 export function getWalkDirectionNow(sim: Sim): WalkDirection {
   const player = sim.getStateOf(playerSlice);
-  const canWalk = !isStandingCheering(sim) && player.ticksSinceStruck === null;
+  const canWalk = !isStandingCheering(sim) && player.ticksSinceStruck === null && !player.isReading;
   return canWalk ? player.walkDirection : 0;
 }
 

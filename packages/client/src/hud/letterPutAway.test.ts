@@ -10,38 +10,110 @@ import type { Stroke } from '../render/strokes';
 import { getItemSlotBox } from './itemSlots';
 import {
   PUT_AWAY,
-  buildLetterPutAwayStrokes,
+  buildLetterPutAway,
   buildShownArrivals,
   findLeavingLetter,
+  type LetterPutAwayDrawing,
 } from './letterPutAway';
 import { buildLetterSheetLayout } from './panels';
 
 describe('the letter being put away', () => {
-  it('starts as the sheet that was held up, with what was on it', () => {
-    const [outline, ...onSheet] = buildStrokes(makePutAway(0));
-    const { sheet, writing } = buildLetterSheetLayout(LETTER, CAMERA_SEES);
-    expect(Math.abs(measureBox([outline!]).width - sheet.width)).toBeLessThan(ASKEW);
-    expect(Math.abs(measureBox([outline!]).height - sheet.height)).toBeLessThan(ASKEW);
-    expect(onSheet.length).toBeGreaterThan(writing.length);
+  it('starts as the sheet that was held up, with everything that was on it: the top half lying still, the bottom half a flap that has not moved yet', () => {
+    const { sheet, flap } = buildPutAway(makePutAway(0));
+    const layout = buildLetterSheetLayout(LETTER, CAMERA_SEES);
+    const whole = measureBox([...sheet.strokes, ...flap.strokes]);
+    expect(Math.abs(whole.width - layout.sheet.width)).toBeLessThan(ASKEW);
+    expect(Math.abs(whole.height - layout.sheet.height)).toBeLessThan(ASKEW);
+    // Both halves are paper, and together they are the sheet.
+    expect(sheet.paper).toEqual({ ...layout.sheet, height: layout.sheet.height / 2 });
+    expect(flap.paper!.y).toBeCloseTo(layout.sheet.y + layout.sheet.height / 2);
+    expect(flap.paper!.height).toBeCloseTo(layout.sheet.height / 2);
+    // Nothing written is lost, and nothing is on the wrong half.
+    const crease = layout.sheet.y + layout.sheet.height / 2;
+    const [, ...onTop] = sheet.strokes;
+    const [, ...onFlap] = flap.strokes;
+    expect(onTop.length).toBeGreaterThan(0);
+    expect(onFlap.length).toBeGreaterThan(0);
+    expect(onTop.length + onFlap.length).toBeGreaterThanOrEqual(layout.writing.length);
+    for (const point of onTop.flatMap((stroke) => stroke.points)) {
+      expect(point.y).toBeLessThanOrEqual(crease + 1e-6);
+    }
+    for (const point of onFlap.flatMap((stroke) => stroke.points)) {
+      expect(point.y).toBeGreaterThanOrEqual(crease - 1e-6);
+    }
   });
 
-  it('is folded in half, bottom to top, and what was on it is gone by then', () => {
-    const { sheet } = buildLetterSheetLayout(LETTER, CAMERA_SEES);
-    const strokes = buildStrokes(makePutAway(PUT_AWAY.firstFoldEnd * PUT_AWAY.seconds));
-    // The sheet and the edge of the half under it: nothing of what was written.
-    expect(strokes).toHaveLength(2);
-    const folded = measureBox(strokes);
-    expect(Math.abs(folded.height - sheet.height / 2)).toBeLessThan(ASKEW);
-    expect(Math.abs(folded.width - sheet.width)).toBeLessThan(ASKEW);
-    expect(Math.abs(folded.top - sheet.y)).toBeLessThan(ASKEW);
+  it('folds its bottom half up over the top half as a flap that turns about the crease: shorter as it stands up and wider towards the eye, then lying over the top half and covering it', () => {
+    const layout = buildLetterSheetLayout(LETTER, CAMERA_SEES);
+    const crease = layout.sheet.y + layout.sheet.height / 2;
+    const getFlapAt = (share: number) =>
+      buildPutAway(makePutAway(share * PUT_AWAY.firstFoldEnd * PUT_AWAY.seconds)).flap;
+    const flat = getFlapAt(0);
+    const comingUp = getFlapAt(0.35);
+    const upright = getFlapAt(0.5);
+    const goingOver = getFlapAt(0.8);
+    const laidOver = getFlapAt(0.999);
+    // Hinged on the crease all the way.
+    for (const flap of [flat, comingUp, goingOver, laidOver]) {
+      const isOnCrease =
+        Math.abs(flap.paper!.y - crease) < 1e-6 ||
+        Math.abs(flap.paper!.y + flap.paper!.height - crease) < 1e-6;
+      expect(isOnCrease).toBe(true);
+    }
+    expect(comingUp.paper!.height).toBeLessThan(flat.paper!.height);
+    expect(comingUp.paper!.y).toBeCloseTo(crease);
+    expect(upright.paper!.height).toBeLessThan(1);
+    expect(upright.paper!.width).toBeGreaterThan(flat.paper!.width);
+    // Past upright it is over the top half, its blank back up: nothing written is on it.
+    expect(goingOver.paper!.y + goingOver.paper!.height).toBeCloseTo(crease);
+    expect(comingUp.strokes.length).toBeGreaterThan(1);
+    expect(goingOver.strokes).toHaveLength(1);
+    expect(laidOver.paper!.y).toBeCloseTo(layout.sheet.y, 0);
+    expect(laidOver.paper!.height).toBeCloseTo(layout.sheet.height / 2, 0);
   });
 
-  it('is folded in half again, right to left', () => {
-    const { sheet } = buildLetterSheetLayout(LETTER, CAMERA_SEES);
+  it('folds its right half over the left half the same way, and is then a quarter of the sheet', () => {
+    const layout = buildLetterSheetLayout(LETTER, CAMERA_SEES);
+    const getAt = (share: number) =>
+      buildPutAway(
+        makePutAway(
+          (PUT_AWAY.firstFoldEnd + share * (PUT_AWAY.secondFoldEnd - PUT_AWAY.firstFoldEnd)) *
+            PUT_AWAY.seconds,
+        ),
+      );
+    const creaseX = layout.sheet.x + layout.sheet.width / 2;
+    const start = getAt(0.001);
+    expect(start.sheet.paper).toEqual({
+      ...layout.sheet,
+      width: layout.sheet.width / 2,
+      height: layout.sheet.height / 2,
+    });
+    expect(start.flap.paper!.x).toBeCloseTo(creaseX);
+    expect(start.flap.paper!.width).toBeCloseTo(layout.sheet.width / 2, 0);
+    const end = getAt(0.999);
+    expect(end.flap.paper!.x).toBeCloseTo(layout.sheet.x, 0);
+    expect(end.flap.paper!.x + end.flap.paper!.width).toBeCloseTo(creaseX);
     const folded = measureBox(buildStrokes(makePutAway(PUT_AWAY.secondFoldEnd * PUT_AWAY.seconds)));
-    expect(Math.abs(folded.height - sheet.height / 2)).toBeLessThan(ASKEW);
-    expect(Math.abs(folded.width - sheet.width / 2)).toBeLessThan(ASKEW);
-    expect(Math.abs(folded.left - sheet.x)).toBeLessThan(ASKEW);
+    expect(Math.abs(folded.height - layout.sheet.height / 2)).toBeLessThan(ASKEW);
+    expect(Math.abs(folded.width - layout.sheet.width / 2)).toBeLessThan(ASKEW);
+    expect(Math.abs(folded.left - layout.sheet.x)).toBeLessThan(ASKEW);
+  });
+
+  it('is paper wherever it is: a piece under every line of it, so nothing behind shows through', () => {
+    for (let progress = 0; progress < 1; progress += 0.02) {
+      const drawing = buildPutAway(makePutAway(progress * PUT_AWAY.seconds));
+      for (const piece of [drawing.sheet, drawing.flap]) {
+        const hasLines = piece.strokes.some((stroke) => stroke.points.length > 1);
+        if (!hasLines) {
+          continue;
+        }
+        const lines = measureBox(piece.strokes);
+        expect(lines.left).toBeGreaterThan(piece.paper!.x - ASKEW);
+        expect(lines.left + lines.width).toBeLessThan(piece.paper!.x + piece.paper!.width + ASKEW);
+        expect(lines.top).toBeGreaterThan(piece.paper!.y - ASKEW);
+        expect(lines.top + lines.height).toBeLessThan(piece.paper!.y + piece.paper!.height + ASKEW);
+      }
+    }
   });
 
   it('flies to the slot that was given the paper, getting smaller all the way, and ends inside its box', () => {
@@ -93,7 +165,11 @@ describe('the letter being put away', () => {
       { slot: 1, landedFor: 0.2 - PUT_AWAY.seconds, isFlyingIn: true },
     ]);
     const landed = makePutAway(PUT_AWAY.seconds + 0.1);
-    const [afterLanding] = buildShownArrivals([{ ...arrival, arrivedFor: 0.6 }], landed, null);
+    const [afterLanding] = buildShownArrivals(
+      [{ ...arrival, arrivedFor: PUT_AWAY.seconds + 0.1 }],
+      landed,
+      null,
+    );
     expect(afterLanding!.isFlyingIn).toBe(false);
     expect(afterLanding!.landedFor).toBeCloseTo(0.1);
   });
@@ -124,19 +200,15 @@ describe('the letter being put away', () => {
 
   it('leaves with its drawing as it was when the stick man looked up from it', () => {
     const early = buildStrokes({ ...makePutAway(0), readFor: 0 });
-    const late = buildStrokes({ ...makePutAway(0), readFor: 2.5 });
+    const late = buildStrokes({ ...makePutAway(0), readFor: 3.5 });
     expect(late).not.toEqual(early);
     expect(late[0]).toEqual(early[0]);
   });
 
-  it('shows the edges it was folded to once it is folded: one, then two', () => {
-    expect(buildStrokes(makePutAway(0.45 * PUT_AWAY.seconds))).toHaveLength(2);
+  it('shows the edges of the layers under it once it is folded, and takes under a second', () => {
     expect(buildStrokes(makePutAway(0.8 * PUT_AWAY.seconds))).toHaveLength(3);
-  });
-
-  it('takes about half a second', () => {
     expect(PUT_AWAY.seconds).toBeGreaterThanOrEqual(0.4);
-    expect(PUT_AWAY.seconds).toBeLessThanOrEqual(0.6);
+    expect(PUT_AWAY.seconds).toBeLessThan(1);
   });
 
   it('is folded the same and rubbed out where it is when it gave nothing: no flight', () => {
@@ -186,10 +258,16 @@ function makePutAway(putAwayFor: number): LetterPutAwayView {
   };
 }
 
-/** The strokes of `leaving` on its way to the first slot, or rubbed out when it gave nothing. */
-function buildStrokes(leaving: LetterPutAwayView): Stroke[] {
+/** `leaving` as it is drawn on its way to the first slot, or rubbed out when it gave nothing. */
+function buildPutAway(leaving: LetterPutAwayView): LetterPutAwayDrawing {
   const slotBox = leaving.gave ? getItemSlotBox(leaving.gave.slot, CAMERA_SEES) : null;
-  return buildLetterPutAwayStrokes(leaving, slotBox, CAMERA_SEES);
+  return buildLetterPutAway(leaving, slotBox, CAMERA_SEES);
+}
+
+/** Every line of `leaving` as it is drawn: those of the sheet, then those of the flap. */
+function buildStrokes(leaving: LetterPutAwayView): Stroke[] {
+  const drawing = buildPutAway(leaving);
+  return [...drawing.sheet.strokes, ...drawing.flap.strokes];
 }
 
 function measureBox(strokes: readonly Stroke[]) {

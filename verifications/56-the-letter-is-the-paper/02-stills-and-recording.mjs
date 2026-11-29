@@ -12,6 +12,7 @@ import path from 'node:path';
 import {
   AIRPLANE_YARD,
   CLUB_YARD,
+  holdClock,
   loadLevel,
   openGame,
   pressInteract,
@@ -25,8 +26,25 @@ import { PROOF, check, summarize, writeProof } from './lib.mjs';
  */
 const FIRST_PORT = 5958;
 let gamesOpened = 0;
-/** One frame of the page's clock, in milliseconds. */
-const FRAME_MS = 1000 / 60;
+/**
+ * The moments of each drawing's loop to take a still at, in seconds of reading: the sheet, each
+ * step of making it, and what is made.
+ */
+const DRAWING_MOMENTS = {
+  airplane: [
+    ['drawing-1-sheet', 0.3],
+    ['drawing-2-creased', 1.1],
+    ['drawing-3-corners-folded-in', 1.68],
+    ['drawing-4-edges-folded-in', 2.25],
+    ['drawing-5-turning-on-its-side', 2.55],
+    ['drawing-6-made', 3.2],
+  ],
+  spear: [
+    ['drawing-1-sheet', 0.3],
+    ['drawing-2-rolled-loosely', 1.15],
+    ['drawing-3-made', 2.2],
+  ],
+};
 const results = [];
 const report = { stills: [] };
 
@@ -42,9 +60,9 @@ for (const [name, level] of [
     await loadLevel(page, level);
     await walkToLetter(page);
     await pressInteract(page);
-    await page.waitForTimeout(3600);
+    await page.waitForTimeout(4600);
     await pressInteract(page);
-    await page.waitForTimeout(1800);
+    await page.waitForTimeout(2200);
     const video = page.video();
     await game.close();
     game = undefined;
@@ -63,33 +81,31 @@ for (const [name, level] of [
     const { page } = game;
     await loadLevel(page, level);
     await walkToLetter(page);
-    const { stepUntil, takeStill } = await holdClock(page, name);
+    const { stepUntil, takeStill } = await holdClockForStills(page, name);
 
     await pressInteract(page);
     const readFor = () => window.__game.getLetters()[0]?.readFor ?? null;
     const drawings = [];
-    for (const [moment, seconds] of [
-      ['drawing-1-sheet', 0.3],
-      ['drawing-2-half-made', 1.3],
-      ['drawing-3-made', 2.4],
-    ]) {
+    for (const [moment, seconds] of DRAWING_MOMENTS[name]) {
       drawings.push(await takeStill(moment, await stepUntil(readFor, seconds)));
     }
     results.push(
-      check(`${name}: stills of the drawing at the three moments of its loop`, true, drawings.join(', ')),
+      check(`${name}: stills of the drawing at each step of its loop`, true, drawings.join(', ')),
     );
 
     await pressInteract(page);
     const putAwayFor = () => window.__game.getLetterPutAway()?.putAwayFor ?? null;
     const moments = [];
     for (const [moment, seconds] of [
-      ['put-away-1-first-fold', 0.07],
-      ['put-away-2-folded-once', 0.16],
-      ['put-away-3-second-fold', 0.22],
-      ['put-away-4-flying', 0.38],
-      ['put-away-5-almost-there', 0.47],
-      ['put-away-6-landed-ticks', 0.72],
-      ['put-away-7-after', 1.4],
+      ['put-away-1-flap-coming-up', 0.07],
+      ['put-away-2-flap-going-over', 0.2],
+      ['put-away-3-folded-once', 0.29],
+      ['put-away-4-second-flap', 0.4],
+      ['put-away-5-folded-twice', 0.52],
+      ['put-away-6-flying', 0.66],
+      ['put-away-7-almost-there', 0.76],
+      ['put-away-8-landed-ticks', 1.0],
+      ['put-away-9-after', 1.8],
     ]) {
       const at = await stepUntil(putAwayFor, seconds);
       moments.push({ file: await takeStill(moment, at), goal: seconds, at });
@@ -125,17 +141,17 @@ for (const [name, level] of [
       api.loadSnapshot(snapshot);
     });
     await walkToLetter(page);
-    const { stepUntil, takeStill } = await holdClock(page, 'gives-nothing');
+    const { stepUntil, takeStill } = await holdClockForStills(page, 'gives-nothing');
     await pressInteract(page);
     await stepUntil(() => window.__game.getLetters()[0]?.readFor ?? null, 0.3);
     await pressInteract(page);
     const putAwayFor = () => window.__game.getLetterPutAway()?.putAwayFor ?? null;
     const moments = [];
     for (const [moment, seconds] of [
-      ['1-first-fold', 0.07],
-      ['2-folded-twice', 0.29],
-      ['3-rubbed-out', 0.39],
-      ['4-after', 0.9],
+      ['1-first-fold', 0.1],
+      ['2-folded-twice', 0.52],
+      ['3-rubbed-out', 0.66],
+      ['4-after', 1.2],
     ]) {
       const at = await stepUntil(putAwayFor, seconds);
       moments.push({ file: await takeStill(moment, at), goal: seconds, at });
@@ -171,22 +187,11 @@ function takePort() {
 }
 
 /**
- * Holds the page's clock, and gives back how to step it a frame at a time until the sim has got
- * somewhere, and how to take a still named after `name` and a moment.
+ * Holds the page's clock, and gives back how to step it until the sim has got somewhere, and how to
+ * take a still named after `name` and a moment.
  */
-async function holdClock(page, name) {
-  await page.clock.install();
-  await page.clock.pauseAt(new Date(Date.now() + 1000));
-  const stepUntil = async (read, goal) => {
-    for (let frame = 0; frame < 600; frame += 1) {
-      const value = await page.evaluate(read);
-      if (value !== null && value >= goal) {
-        return value;
-      }
-      await page.clock.runFor(FRAME_MS);
-    }
-    throw new Error(`the sim never got to ${goal}`);
-  };
+async function holdClockForStills(page, name) {
+  const { stepUntil } = await holdClock(page);
   const takeStill = async (moment, value) => {
     const file = `${name}-${moment}.png`;
     await page.screenshot({ path: path.join(PROOF, file) });

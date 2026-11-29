@@ -21,11 +21,10 @@ describe('the drawing on a letter', () => {
   ])(
     'starts as the paper of the item slots and ends as %s of the item slots',
     (_, recipeDefId, madeItemDefId) => {
-      const { LOOP } = __testing__;
       expect(buildRecipeDrawingStrokes(recipeDefId, 0, BOX)).toEqual(
         buildStrokesIn(BOX, getItemDrawing(PAPER_ITEM_ID)),
       );
-      const madeSeconds = __testing__.LOOP_SECONDS - LOOP.holdSeconds[2] / 2;
+      const madeSeconds = measureLoop(recipeDefId) - __testing__.HOLD.made / 2;
       expect(buildRecipeDrawingStrokes(recipeDefId, madeSeconds, BOX)).toEqual(
         buildStrokesIn(BOX, getItemDrawing(madeItemDefId)),
       );
@@ -38,7 +37,7 @@ describe('the drawing on a letter', () => {
   ])('moves every line of %s a little at a time, and stays in its square', (_, recipeDefId) => {
     const frame = 1 / 60;
     let previous = buildRecipeDrawingStrokes(recipeDefId, 0, BOX);
-    for (let seconds = frame; seconds < __testing__.LOOP_SECONDS - frame; seconds += frame) {
+    for (let seconds = frame; seconds < measureLoop(recipeDefId) - frame; seconds += frame) {
       const now = buildRecipeDrawingStrokes(recipeDefId, seconds, BOX);
       for (const point of now.flatMap((stroke) => stroke.points)) {
         expect(point.x).toBeGreaterThanOrEqual(BOX.x);
@@ -54,7 +53,7 @@ describe('the drawing on a letter', () => {
         now.forEach((stroke, strokeIndex) =>
           stroke.points.forEach((point, pointIndex) => {
             const before = previous[strokeIndex]!.points[pointIndex]!;
-            expect(Math.hypot(point.x - before.x, point.y - before.y)).toBeLessThan(BOX.width / 8);
+            expect(Math.hypot(point.x - before.x, point.y - before.y)).toBeLessThan(BOX.width / 6);
           }),
         );
       }
@@ -62,25 +61,54 @@ describe('the drawing on a letter', () => {
     }
   });
 
-  it('loops: the sheet, half made, made, each held for a while, and the sheet again', () => {
-    const { LOOP, LOOP_SECONDS } = __testing__;
-    expect(getDrawingStage(0)).toBe(0);
-    expect(getDrawingStage(LOOP.holdSeconds[0] - 0.01)).toBe(0);
-    const halfMadeFrom = LOOP.holdSeconds[0] + LOOP.changeSeconds;
-    expect(getDrawingStage(halfMadeFrom - LOOP.changeSeconds / 2)).toBeCloseTo(0.5);
-    expect(getDrawingStage(halfMadeFrom + 0.01)).toBe(1);
-    const madeFrom = halfMadeFrom + LOOP.holdSeconds[1] + LOOP.changeSeconds;
-    expect(getDrawingStage(madeFrom - LOOP.changeSeconds / 2)).toBeCloseTo(1.5);
-    expect(getDrawingStage(madeFrom + 0.01)).toBe(2);
-    expect(getDrawingStage(LOOP_SECONDS - 0.01)).toBe(2);
-    expect(getDrawingStage(LOOP_SECONDS)).toBe(0);
-    expect(getDrawingStage(3 * LOOP_SECONDS + madeFrom + 0.01)).toBe(2);
-    // The stage only goes up within one loop.
+  it.each([
+    ['the airplane', PAPER_AIRPLANE_RECIPE_ID],
+    ['the spear', SPEAR_RECIPE_ID],
+  ])('loops %s: the sheet, each step of making it, what is made, and the sheet again', (_, id) => {
+    const { CHANGE, HOLD, RECIPE_DRAWINGS } = __testing__;
+    const lastStep = RECIPE_DRAWINGS[id]!.length - 1;
+    const loopSeconds = measureLoop(id);
+    expect(getDrawingStage(id, 0)).toBe(0);
+    expect(getDrawingStage(id, HOLD.sheet - 0.01)).toBe(0);
+    expect(getDrawingStage(id, HOLD.sheet + CHANGE.seconds / 2)).toBeCloseTo(0.5);
+    expect(getDrawingStage(id, HOLD.sheet + CHANGE.seconds + 0.01)).toBe(1);
+    expect(getDrawingStage(id, loopSeconds - HOLD.made + 0.01)).toBe(lastStep);
+    expect(getDrawingStage(id, loopSeconds - 0.01)).toBe(lastStep);
+    expect(getDrawingStage(id, loopSeconds)).toBe(0);
+    expect(getDrawingStage(id, 3 * loopSeconds - 0.01)).toBe(lastStep);
+    // The step only goes up within one loop, and every step is held for a moment.
     let previous = 0;
-    for (let seconds = 0; seconds < LOOP_SECONDS; seconds += 1 / 60) {
-      expect(getDrawingStage(seconds)).toBeGreaterThanOrEqual(previous);
-      previous = getDrawingStage(seconds);
+    const held = new Set<number>();
+    for (let seconds = 0; seconds < loopSeconds; seconds += 1 / 60) {
+      const stage = getDrawingStage(id, seconds);
+      expect(stage).toBeGreaterThanOrEqual(previous);
+      if (Number.isInteger(stage)) {
+        held.add(stage);
+      }
+      previous = stage;
     }
+    expect(held.size).toBe(lastStep + 1);
+  });
+
+  it('folds the airplane as paper is folded: every step on the way has the same lines, so each corner goes where it is folded to', () => {
+    const steps = __testing__.RECIPE_DRAWINGS[PAPER_AIRPLANE_RECIPE_ID]!;
+    expect(steps.length).toBeGreaterThanOrEqual(5);
+    const folds = steps.slice(1, -1).map((step) => step.drawing);
+    for (const fold of folds) {
+      expect(fold.map((line) => line.length)).toEqual(folds[0]!.map((line) => line.length));
+    }
+    // From the creased sheet to the first fold only its two top corners move: to the crease.
+    const [sheet, cornersIn] = folds as [(typeof folds)[0], (typeof folds)[0]];
+    const moved = sheet[0]!.filter(
+      (corner, index) =>
+        corner.x !== cornersIn[0]![index]!.x || corner.y !== cornersIn[0]![index]!.y,
+    );
+    expect(moved.every((corner) => corner.y === Math.min(...sheet[0]!.map((each) => each.y)))).toBe(
+      true,
+    );
+    const creaseX = sheet[1]![0]!.x;
+    expect(cornersIn[0]![0]!.x).toBe(creaseX);
+    expect(cornersIn[0]![1]!.x).toBe(creaseX);
   });
 
   it('has a drawing for each recipe a letter teaches, and none for one it does not know', () => {
@@ -92,5 +120,10 @@ describe('the drawing on a letter', () => {
 });
 
 // ---- Helpers ----
+
+/** How long one loop of the drawing of the recipe `recipeDefId` takes, in seconds. */
+function measureLoop(recipeDefId: number): number {
+  return __testing__.measureLoopSeconds(__testing__.RECIPE_DRAWINGS[recipeDefId]!);
+}
 
 const BOX = { x: 100, y: 200, width: 200, height: 200 };

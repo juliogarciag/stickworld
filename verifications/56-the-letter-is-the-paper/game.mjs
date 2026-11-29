@@ -135,3 +135,32 @@ export function readGame(page) {
     };
   });
 }
+
+/** One frame of the page's clock, in milliseconds. */
+const FRAME_MS = 1000 / 60;
+
+/**
+ * Holds the page's clock, so the game only moves when it is stepped: `step(frames)` runs that many
+ * frames, `stepUntil(read, goal)` runs frames until what `read` gives in the page is `goal` or
+ * more and gives it back, and `resume()` lets time run again.
+ */
+export async function holdClock(page) {
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  const step = async (frames = 1) => {
+    for (let frame = 0; frame < frames; frame += 1) {
+      await page.clock.runFor(FRAME_MS);
+    }
+  };
+  const stepUntil = async (read, goal) => {
+    for (let frame = 0; frame < 600; frame += 1) {
+      const value = await page.evaluate(read);
+      if (value !== null && value >= goal) {
+        return value;
+      }
+      await step();
+    }
+    throw new Error(`the sim never got to ${goal}`);
+  };
+  return { step, stepUntil, resume: () => page.clock.resume() };
+}

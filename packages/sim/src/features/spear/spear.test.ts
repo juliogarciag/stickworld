@@ -322,6 +322,7 @@ describe('dying with the spear', () => {
   it('keeps the paper too: the stick man who dies before rolling it has it in its hand again', () => {
     const sim = createSim({ level: clubYard.id });
     readLetter(sim);
+    sim.step([INTERACT]);
     sim.step([WALK_RIGHT]);
     stepUntil(sim, () => getStickMan(sim).action === 'struck');
     stepUntil(sim, () => getStickMan(sim).action !== 'struck');

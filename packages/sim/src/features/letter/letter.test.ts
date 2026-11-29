@@ -139,26 +139,58 @@ describe('reading the letter', () => {
     expect(getCrafting(sim).knownRecipes).toHaveLength(1);
   });
 
-  it('is put away when the stick man walks out of reach or jumps, and not by using an item', () => {
-    const walking = createSimInAirplaneYardWithPaper();
-    readLetter(walking);
-    walking.step([{ type: 'player/walk', direction: 1 }]);
-    expect(getLetters(walking)[0]!.isBeingRead).toBe(true);
-    for (let tick = 0; tick < TICK_RATE; tick += 1) {
-      walking.step();
+  it('holds the stick man where it stands: only interacting again puts it away, not walking, jumping or using an item', () => {
+    const sim = createSimInAirplaneYardWithPaper();
+    readLetter(sim);
+    const readAt = getStickMan(sim).feet;
+    sim.step([{ type: 'player/walk', direction: 1 }]);
+    sim.step([{ type: 'player/jump' }]);
+    sim.step([{ type: 'item/use' }]);
+    for (let tick = 0; tick < 2 * TICK_RATE; tick += 1) {
+      sim.step();
+      expect(getStickMan(sim).feet).toEqual(readAt);
+      expect(getStickMan(sim).action).toBe('standing');
+      expect(getLetters(sim)[0]!.isBeingRead).toBe(true);
     }
-    expect(getLetters(walking)[0]).toBeUndefined();
+    expect(getItemSlots(sim)[0]?.itemDefId).toBe(PAPER_ITEM_ID);
+    expect(getInteraction(sim)).toBe('putLetterAway');
+  });
 
-    const jumping = createSimInAirplaneYardWithPaper();
-    readLetter(jumping);
-    jumping.step([{ type: 'player/jump' }]);
-    expect(getLetters(jumping)[0]).toBeUndefined();
+  it('lets the stick man go once it is put away: a walk key still held walks it on, and a jump asked for while it read is forgotten', () => {
+    const sim = createSimInAirplaneYardWithPaper();
+    readLetter(sim);
+    const readAt = getStickMan(sim).feet;
+    sim.step([{ type: 'player/walk', direction: 1 }, { type: 'player/jump' }]);
+    sim.step([INTERACT]);
+    sim.step();
+    expect(getStickMan(sim).action).toBe('walking');
+    expect(getStickMan(sim).feet.x).toBeGreaterThan(readAt.x);
+    expect(getStickMan(sim).feet.y).toBe(readAt.y);
+  });
 
-    const using = createSimInAirplaneYardWithPaper();
-    readLetter(using);
-    using.step([{ type: 'item/use' }]);
-    expect(getLetters(using)[0]!.isBeingRead).toBe(true);
-    expect(getItemSlots(using)[0]?.itemDefId).toBe(PAPER_ITEM_ID);
+  it('stops the stick man that was walking when it took the letter up', () => {
+    const sim = createSimInAirplaneYardWithPaper();
+    sim.step([{ type: 'player/walk', direction: 1 }]);
+    for (let tick = 0; tick < 10 * TICK_RATE && getInteraction(sim) !== 'read'; tick += 1) {
+      sim.step();
+    }
+    sim.step([INTERACT]);
+    const readAt = getStickMan(sim).feet;
+    for (let tick = 0; tick < TICK_RATE; tick += 1) {
+      sim.step();
+    }
+    expect(getStickMan(sim).feet).toEqual(readAt);
+    expect(getLetters(sim)[0]!.isBeingRead).toBe(true);
+  });
+
+  it('lets the stick man walk and jump again when the level starts again while it reads', () => {
+    const sim = createSimInAirplaneYardWithPaper();
+    readLetter(sim);
+    sim.startLevel(sim.level);
+    const startedAt = getStickMan(sim).feet;
+    sim.step([{ type: 'player/walk', direction: 1 }]);
+    sim.step();
+    expect(getStickMan(sim).feet.x).toBeGreaterThan(startedAt.x);
   });
 
   it('does not lie there again when the level starts again, and no new one comes as long as the stick man has what it was for', () => {
@@ -670,17 +702,6 @@ const WAYS_TO_DIE_WITHOUT_AIRPLANE: readonly (readonly [string, (sim: Sim) => vo
 function getWaysToPutAway(): [string, (sim: Sim) => void][] {
   return [
     ['interacting again', (sim) => sim.step([INTERACT])],
-    [
-      'walking out of its reach',
-      (sim) => {
-        sim.step([{ type: 'player/walk', direction: 1 }]);
-        for (let tick = 0; tick < 5 * TICK_RATE && getLetters(sim)[0]; tick += 1) {
-          sim.step();
-        }
-      },
-    ],
-    // In the air the stick man is out of reach of what lies on the floor.
-    ['jumping out of its reach', (sim) => sim.step([{ type: 'player/jump' }])],
     [
       'being struck down',
       (sim) => {

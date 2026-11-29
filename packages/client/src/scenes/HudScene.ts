@@ -16,9 +16,10 @@ import Phaser from 'phaser';
 import { buildItemSlotStrokes, getItemSlotBox, type Rectangle } from '../hud/itemSlots';
 import { buildRecipeDrawingStrokes, getDrawingStage } from '../hud/letterDrawing';
 import {
-  buildLetterPutAwayStrokes,
+  buildLetterPutAway,
   buildShownArrivals,
   findLeavingLetter,
+  type LetterPutAwayDrawing,
 } from '../hud/letterPutAway';
 import { buildPageEdgeStrokes } from '../hud/pageEdge';
 import { buildLetterSheetLayout, buildLetterSheetStrokes } from '../hud/panels';
@@ -31,6 +32,7 @@ import { FLIGHT_KEY_NAMES } from '../input/playerKeys';
 import type { GameLoop } from '../loop/GameLoop';
 import { getWorldSeenBy } from '../render/cameraView';
 import { getZoomAtRest } from '../render/levelCamera';
+import { layPaperPieces, type PaperPieces } from '../render/paper';
 import type { PageTurn } from '../render/pageTurn';
 import { createStrokeLayer, type Stroke, type StrokeLayer } from '../render/strokes';
 import { runEveryFrameAfterLevel } from './afterTheLevel';
@@ -48,14 +50,16 @@ import { runEveryFrameAfterLevel } from './afterTheLevel';
  */
 export class HudScene extends Phaser.Scene {
   private itemSlots!: StrokeLayer;
+  private heldUpPaper!: PaperPieces;
   private heldUp!: StrokeLayer;
   private letterDrawing!: StrokeLayer;
+  private flapPaper!: PaperPieces;
+  private flap!: StrokeLayer;
   private prompts!: StrokeLayer;
   private endScreen!: StrokeLayer;
   private pageEdge!: StrokeLayer;
   private readonly getItemSlotStrokes = keepUntilChanged<Stroke[]>();
-  private readonly getHeldUpStrokes = keepUntilChanged<Stroke[]>();
-  private readonly getLetterDrawingBox = keepUntilChanged<Rectangle | null>();
+  private readonly getHeldUp = keepUntilChanged<HeldUp>();
   private readonly getLetterDrawingStrokes = keepUntilChanged<Stroke[]>();
   private readonly getPromptStrokes = keepUntilChanged<Stroke[]>();
   private readonly getEndScreenStrokes = keepUntilChanged<Stroke[]>();
@@ -70,8 +74,12 @@ export class HudScene extends Phaser.Scene {
 
   create(): void {
     this.itemSlots = createStrokeLayer(this);
+    // In the order they lie: the sheet's paper, what is on it, and the flap folded over it.
+    this.heldUpPaper = layPaperPieces(this);
     this.heldUp = createStrokeLayer(this);
     this.letterDrawing = createStrokeLayer(this);
+    this.flapPaper = layPaperPieces(this);
+    this.flap = createStrokeLayer(this);
     this.prompts = createStrokeLayer(this);
     this.endScreen = createStrokeLayer(this);
     this.pageEdge = createStrokeLayer(this);
@@ -95,26 +103,33 @@ export class HudScene extends Phaser.Scene {
 
     const letter = getLetters(sim).find((candidate) => candidate.isBeingRead);
     const reading = letter ? { words: letter.words, recipeDefId: letter.recipeDefId } : null;
-    this.heldUp.show(
-      this.getHeldUpStrokes(JSON.stringify([reading, leaving, seen]), () => {
-        if (reading !== null) {
-          return buildLetterSheetStrokes(reading, seen);
-        }
-        if (leaving === null) {
-          return [];
-        }
-        const slotBox = leaving.gave ? getItemSlotBox(leaving.gave.slot, seen) : null;
-        return buildLetterPutAwayStrokes(leaving, slotBox, seen);
-      }),
-    );
+    // The letter held up, or the one on its way from the stick man's hands: paper, so the level
+    // does not show through it, with its lines, and over both the flap that is being folded.
+    const heldUp = this.getHeldUp(JSON.stringify([reading, leaving, seen]), () => {
+      if (reading !== null) {
+        const layout = buildLetterSheetLayout(reading, seen);
+        return {
+          sheet: { paper: layout.sheet, strokes: buildLetterSheetStrokes(reading, seen) },
+          flap: { paper: null, strokes: [] },
+          drawingBox: layout.drawingBox,
+        };
+      }
+      if (leaving === null) {
+        return NOTHING_HELD_UP;
+      }
+      const slotBox = leaving.gave ? getItemSlotBox(leaving.gave.slot, seen) : null;
+      return { ...buildLetterPutAway(leaving, slotBox, seen), drawingBox: null };
+    });
+    this.heldUpPaper.cover(heldUp.sheet.paper ? [heldUp.sheet.paper] : [], camera);
+    this.heldUp.show(heldUp.sheet.strokes);
+    this.flapPaper.cover(heldUp.flap.paper ? [heldUp.flap.paper] : [], camera);
+    this.flap.show(heldUp.flap.strokes);
     // A layer of its own: the drawing moves, and the writing beside it is not drawn again for it.
-    const drawingBox = this.getLetterDrawingBox(JSON.stringify([reading, seen]), () =>
-      reading === null ? null : buildLetterSheetLayout(reading, seen).drawingBox,
-    );
+    const { drawingBox } = heldUp;
     const readFor = letter?.readFor ?? 0;
     this.letterDrawing.show(
       this.getLetterDrawingStrokes(
-        JSON.stringify([reading, reading && getDrawingStage(readFor), seen]),
+        JSON.stringify([reading, reading && getDrawingStage(reading.recipeDefId, readFor), seen]),
         () => {
           const isDrawn = reading !== null && drawingBox !== null;
           return isDrawn ? buildRecipeDrawingStrokes(reading.recipeDefId, readFor, drawingBox) : [];
@@ -165,3 +180,15 @@ export class HudScene extends Phaser.Scene {
 }
 
 export const HUD_SCENE = 'hud';
+
+/** The letter in front of the level, held up or on its way, with where its drawing goes. */
+interface HeldUp extends LetterPutAwayDrawing {
+  /** The square the drawing on a letter that is read is drawn in, or null. */
+  readonly drawingBox: Rectangle | null;
+}
+
+const NOTHING_HELD_UP: HeldUp = {
+  sheet: { paper: null, strokes: [] },
+  flap: { paper: null, strokes: [] },
+  drawingBox: null,
+};

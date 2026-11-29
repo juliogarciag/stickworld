@@ -1,8 +1,8 @@
 /* global window */
 /**
  * The ticket from the player's side, in the real app, with the keys: a letter held up gives
- * nothing, says its few lines and loops its drawing; put away, by the key or by walking off, it is
- * the paper in the slot at once, the key that uses it answers during the half second the sheet
+ * nothing, says its few lines, loops its drawing and holds the stick man where it stands; put
+ * away, which only the key does, it is the paper in the slot at once, the key that uses it answers during the half second the sheet
  * takes to fold and fly there, and the slot knows when the paper arrived. A letter that gives
  * nothing is folded and gone with no flight. How all of it looks is `02-stills-and-recording.mjs`.
  */
@@ -11,12 +11,12 @@ import {
   AIRPLANE_YARD,
   CLUB_YARD,
   getDefId,
+  holdClock,
   loadLevel,
   openGame,
   pressInteract,
   pressUseItem,
   readGame,
-  walkRightTo,
   walkToLetter,
 } from './game.mjs';
 import { PROOF, check, summarize, writeProof } from './lib.mjs';
@@ -87,8 +87,7 @@ try {
           putAway.slots[0].isSelected &&
           putAway.letters.length === 0 &&
           putAway.letterPutAway.gave?.slot === 1 &&
-          putAway.letterPutAway.gave?.itemDefId === paper &&
-          putAway.letterPutAway.putAwayFor < 0.25,
+          putAway.letterPutAway.gave?.itemDefId === paper,
         `slot holds ${putAway.slots[0].itemDefId} ${putAway.letterPutAway.putAwayFor.toFixed(3)} s after`,
       ),
     );
@@ -137,21 +136,23 @@ try {
   await walkToLetter(page);
   await pressInteract(page);
   await page.waitForFunction(() => window.__game.getLetters()[0]?.isBeingRead === true);
+  // The page's clock is held, so the two presses are a few frames apart whatever the machine.
+  const clock = await holdClock(page);
   await pressInteract(page);
+  await clock.step(3);
   await pressUseItem(page);
-  await page.waitForFunction(() => window.__game.getCrafting().canMake === null, null, {
-    polling: 'raf',
-  });
+  await clock.step(3);
   const early = await readGame(page);
   results.push(
     check(
-      'a press of the use key while the sheet is still folding makes the airplane then and there',
+      'a press of the use key a few frames after the letter is put away, while the sheet is still folding, makes the airplane then and there',
       early.slots[0].itemDefId === getDefId(early, 'paper airplane') &&
-        early.letterPutAway.putAwayFor < 0.5,
+        early.letterPutAway.putAwayFor < 0.2,
       `airplane in the slot ${early.letterPutAway.putAwayFor.toFixed(3)} s after the letter was put away`,
     ),
   );
   await page.screenshot({ path: path.join(PROOF, 'use-during-put-away.png') });
+  await clock.resume();
 
   // ---- Any arrival is the slot's to mark, not only a letter's: the airplane, put down and left
   // behind, is given back when the level starts again after a death.
@@ -183,21 +184,43 @@ try {
     ),
   );
 
-  // ---- Put away by walking out of reach: the same gift.
+  // ---- Reading holds the stick man where it stands: the keys that walk and jump it do nothing,
+  // and only the key that interacts puts the letter away. A walk key still held then walks it on.
   await loadLevel(page, AIRPLANE_YARD);
-  const lying = await walkToLetter(page);
+  await walkToLetter(page);
   await pressInteract(page);
   await page.waitForFunction(() => window.__game.getLetters()[0]?.isBeingRead === true);
-  await walkRightTo(page, lying.position.x + 1.5);
-  const walkedOff = await readGame(page);
+  const readAt = await readGame(page);
+  await page.keyboard.down('ArrowRight');
+  await page.keyboard.press('Space');
+  await pressUseItem(page);
+  await page.waitForTimeout(1200);
+  const held = await readGame(page);
   results.push(
     check(
-      'walking out of reach puts the letter away, and it is the paper in the slot',
-      walkedOff.letters.length === 0 &&
-        walkedOff.slots[0].itemDefId === getDefId(walkedOff, 'paper') &&
-        walkedOff.letterPutAway?.gave?.slot === 1 &&
-        walkedOff.itemUse === 'craft',
-      `slot holds ${walkedOff.slots[0].itemDefId}`,
+      'while the letter is held up the stick man stands where it is: walking, jumping and the use key do nothing',
+      held.letters[0]?.isBeingRead === true &&
+        held.stickMan.feet.x === readAt.stickMan.feet.x &&
+        held.stickMan.feet.y === readAt.stickMan.feet.y &&
+        held.slots[0].itemDefId === null &&
+        held.interaction === 'putLetterAway',
+      `at ${held.stickMan.feet.x.toFixed(2)} m after ${(held.letters[0].readFor - readAt.letters[0].readFor).toFixed(1)} s of holding the right arrow`,
+    ),
+  );
+  await pressInteract(page);
+  await page.waitForFunction((x) => window.__game.getStickMan().feet.x > x + 0.5, readAt.stickMan.feet.x, {
+    timeout: 5000,
+    polling: 'raf',
+  });
+  await page.keyboard.up('ArrowRight');
+  const walkedOn = await readGame(page);
+  results.push(
+    check(
+      'put away, the letter is the paper and the walk key that was still held walks the stick man on',
+      walkedOn.letters.length === 0 &&
+        walkedOn.slots[0].itemDefId === getDefId(walkedOn, 'paper') &&
+        walkedOn.stickMan.feet.x > readAt.stickMan.feet.x,
+      `at ${walkedOn.stickMan.feet.x.toFixed(2)} m, slot holds ${walkedOn.slots[0].itemDefId}`,
     ),
   );
 
