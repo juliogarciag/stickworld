@@ -50,12 +50,12 @@ export function getLetters(handle: SimHandle): LetterView[] {
     .filter((letter) => letters.inLevel.includes(letter.def.id))
     .map((letter) => {
       const isBeingRead = letters.beingRead === letter.def.id;
-      const isReadSinceKnown = isBeingRead && letters.readSinceTick !== null;
+      const readSinceTick = isBeingRead ? letters.readSinceTick : null;
       return {
         defId: letter.def.id,
         position: letter.position,
         isBeingRead,
-        readFor: isReadSinceKnown ? (handle.tick - (letters.readSinceTick ?? 0)) * handle.dt : null,
+        readFor: readSinceTick === null ? null : (handle.tick - readSinceTick) * handle.dt,
         words: getLetterWords(letter.def),
         recipeDefId: letter.def.teachesRecipe,
       };
@@ -73,6 +73,8 @@ export interface LetterPutAwayView {
    * on: one tick's length once that tick has run.
    */
   readonly putAwayFor: number;
+  /** How long it had been read when it was put away, in seconds: where its drawing had got to. */
+  readonly readFor: number;
   /**
    * What it became in the stick man's hand: the def id of the item, and the number of the slot it
    * went into, counted from 1. Null when it gave nothing, to the stick man that already had that
@@ -101,6 +103,7 @@ export function getLetterPutAway(handle: SimHandle): LetterPutAwayView | undefin
     words: getLetterWords(def),
     recipeDefId: def.teachesRecipe,
     putAwayFor: (handle.tick - lastPutAway.tick) * handle.dt,
+    readFor: (lastPutAway.readTicks ?? 0) * handle.dt,
     gave:
       lastPutAway.givenSlot === null ? null : { itemDefId: def.gives, slot: lastPutAway.givenSlot },
   };

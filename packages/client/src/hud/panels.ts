@@ -3,7 +3,7 @@ import type { Stroke, StrokePoint } from '../render/strokes';
 import { PENCIL } from '../render/strokes/pencil';
 import { buildWriting } from './handwriting';
 import type { Rectangle } from './itemSlots';
-import { buildRecipeDrawingStrokes, hasRecipeDrawing } from './letterDrawing';
+import { hasRecipeDrawing } from './letterDrawing';
 
 /**
  * What the stick man holds up to look at, drawn over the level: the letter the stick man is
@@ -34,38 +34,43 @@ export interface LetterSheetLayout {
  * tall as what is on it needs: the greeting, what the paper can become, the drawing of it, what the
  * letter asks for, and the sign-off at the right.
  */
-export function getLetterSheetLayout(letter: LetterHeldUp, seen: Rectangle): LetterSheetLayout {
+export function buildLetterSheetLayout(letter: LetterHeldUp, seen: Rectangle): LetterSheetLayout {
   const width = Math.min(SHEET.width, seen.width - 2 * SHEET.topMargin);
   const left = seen.x + (seen.width - width) / 2 + SHEET.padding;
   const top = seen.y + SHEET.topMargin + SHEET.padding;
   const lineWidth = width - 2 * SHEET.padding;
   const writing: Stroke[] = [];
-  let y = top;
+  let lineTop = top;
   const writeLine = (text: string, isAtRight: boolean): void => {
-    const position = { x: left, y };
-    const place = { position, letterHeight: SHEET.letterHeight, lineWidth };
-    const measured = buildWriting(text, place);
-    const written = isAtRight
-      ? buildWriting(text, { ...place, position: { x: left + lineWidth - measured.width, y } })
-      : measured;
-    writing.push(...written.strokes);
-    y += written.height;
+    const written = buildWriting(text, {
+      position: { x: left, y: lineTop },
+      letterHeight: SHEET.letterHeight,
+      lineWidth,
+    });
+    const offset = isAtRight ? lineWidth - written.width : 0;
+    writing.push(
+      ...written.strokes.map((stroke) => ({
+        ...stroke,
+        points: stroke.points.map((point) => ({ x: point.x + offset, y: point.y })),
+      })),
+    );
+    lineTop += written.height;
   };
 
   writeLine(letter.words.greeting, false);
-  y += SHEET.lineGap;
+  lineTop += SHEET.lineGap;
   writeLine(letter.words.fact, false);
   let drawingBox: Rectangle | null = null;
   if (hasRecipeDrawing(letter.recipeDefId)) {
-    y += SHEET.drawingGap;
+    // No room is left above or below: an item's drawing leaves the edges of its square empty.
     const side = Math.min(SHEET.drawingSide, lineWidth);
-    drawingBox = { x: left + (lineWidth - side) / 2, y, width: side, height: side };
-    y += side + SHEET.drawingGap;
+    drawingBox = { x: left + (lineWidth - side) / 2, y: lineTop, width: side, height: side };
+    lineTop += side;
   } else {
-    y += SHEET.lineGap;
+    lineTop += SHEET.lineGap;
   }
   writeLine(letter.words.request, false);
-  y += SHEET.lineGap;
+  lineTop += SHEET.lineGap;
   writeLine(letter.words.signOff, true);
 
   return {
@@ -73,7 +78,7 @@ export function getLetterSheetLayout(letter: LetterHeldUp, seen: Rectangle): Let
       x: left - SHEET.padding,
       y: top - SHEET.padding,
       width,
-      height: y - top + 2 * SHEET.padding,
+      height: lineTop - top + 2 * SHEET.padding,
     },
     writing,
     drawingBox,
@@ -82,26 +87,11 @@ export function getLetterSheetLayout(letter: LetterHeldUp, seen: Rectangle): Let
 
 /**
  * The sheet of the letter the stick man reads and what is written on it: first the sheet, then the
- * writing. Its drawing moves, and is `buildLetterDrawingStrokes`.
+ * writing. Its drawing moves, and is drawn in the layout's `drawingBox` by `letterDrawing.ts`.
  */
 export function buildLetterSheetStrokes(letter: LetterHeldUp, seen: Rectangle): Stroke[] {
-  const layout = getLetterSheetLayout(letter, seen);
+  const layout = buildLetterSheetLayout(letter, seen);
   return [buildSheetOutline(layout.sheet, SHEET.askew), ...layout.writing];
-}
-
-/**
- * The drawing on the letter the stick man has read for `readFor` seconds: the paper becoming what
- * the letter teaches. Nothing for a letter with no drawing.
- */
-export function buildLetterDrawingStrokes(
-  letter: LetterHeldUp,
-  readFor: number,
-  seen: Rectangle,
-): Stroke[] {
-  const { drawingBox } = getLetterSheetLayout(letter, seen);
-  return drawingBox === null
-    ? []
-    : buildRecipeDrawingStrokes(letter.recipeDefId, readFor, drawingBox);
 }
 
 /**
@@ -122,12 +112,8 @@ export const SHEET = {
   askew: 7,
   /** Between two lines of the letter. */
   lineGap: 22,
-  /**
-   * The side of the square the drawing is drawn in, and the room above and below it: none, since
-   * an item's drawing leaves the edges of its square empty.
-   */
+  /** The side of the square the drawing is drawn in. */
   drawingSide: 200,
-  drawingGap: 0,
 } as const;
 
 // ---- Helpers ----

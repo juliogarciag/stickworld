@@ -5,6 +5,7 @@ import {
   SPEAR_ITEM_ID,
   SPEAR_RECIPE_ID,
 } from '@stickworld/sim';
+import { getEased } from '../render/easing';
 import type { Stroke, StrokePoint } from '../render/strokes';
 import { buildStrokesIn, getItemDrawing, type UnitPath } from './itemDrawings';
 import type { Rectangle } from './itemSlots';
@@ -179,11 +180,6 @@ function getPointsAlong(path: UnitPath, count: number): StrokePoint[] {
     // A path of one point, or the rounding at the very end of one.
     return path[path.length - 1]!;
   });
-}
-
-/** Slow at both ends, as a hand moves: 0 to 1 for 0 to 1. */
-function getEased(share: number): number {
-  return share * share * (3 - 2 * share);
 }
 
 export const __testing__ = { LOOP, LOOP_SECONDS, RECIPE_DRAWINGS };

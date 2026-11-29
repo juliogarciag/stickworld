@@ -153,6 +153,36 @@ try {
   );
   await page.screenshot({ path: path.join(PROOF, 'use-during-put-away.png') });
 
+  // ---- Any arrival is the slot's to mark, not only a letter's: the airplane, put down and left
+  // behind, is given back when the level starts again after a death.
+  await pressUseItem(page);
+  await page.waitForFunction(() => window.__game.getAirplane() !== undefined);
+  const gap = await page.evaluate(() => window.__game.level.floor[0].end.x);
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction((edge) => window.__game.getStickMan().feet.x > edge, gap, {
+    timeout: 20000,
+    polling: 'raf',
+  });
+  await page.keyboard.up('ArrowRight');
+  await page.waitForFunction(
+    (edge) =>
+      window.__game.getStickMan().feet.x < edge &&
+      window.__game.getItemSlots()[0].itemDefId !== null,
+    gap,
+    { timeout: 20000, polling: 'raf' },
+  );
+  const givenBack = await readGame(page);
+  results.push(
+    check(
+      'what a level gives back when it starts again arrives in the slot then, with no letter put away',
+      givenBack.slots[0].itemDefId === getDefId(givenBack, 'paper airplane') &&
+        givenBack.slots[0].arrivedFor !== null &&
+        givenBack.slots[0].arrivedFor < 0.5 &&
+        givenBack.letterPutAway === undefined,
+      `the airplane arrived ${givenBack.slots[0].arrivedFor?.toFixed(3)} s ago`,
+    ),
+  );
+
   // ---- Put away by walking out of reach: the same gift.
   await loadLevel(page, AIRPLANE_YARD);
   const lying = await walkToLetter(page);

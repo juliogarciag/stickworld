@@ -28,7 +28,7 @@ export function buildStrokesIn(box: Rectangle, paths: readonly UnitPath[]): Stro
  * The part of the box that the drawing of the item `itemDefId` covers, as a rectangle in shares of
  * the box.
  */
-export function getItemDrawingBounds(itemDefId: number): Rectangle {
+export function measureItemDrawingBounds(itemDefId: number): Rectangle {
   const points = getItemDrawing(itemDefId).flat();
   const left = Math.min(...points.map((point) => point.x));
   const top = Math.min(...points.map((point) => point.y));

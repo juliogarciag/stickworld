@@ -48,7 +48,8 @@ export function getItemArrivals(handle: SimHandle): ItemArrival[] {
   }
   const { slots, arrivalTicks } = handle.getStateOf(inventorySlice);
   return slots.flatMap((itemDefId, index) => {
-    const arrivalTick = arrivalTicks[index] ?? null;
+    // A snapshot from before slots noted arrivals has none.
+    const arrivalTick = arrivalTicks?.[index] ?? null;
     const hasArrived = itemDefId !== null && arrivalTick !== null;
     return hasArrived
       ? [{ slot: index + 1, itemDefId, arrivedFor: (handle.tick - arrivalTick) * handle.dt }]

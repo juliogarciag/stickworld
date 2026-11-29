@@ -12,10 +12,16 @@ export interface LettersState {
   readSinceTick: number | null;
   /**
    * The letter the stick man last put away on this level, or null when it has put none away since
-   * the level started: which one, on which tick, and the number of the slot (counted from 1) that
-   * was given what the letter became, or null when it gave nothing.
+   * the level started: which one, on which tick, for how many ticks it had been read, and the
+   * number of the slot (counted from 1) that was given what the letter became, or null when it gave
+   * nothing.
    */
-  lastPutAway: { letterDefId: number; tick: number; givenSlot: number | null } | null;
+  lastPutAway: {
+    letterDefId: number;
+    tick: number;
+    readTicks: number;
+    givenSlot: number | null;
+  } | null;
   /**
    * The def id of the letter of the part of the level the stick man last stood on, or null for a
    * level without letters: how coming on to another letter's part is noticed.

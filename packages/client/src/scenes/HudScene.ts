@@ -13,16 +13,15 @@ import {
   getStickMan,
 } from '@stickworld/sim';
 import Phaser from 'phaser';
+import { buildItemSlotStrokes, getItemSlotBox, type Rectangle } from '../hud/itemSlots';
+import { buildRecipeDrawingStrokes, getDrawingStage } from '../hud/letterDrawing';
 import {
-  buildItemSlotStrokes,
-  getItemSlotBox,
-  isArrivalShown,
-  type ShownArrival,
-} from '../hud/itemSlots';
-import { getDrawingStage } from '../hud/letterDrawing';
-import { PUT_AWAY, buildLetterPutAwayStrokes, isLetterLeaving } from '../hud/letterPutAway';
+  buildLetterPutAwayStrokes,
+  buildShownArrivals,
+  findLeavingLetter,
+} from '../hud/letterPutAway';
 import { buildPageEdgeStrokes } from '../hud/pageEdge';
-import { buildLetterDrawingStrokes, buildLetterSheetStrokes } from '../hud/panels';
+import { buildLetterSheetLayout, buildLetterSheetStrokes } from '../hud/panels';
 import { getPromptsFor, buildPromptStrokes } from '../hud/prompts';
 import { getEndScreenProgress, isEndScreenShown, buildEndScreenStrokes } from '../hud/theEnd';
 import { keepUntilChanged } from '../hud/unchanged';
@@ -56,6 +55,7 @@ export class HudScene extends Phaser.Scene {
   private pageEdge!: StrokeLayer;
   private readonly getItemSlotStrokes = keepUntilChanged<Stroke[]>();
   private readonly getHeldUpStrokes = keepUntilChanged<Stroke[]>();
+  private readonly getLetterDrawingBox = keepUntilChanged<Rectangle | null>();
   private readonly getLetterDrawingStrokes = keepUntilChanged<Stroke[]>();
   private readonly getPromptStrokes = keepUntilChanged<Stroke[]>();
   private readonly getEndScreenStrokes = keepUntilChanged<Stroke[]>();
@@ -85,21 +85,8 @@ export class HudScene extends Phaser.Scene {
     const seen = getWorldSeenBy(camera);
     const slots = getItemSlots(sim);
     const putAway = getLetterPutAway(sim);
-    const isPutAwayShown = putAway !== undefined && isLetterLeaving(putAway.putAwayFor);
-    const leavingLetter = isPutAwayShown ? putAway : null;
-    // What a letter became flies to its slot and lands there later than the sim gave it; anything
-    // else is in its slot the moment the sim has it there.
-    const arrivals: ShownArrival[] = getItemArrivals(sim)
-      .map((arrival) => {
-        const isLetterArrival =
-          putAway?.gave?.slot === arrival.slot &&
-          Math.abs(putAway.putAwayFor - arrival.arrivedFor) < sim.dt / 2;
-        return {
-          slot: arrival.slot,
-          landedFor: arrival.arrivedFor - (isLetterArrival ? PUT_AWAY.seconds : 0),
-        };
-      })
-      .filter((arrival) => isArrivalShown(arrival.landedFor));
+    const leaving = findLeavingLetter(putAway, slots);
+    const arrivals = buildShownArrivals(getItemArrivals(sim), putAway, leaving);
     this.itemSlots.show(
       this.getItemSlotStrokes(JSON.stringify([slots, arrivals, seen]), () =>
         buildItemSlotStrokes(slots, seen, arrivals),
@@ -108,32 +95,30 @@ export class HudScene extends Phaser.Scene {
 
     const letter = getLetters(sim).find((candidate) => candidate.isBeingRead);
     const reading = letter ? { words: letter.words, recipeDefId: letter.recipeDefId } : null;
-    const leaving = leavingLetter
-      ? {
-          letter: { words: leavingLetter.words, recipeDefId: leavingLetter.recipeDefId },
-          putAwayFor: leavingLetter.putAwayFor,
-          gave: leavingLetter.gave
-            ? {
-                itemDefId: leavingLetter.gave.itemDefId,
-                slotBox: getItemSlotBox(leavingLetter.gave.slot, seen),
-              }
-            : null,
-        }
-      : null;
     this.heldUp.show(
       this.getHeldUpStrokes(JSON.stringify([reading, leaving, seen]), () => {
         if (reading !== null) {
           return buildLetterSheetStrokes(reading, seen);
         }
-        return leaving === null ? [] : buildLetterPutAwayStrokes(leaving, seen);
+        if (leaving === null) {
+          return [];
+        }
+        const slotBox = leaving.gave ? getItemSlotBox(leaving.gave.slot, seen) : null;
+        return buildLetterPutAwayStrokes(leaving, slotBox, seen);
       }),
     );
     // A layer of its own: the drawing moves, and the writing beside it is not drawn again for it.
+    const drawingBox = this.getLetterDrawingBox(JSON.stringify([reading, seen]), () =>
+      reading === null ? null : buildLetterSheetLayout(reading, seen).drawingBox,
+    );
     const readFor = letter?.readFor ?? 0;
     this.letterDrawing.show(
       this.getLetterDrawingStrokes(
         JSON.stringify([reading, reading && getDrawingStage(readFor), seen]),
-        () => (reading === null ? [] : buildLetterDrawingStrokes(reading, readFor, seen)),
+        () => {
+          const isDrawn = reading !== null && drawingBox !== null;
+          return isDrawn ? buildRecipeDrawingStrokes(reading.recipeDefId, readFor, drawingBox) : [];
+        },
       ),
     );
 

@@ -19,7 +19,12 @@ import {
 } from './game.mjs';
 import { PROOF, check, summarize, writeProof } from './lib.mjs';
 
-const PORT = 5958;
+/**
+ * The first of the ports this script uses: every time it opens the game it takes the next one, so
+ * a server that is still stopping never holds the port the next one needs.
+ */
+const FIRST_PORT = 5958;
+let gamesOpened = 0;
 /** One frame of the page's clock, in milliseconds. */
 const FRAME_MS = 1000 / 60;
 const results = [];
@@ -32,7 +37,7 @@ for (const [name, level] of [
   // ---- The recording: played with real time, as a person sees it.
   let game;
   try {
-    game = await openGame(PORT, results, { recordVideoDir: PROOF });
+    game = await openGame(takePort(), results, { recordVideoDir: PROOF });
     const { page } = game;
     await loadLevel(page, level);
     await walkToLetter(page);
@@ -54,7 +59,7 @@ for (const [name, level] of [
 
   // ---- The stills: the page's clock held, and stepped to each moment.
   try {
-    game = await openGame(PORT, results);
+    game = await openGame(takePort(), results);
     const { page } = game;
     await loadLevel(page, level);
     await walkToLetter(page);
@@ -110,7 +115,7 @@ for (const [name, level] of [
 {
   let game;
   try {
-    game = await openGame(PORT, results);
+    game = await openGame(takePort(), results);
     const { page } = game;
     await loadLevel(page, CLUB_YARD);
     await page.evaluate(() => {
@@ -158,6 +163,12 @@ writeProof('02-stills-and-recording.json', report);
 process.exit(summarize(results) ? 0 : 1);
 
 // ---- Helpers ----
+
+/** A port this script has not used yet. */
+function takePort() {
+  gamesOpened += 1;
+  return FIRST_PORT + gamesOpened - 1;
+}
 
 /**
  * Holds the page's clock, and gives back how to step it a frame at a time until the sim has got

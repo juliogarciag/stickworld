@@ -81,9 +81,13 @@ export const letterFeature: Feature = {
     const beingRead = findLettersPlacedIn(sim.levelDef).find(
       (letter) => letter.def.id === letters.beingRead,
     );
-    // Struck down, the stick man holds nothing up to read.
+    // Struck down, the stick man holds nothing up to read; nor under a flag it has reached, where
+    // the keys no longer answer and the letter would be lost unread with the level.
     const canStillRead =
-      beingRead !== undefined && isWithinReach(sim, beingRead.position) && !isPlayerStruck(sim);
+      beingRead !== undefined &&
+      isWithinReach(sim, beingRead.position) &&
+      !isPlayerStruck(sim) &&
+      !isFlagReached(sim);
     if (!canStillRead) {
       putAway(sim);
     }
@@ -243,6 +247,7 @@ export function getSpareItemInteraction(sim: Sim) {
 function putAway(sim: Sim): void {
   const letters = sim.getStateOf(lettersSlice);
   const def = letters.beingRead === null ? undefined : getLetterDef(letters.beingRead);
+  const readTicks = sim.tick - (letters.readSinceTick ?? sim.tick);
   letters.inLevel = letters.inLevel.filter((id) => id !== letters.beingRead);
   letters.beingRead = null;
   letters.readSinceTick = null;
@@ -263,6 +268,7 @@ function putAway(sim: Sim): void {
   letters.lastPutAway = {
     letterDefId: def.id,
     tick: sim.tick,
+    readTicks,
     givenSlot: isGiven ? findSlotHolding(sim, def.gives) : null,
   };
 }

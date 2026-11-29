@@ -34,7 +34,7 @@
     },
     {
       "file": "airplane-put-away-6-landed-ticks.png",
-      "at": 0.75
+      "at": 0.7333333333333333
     },
     {
       "file": "airplane-put-away-7-after.png",
@@ -66,7 +66,7 @@
     },
     {
       "file": "spear-put-away-4-flying.png",
-      "at": 0.4
+      "at": 0.3833333333333333
     },
     {
       "file": "spear-put-away-5-almost-there.png",
@@ -119,7 +119,7 @@
     {
       "name": "airplane: stills of the letter put away, each taken at its moment of the sim",
       "pass": true,
-      "details": "0.08 s, 0.17 s, 0.23 s, 0.38 s, 0.48 s, 0.75 s, 1.40 s"
+      "details": "0.08 s, 0.17 s, 0.23 s, 0.38 s, 0.48 s, 0.73 s, 1.40 s"
     },
     {
       "name": "airplane: no page errors",
@@ -147,7 +147,7 @@
     {
       "name": "spear: stills of the letter put away, each taken at its moment of the sim",
       "pass": true,
-      "details": "0.08 s, 0.17 s, 0.23 s, 0.40 s, 0.48 s, 0.73 s, 1.40 s"
+      "details": "0.08 s, 0.17 s, 0.23 s, 0.38 s, 0.48 s, 0.73 s, 1.40 s"
     },
     {
       "name": "spear: no page errors",

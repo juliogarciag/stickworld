@@ -50,10 +50,12 @@ export interface ShownArrival {
   /** The slot's number, counted from 1. */
   readonly slot: number;
   /**
-   * How long ago it landed in the slot on screen, in seconds. Negative while it is still on its way
-   * there: the slot then shows nothing of it yet.
+   * How long ago it landed in the slot on screen, in seconds: what the ticks around the slot are
+   * timed by. Negative before it lands.
    */
   readonly landedFor: number;
+  /** True while it is still on its way there on screen: the slot shows nothing of it yet. */
+  readonly isFlyingIn: boolean;
 }
 
 /**
@@ -68,9 +70,8 @@ export function buildItemSlotStrokes(
 ): Stroke[] {
   return slots.flatMap((itemSlot) => {
     const box = getItemSlotBox(itemSlot.slot, seen);
-    const landedFor = arrivals.find((arrival) => arrival.slot === itemSlot.slot)?.landedFor;
-    const isInFlight = landedFor !== undefined && landedFor < 0;
-    const isItemShown = itemSlot.itemDefId !== null && !isInFlight;
+    const arrival = arrivals.find((candidate) => candidate.slot === itemSlot.slot);
+    const isItemShown = itemSlot.itemDefId !== null && arrival?.isFlyingIn !== true;
     return [
       { points: getCorners(box), thickness: PENCIL.thickness, isClosed: true },
       ...(isItemShown ? buildStrokesIn(box, getItemDrawing(itemSlot.itemDefId)) : []),
@@ -83,7 +84,7 @@ export function buildItemSlotStrokes(
             },
           ]
         : []),
-      ...(landedFor === undefined ? [] : buildArrivalTicks(box, landedFor)),
+      ...(arrival === undefined ? [] : buildArrivalTicks(box, arrival.landedFor)),
     ];
   });
 }

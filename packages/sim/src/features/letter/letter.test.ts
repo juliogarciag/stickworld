@@ -84,6 +84,8 @@ describe('reading the letter', () => {
         putAwayFor: sim.dt,
         gave: { itemDefId: PAPER_ITEM_ID, slot: 1 },
       });
+      // It says how long it had been read, for the drawing on it to leave as it was.
+      expect(getLetterPutAway(sim)!.readFor).toBeGreaterThan(0);
     },
   );
 
@@ -102,7 +104,6 @@ describe('reading the letter', () => {
 
   it("teaches its recipe, gives nothing to the stick man who has the paper already, and puts that paper in the stick man's hand", () => {
     const sim = createSimInAirplaneYardWithPaper();
-    const arrivedBefore = getItemArrivals(sim)[0]!.arrivedFor;
     expect(getCrafting(sim)).toMatchObject({ knownRecipes: [], canMake: null });
     expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: false }]);
     readLetter(sim);
@@ -111,7 +112,9 @@ describe('reading the letter', () => {
     expect(getCrafting(sim)).toMatchObject({ knownRecipes: [taught], canMake: taught });
     expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
     expect(getLetterPutAway(sim)).toMatchObject({ putAwayFor: sim.dt, gave: null });
-    expect(getItemArrivals(sim)[0]!.arrivedFor).toBeGreaterThan(arrivedBefore);
+    // The paper it held did not arrive again: its slot counts on from the first tick.
+    expect(getItemArrivals(sim)[0]!.arrivedFor).toBeCloseTo(sim.tick * sim.dt);
+    expect(sim.tick).toBeGreaterThan(10);
   });
 
   it('says how long ago it was put away, and no longer once the level starts again', () => {
@@ -663,12 +666,21 @@ const WAYS_TO_DIE_WITHOUT_AIRPLANE: readonly (readonly [string, (sim: Sim) => vo
   ],
 ];
 
-/** Every way a letter the stick man reads is put away. Each takes one tick. */
+/** Every way a letter the stick man reads is put away. Each ends on the tick it is. */
 function getWaysToPutAway(): [string, (sim: Sim) => void][] {
   return [
     ['interacting again', (sim) => sim.step([INTERACT])],
+    [
+      'walking out of its reach',
+      (sim) => {
+        sim.step([{ type: 'player/walk', direction: 1 }]);
+        for (let tick = 0; tick < 5 * TICK_RATE && getLetters(sim)[0]; tick += 1) {
+          sim.step();
+        }
+      },
+    ],
     // In the air the stick man is out of reach of what lies on the floor.
-    ['leaving its reach', (sim) => sim.step([{ type: 'player/jump' }])],
+    ['jumping out of its reach', (sim) => sim.step([{ type: 'player/jump' }])],
     [
       'being struck down',
       (sim) => {

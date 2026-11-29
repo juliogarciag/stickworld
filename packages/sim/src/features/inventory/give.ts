@@ -22,7 +22,7 @@ export function giveItem(sim: Sim, itemDefId: number): boolean {
     return false;
   }
   inventory.slots[emptySlot] = itemDefId;
-  inventory.arrivalTicks[emptySlot] = sim.tick;
+  setArrivalTick(sim, emptySlot);
   return true;
 }
 
@@ -41,8 +41,18 @@ export function giveItemInHand(sim: Sim, itemDefId: number): boolean {
   if (!giveItem(sim, itemDefId)) {
     const takenSlot = (inventory.selectedSlot ?? 1) - 1;
     inventory.slots[takenSlot] = itemDefId;
-    inventory.arrivalTicks[takenSlot] = sim.tick;
+    setArrivalTick(sim, takenSlot);
   }
   inventory.selectedSlot = inventory.slots.indexOf(itemDefId) + 1;
   return true;
+}
+
+// ---- Helpers ----
+
+/** Has the slot at `index` (counted from 0) remember that it was given an item on this tick. */
+function setArrivalTick(sim: Sim, index: number): void {
+  const inventory = sim.getStateOf(inventorySlice);
+  // A snapshot from before slots noted arrivals has no list of them yet.
+  inventory.arrivalTicks ??= inventory.slots.map(() => null);
+  inventory.arrivalTicks[index] = sim.tick;
 }

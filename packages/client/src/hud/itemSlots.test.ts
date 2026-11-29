@@ -118,7 +118,7 @@ describe('buildItemSlotStrokes', () => {
     const held = { ...EMPTY_SLOT, itemDefId: PAPER_ITEM_ID, isSelected: true };
     const unmarked = buildItemSlotStrokes([held], CAMERA_SEES);
     const getTicksAfter = (landedFor: number): Stroke[] =>
-      buildItemSlotStrokes([held], CAMERA_SEES, [{ slot: 1, landedFor }])
+      buildItemSlotStrokes([held], CAMERA_SEES, [{ slot: 1, landedFor, isFlyingIn: false }])
         .slice(unmarked.length)
         .filter((stroke) => stroke.points.length > 1);
     const measureLength = (strokes: readonly Stroke[]): number =>
@@ -161,13 +161,19 @@ describe('buildItemSlotStrokes', () => {
 
   it('shows nothing of an item that is still on its way to its slot: neither the item nor the ticks, only the box', () => {
     const held = { ...EMPTY_SLOT, itemDefId: PAPER_ITEM_ID };
-    const inFlight = buildItemSlotStrokes([held], CAMERA_SEES, [{ slot: 1, landedFor: -0.2 }]);
+    const inFlight = buildItemSlotStrokes([held], CAMERA_SEES, [
+      { slot: 1, landedFor: -0.2, isFlyingIn: true },
+    ]);
     expect(inFlight).toEqual(buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES));
     expect(isArrivalShown(-0.2)).toBe(true);
+    // What is in its slot already is shown, whatever is still to land of its ticks.
+    expect(
+      buildItemSlotStrokes([held], CAMERA_SEES, [{ slot: 1, landedFor: -0.2, isFlyingIn: false }]),
+    ).toEqual(buildItemSlotStrokes([held], CAMERA_SEES));
     // An arrival in another slot marks only that one.
-    expect(buildItemSlotStrokes([held], CAMERA_SEES, [{ slot: 2, landedFor: 0.2 }])).toEqual(
-      buildItemSlotStrokes([held], CAMERA_SEES),
-    );
+    expect(
+      buildItemSlotStrokes([held], CAMERA_SEES, [{ slot: 2, landedFor: 0.2, isFlyingIn: false }]),
+    ).toEqual(buildItemSlotStrokes([held], CAMERA_SEES));
   });
 
   it('draws nothing when there are no slots', () => {

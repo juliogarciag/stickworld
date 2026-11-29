@@ -2,12 +2,8 @@ import { PAPER_AIRPLANE_RECIPE_ID, SPEAR_RECIPE_ID, defs } from '@stickworld/sim
 import { describe, expect, it } from 'vitest';
 import type { Stroke } from '../render/strokes';
 import { __testing__ as handwriting, buildWriting } from './handwriting';
-import {
-  buildLetterDrawingStrokes,
-  buildLetterSheetStrokes,
-  getLetterSheetLayout,
-  type LetterHeldUp,
-} from './panels';
+import { buildRecipeDrawingStrokes } from './letterDrawing';
+import { buildLetterSheetStrokes, buildLetterSheetLayout, type LetterHeldUp } from './panels';
 
 describe('buildLetterSheetStrokes', () => {
   it('draws a sheet near the top of the screen with everything written on it inside', () => {
@@ -31,7 +27,7 @@ describe('buildLetterSheetStrokes', () => {
   });
 
   it('writes its lines one under the other in the order of a letter, the sign-off at the right', () => {
-    const layout = getLetterSheetLayout(LETTER, CAMERA_SEES);
+    const layout = buildLetterSheetLayout(LETTER, CAMERA_SEES);
     const lines = Object.values(LETTER.words).map((line) => buildWriting(line, WRITING).strokes);
     let taken = 0;
     const [greeting, fact, request, signOff] = lines.map((line) => {
@@ -50,9 +46,9 @@ describe('buildLetterSheetStrokes', () => {
   });
 
   it('leaves room between what the paper can become and what the letter asks for, and draws the paper becoming it there', () => {
-    const layout = getLetterSheetLayout(LETTER, CAMERA_SEES);
-    const drawing = getBounds(buildLetterDrawingStrokes(LETTER, 0, CAMERA_SEES));
+    const layout = buildLetterSheetLayout(LETTER, CAMERA_SEES);
     const box = layout.drawingBox!;
+    const drawing = getBounds(buildRecipeDrawingStrokes(LETTER.recipeDefId, 0, box));
     expect(drawing.left).toBeGreaterThanOrEqual(box.x);
     expect(drawing.right).toBeLessThanOrEqual(box.x + box.width);
     expect(drawing.top).toBeGreaterThanOrEqual(box.y);
@@ -66,11 +62,10 @@ describe('buildLetterSheetStrokes', () => {
   });
 
   it('has no square for a letter about a recipe with no drawing, and is shorter for it', () => {
-    const plain = getLetterSheetLayout({ ...LETTER, recipeDefId: 987654 }, CAMERA_SEES);
+    const plain = buildLetterSheetLayout({ ...LETTER, recipeDefId: 987654 }, CAMERA_SEES);
     expect(plain.drawingBox).toBeNull();
-    expect(plain.sheet.height).toBeLessThan(getLetterSheetLayout(LETTER, CAMERA_SEES).sheet.height);
-    expect(buildLetterDrawingStrokes({ ...LETTER, recipeDefId: 987654 }, 1, CAMERA_SEES)).toEqual(
-      [],
+    expect(plain.sheet.height).toBeLessThan(
+      buildLetterSheetLayout(LETTER, CAMERA_SEES).sheet.height,
     );
   });
 
@@ -91,7 +86,7 @@ describe('buildLetterSheetStrokes', () => {
   it.each(getLetterDefs().map((def) => [def.name, def] as const))(
     'can write every character of %s: none is left out as a space',
     (_, def) => {
-      const layout = getLetterSheetLayout(
+      const layout = buildLetterSheetLayout(
         { words: { ...LETTER.words, fact: def.fact, request: def.request }, recipeDefId: 0 },
         CAMERA_SEES,
       );
@@ -108,7 +103,7 @@ describe('buildLetterSheetStrokes', () => {
     ['the letter about the airplane', PAPER_AIRPLANE_RECIPE_ID],
     ['the letter about the spear', SPEAR_RECIPE_ID],
   ])('keeps %s, with its drawing, above the middle of the screen', (_, recipeDefId) => {
-    const { sheet } = getLetterSheetLayout({ ...LETTER, recipeDefId }, CAMERA_SEES);
+    const { sheet } = buildLetterSheetLayout({ ...LETTER, recipeDefId }, CAMERA_SEES);
     expect(sheet.y + sheet.height).toBeLessThan(CAMERA_SEES.y + CAMERA_SEES.height / 2);
   });
 });

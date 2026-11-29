@@ -1,31 +1,35 @@
-import { PAPER_AIRPLANE_RECIPE_ID, PAPER_ITEM_ID } from '@stickworld/sim';
+import {
+  AIRPLANE_ITEM_ID,
+  PAPER_AIRPLANE_RECIPE_ID,
+  PAPER_ITEM_ID,
+  type ItemSlot,
+  type LetterPutAwayView,
+} from '@stickworld/sim';
 import { describe, expect, it } from 'vitest';
 import type { Stroke } from '../render/strokes';
 import { getItemSlotBox } from './itemSlots';
 import {
   PUT_AWAY,
   buildLetterPutAwayStrokes,
-  isLetterLeaving,
-  type LetterPutAway,
+  buildShownArrivals,
+  findLeavingLetter,
 } from './letterPutAway';
-import { getLetterSheetLayout, type LetterHeldUp } from './panels';
+import { buildLetterSheetLayout } from './panels';
 
 describe('the letter being put away', () => {
   it('starts as the sheet that was held up, with what was on it', () => {
-    const [outline, ...onSheet] = buildLetterPutAwayStrokes(makePutAway(0), CAMERA_SEES);
-    const { sheet, writing } = getLetterSheetLayout(LETTER, CAMERA_SEES);
+    const [outline, ...onSheet] = buildStrokes(makePutAway(0));
+    const { sheet, writing } = buildLetterSheetLayout(LETTER, CAMERA_SEES);
     expect(Math.abs(measureBox([outline!]).width - sheet.width)).toBeLessThan(ASKEW);
     expect(Math.abs(measureBox([outline!]).height - sheet.height)).toBeLessThan(ASKEW);
     expect(onSheet.length).toBeGreaterThan(writing.length);
   });
 
   it('is folded in half, bottom to top, and what was on it is gone by then', () => {
-    const { sheet } = getLetterSheetLayout(LETTER, CAMERA_SEES);
-    const strokes = buildLetterPutAwayStrokes(
-      makePutAway(PUT_AWAY.firstFoldEnd * PUT_AWAY.seconds),
-      CAMERA_SEES,
-    );
-    expect(strokes).toHaveLength(1);
+    const { sheet } = buildLetterSheetLayout(LETTER, CAMERA_SEES);
+    const strokes = buildStrokes(makePutAway(PUT_AWAY.firstFoldEnd * PUT_AWAY.seconds));
+    // The sheet and the edge of the half under it: nothing of what was written.
+    expect(strokes).toHaveLength(2);
     const folded = measureBox(strokes);
     expect(Math.abs(folded.height - sheet.height / 2)).toBeLessThan(ASKEW);
     expect(Math.abs(folded.width - sheet.width)).toBeLessThan(ASKEW);
@@ -33,13 +37,8 @@ describe('the letter being put away', () => {
   });
 
   it('is folded in half again, right to left', () => {
-    const { sheet } = getLetterSheetLayout(LETTER, CAMERA_SEES);
-    const folded = measureBox(
-      buildLetterPutAwayStrokes(
-        makePutAway(PUT_AWAY.secondFoldEnd * PUT_AWAY.seconds),
-        CAMERA_SEES,
-      ),
-    );
+    const { sheet } = buildLetterSheetLayout(LETTER, CAMERA_SEES);
+    const folded = measureBox(buildStrokes(makePutAway(PUT_AWAY.secondFoldEnd * PUT_AWAY.seconds)));
     expect(Math.abs(folded.height - sheet.height / 2)).toBeLessThan(ASKEW);
     expect(Math.abs(folded.width - sheet.width / 2)).toBeLessThan(ASKEW);
     expect(Math.abs(folded.left - sheet.x)).toBeLessThan(ASKEW);
@@ -49,9 +48,7 @@ describe('the letter being put away', () => {
     const slotBox = getItemSlotBox(1, CAMERA_SEES);
     const centreOfSlot = { x: slotBox.x + slotBox.width / 2, y: slotBox.y + slotBox.height / 2 };
     const measureAt = (progress: number) => {
-      const box = measureBox(
-        buildLetterPutAwayStrokes(makePutAway(progress * PUT_AWAY.seconds), CAMERA_SEES),
-      );
+      const box = measureBox(buildStrokes(makePutAway(progress * PUT_AWAY.seconds)));
       return {
         ...box,
         fromSlot: Math.hypot(
@@ -74,11 +71,67 @@ describe('the letter being put away', () => {
     expect(last.top + last.height).toBeLessThan(slotBox.y + slotBox.height);
   });
 
-  it('is gone once it has landed: the slot shows the paper from then on', () => {
-    expect(buildLetterPutAwayStrokes(makePutAway(PUT_AWAY.seconds), CAMERA_SEES)).toEqual([]);
-    expect(buildLetterPutAwayStrokes(makePutAway(60), CAMERA_SEES)).toEqual([]);
-    expect(isLetterLeaving(PUT_AWAY.seconds - 0.01)).toBe(true);
-    expect(isLetterLeaving(PUT_AWAY.seconds)).toBe(false);
+  it('is on its way until it has landed, and no longer once the paper it became is no longer in its slot', () => {
+    const paperInSlot: ItemSlot[] = [{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }];
+    const flying = makePutAway(PUT_AWAY.seconds - 0.01);
+    expect(findLeavingLetter(flying, paperInSlot)).toBe(flying);
+    expect(findLeavingLetter(makePutAway(PUT_AWAY.seconds), paperInSlot)).toBeNull();
+    expect(findLeavingLetter(makePutAway(60), paperInSlot)).toBeNull();
+    expect(findLeavingLetter(undefined, paperInSlot)).toBeNull();
+    // The key that uses the paper was pressed while it flew: the airplane is in the slot.
+    const airplaneInSlot = [{ ...paperInSlot[0]!, itemDefId: AIRPLANE_ITEM_ID }];
+    expect(findLeavingLetter(flying, airplaneInSlot)).toBeNull();
+    // A letter that gave nothing has no slot to wait for.
+    const givingNothing = { ...flying, gave: null };
+    expect(findLeavingLetter(givingNothing, airplaneInSlot)).toBe(givingNothing);
+  });
+
+  it('lands the paper in its slot when the sheet does: nothing of it is shown there before, and the ticks come after', () => {
+    const flying = makePutAway(0.2);
+    const arrival = { slot: 1, itemDefId: PAPER_ITEM_ID, arrivedFor: 0.2 };
+    expect(buildShownArrivals([arrival], flying, flying)).toEqual([
+      { slot: 1, landedFor: 0.2 - PUT_AWAY.seconds, isFlyingIn: true },
+    ]);
+    const landed = makePutAway(PUT_AWAY.seconds + 0.1);
+    const [afterLanding] = buildShownArrivals([{ ...arrival, arrivedFor: 0.6 }], landed, null);
+    expect(afterLanding!.isFlyingIn).toBe(false);
+    expect(afterLanding!.landedFor).toBeCloseTo(0.1);
+  });
+
+  it('shows what was made of the paper at once when the key that uses it was pressed while the sheet flew', () => {
+    const flying = makePutAway(0.2);
+    const made = { slot: 1, itemDefId: AIRPLANE_ITEM_ID, arrivedFor: 0.2 };
+    expect(buildShownArrivals([made], flying, null)).toEqual([
+      { slot: 1, landedFor: 0.2 - PUT_AWAY.seconds, isFlyingIn: false },
+    ]);
+  });
+
+  it('shows any other arrival the moment the sim has it, and none once its ticks are rubbed out', () => {
+    const pickedUp = { slot: 1, itemDefId: PAPER_ITEM_ID, arrivedFor: 0.1 };
+    expect(buildShownArrivals([pickedUp], undefined, null)).toEqual([
+      { slot: 1, landedFor: 0.1, isFlyingIn: false },
+    ]);
+    // A letter put away long before, or one that gave nothing, does not hold it back.
+    expect(buildShownArrivals([pickedUp], makePutAway(30), null)[0]!.landedFor).toBe(0.1);
+    const givingNothing = { ...makePutAway(0.1), gave: null };
+    expect(buildShownArrivals([pickedUp], givingNothing, givingNothing)[0]).toEqual({
+      slot: 1,
+      landedFor: 0.1,
+      isFlyingIn: false,
+    });
+    expect(buildShownArrivals([{ ...pickedUp, arrivedFor: 30 }], undefined, null)).toEqual([]);
+  });
+
+  it('leaves with its drawing as it was when the stick man looked up from it', () => {
+    const early = buildStrokes({ ...makePutAway(0), readFor: 0 });
+    const late = buildStrokes({ ...makePutAway(0), readFor: 2.5 });
+    expect(late).not.toEqual(early);
+    expect(late[0]).toEqual(early[0]);
+  });
+
+  it('shows the edges it was folded to once it is folded: one, then two', () => {
+    expect(buildStrokes(makePutAway(0.45 * PUT_AWAY.seconds))).toHaveLength(2);
+    expect(buildStrokes(makePutAway(0.8 * PUT_AWAY.seconds))).toHaveLength(3);
   });
 
   it('takes about half a second', () => {
@@ -87,22 +140,17 @@ describe('the letter being put away', () => {
   });
 
   it('is folded the same and rubbed out where it is when it gave nothing: no flight', () => {
-    const { sheet } = getLetterSheetLayout(LETTER, CAMERA_SEES);
+    const { sheet } = buildLetterSheetLayout(LETTER, CAMERA_SEES);
     const giving = makePutAway(0.2 * PUT_AWAY.seconds);
-    expect(buildLetterPutAwayStrokes({ ...giving, gave: null }, CAMERA_SEES)).toEqual(
-      buildLetterPutAwayStrokes(giving, CAMERA_SEES),
-    );
+    expect(buildStrokes({ ...giving, gave: null })).toEqual(buildStrokes(giving));
     const measureLeftAt = (progress: number): number => {
-      const [outline] = buildLetterPutAwayStrokes(
-        { ...makePutAway(progress * PUT_AWAY.seconds), gave: null },
-        CAMERA_SEES,
-      );
-      for (const point of outline!.points) {
+      const left = buildStrokes({ ...makePutAway(progress * PUT_AWAY.seconds), gave: null });
+      for (const point of left.flatMap((stroke) => stroke.points)) {
         // It stays where the folded sheet was.
-        expect(point.x).toBeLessThan(sheet.x + sheet.width / 2 + 10);
-        expect(point.y).toBeLessThan(sheet.y + sheet.height / 2 + 10);
+        expect(point.x).toBeLessThan(sheet.x + sheet.width / 2 + ASKEW);
+        expect(point.y).toBeLessThan(sheet.y + sheet.height / 2 + ASKEW);
       }
-      return measureLength(outline!);
+      return left.reduce((sum, stroke) => sum + measureLength(stroke), 0);
     };
     const whole = measureLeftAt(PUT_AWAY.secondFoldEnd);
     const halfGone = measureLeftAt((PUT_AWAY.secondFoldEnd + 1) / 2);
@@ -117,7 +165,7 @@ describe('the letter being put away', () => {
 const CAMERA_SEES = { x: 40, y: -20, width: 1920, height: 1080 };
 /** More than a sheet's outline is off a true rectangle, cut by hand as it is. */
 const ASKEW = 12;
-const LETTER: LetterHeldUp = {
+const LETTER = {
   words: {
     greeting: 'Dear stick man,',
     fact: 'Did you know paper can fly?',
@@ -128,12 +176,20 @@ const LETTER: LetterHeldUp = {
 };
 
 /** The letter put away `putAwayFor` seconds ago, having become the paper in the first slot. */
-function makePutAway(putAwayFor: number): LetterPutAway {
+function makePutAway(putAwayFor: number): LetterPutAwayView {
   return {
-    letter: LETTER,
+    defId: 300,
+    ...LETTER,
     putAwayFor,
-    gave: { itemDefId: PAPER_ITEM_ID, slotBox: getItemSlotBox(1, CAMERA_SEES) },
+    readFor: 1,
+    gave: { itemDefId: PAPER_ITEM_ID, slot: 1 },
   };
+}
+
+/** The strokes of `leaving` on its way to the first slot, or rubbed out when it gave nothing. */
+function buildStrokes(leaving: LetterPutAwayView): Stroke[] {
+  const slotBox = leaving.gave ? getItemSlotBox(leaving.gave.slot, CAMERA_SEES) : null;
+  return buildLetterPutAwayStrokes(leaving, slotBox, CAMERA_SEES);
 }
 
 function measureBox(strokes: readonly Stroke[]) {

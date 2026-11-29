@@ -1,9 +1,12 @@
+import type { ItemArrival, ItemSlot, LetterPutAwayView } from '@stickworld/sim';
+import { getEased } from '../render/easing';
 import type { Stroke } from '../render/strokes';
 import { getRubbedOutSoFar } from '../render/strokes/partly';
-import { getItemDrawingBounds } from './itemDrawings';
-import type { Rectangle } from './itemSlots';
+import { PENCIL } from '../render/strokes/pencil';
+import { measureItemDrawingBounds } from './itemDrawings';
+import { isArrivalShown, type Rectangle, type ShownArrival } from './itemSlots';
 import { buildRecipeDrawingStrokes } from './letterDrawing';
-import { SHEET, buildSheetOutline, getLetterSheetLayout, type LetterHeldUp } from './panels';
+import { SHEET, buildLetterSheetLayout, buildSheetOutline } from './panels';
 
 /**
  * The letter being put away, in one motion: the sheet is folded in half, in half again, and flies
@@ -24,46 +27,81 @@ export const PUT_AWAY = {
   firstFoldEnd: 0.3,
   /** The share by which it is folded in half again, right to left. */
   secondFoldEnd: 0.55,
+  /**
+   * How far inside the edge it was folded to the edge of the half under it shows, as a share of the
+   * folded sheet's shorter side: what makes it folded paper and not a box.
+   */
+  foldedEdgeInset: 0.12,
 } as const;
 
-/** A letter that was put away, as the HUD needs it to show where it went. */
-export interface LetterPutAway {
-  readonly letter: LetterHeldUp;
-  /** How long ago it was put away, in seconds. */
-  readonly putAwayFor: number;
-  /**
-   * The def id of the item it became, with the box of the slot it went into, or null when it gave
-   * nothing.
-   */
-  readonly gave: { readonly itemDefId: number; readonly slotBox: Rectangle } | null;
-}
-
-/** True while a letter put away `putAwayFor` seconds ago is still on screen. */
-export function isLetterLeaving(putAwayFor: number): boolean {
-  return putAwayFor < PUT_AWAY.seconds;
+/**
+ * The letter that is on its way from the stick man's hands, or null: none was put away, it has
+ * landed or is rubbed out, or the key that uses the paper was pressed while it flew and the slot
+ * holds what was made of it. Then there is nothing left to wait for: the slot shows what it holds.
+ */
+export function findLeavingLetter(
+  putAway: LetterPutAwayView | undefined,
+  slots: readonly ItemSlot[],
+): LetterPutAwayView | null {
+  const isOver = putAway === undefined || putAway.putAwayFor >= PUT_AWAY.seconds;
+  if (isOver) {
+    return null;
+  }
+  const { gave } = putAway;
+  const isGiftStillThere =
+    gave === null ||
+    slots.some((slot) => slot.slot === gave.slot && slot.itemDefId === gave.itemDefId);
+  return isGiftStillThere ? putAway : null;
 }
 
 /**
- * The strokes of a letter that is being put away, when the HUD camera sees `seen`. Nothing once it
- * is in the slot, or rubbed out.
+ * What the item slots show of the items the sim says have arrived. Everything is in its slot the
+ * moment the sim has it there, except the paper a letter became: that lands when the folded sheet
+ * does, `PUT_AWAY.seconds` after the sim gave it, and the slot shows nothing of it while `leaving`
+ * is that letter. `putAway` is the letter last put away, whether or not it is still on its way.
  */
-export function buildLetterPutAwayStrokes(putAway: LetterPutAway, seen: Rectangle): Stroke[] {
-  if (!isLetterLeaving(putAway.putAwayFor)) {
-    return [];
-  }
-  const progress = Math.max(0, putAway.putAwayFor) / PUT_AWAY.seconds;
-  const layout = getLetterSheetLayout(putAway.letter, seen);
+export function buildShownArrivals(
+  arrivals: readonly ItemArrival[],
+  putAway: LetterPutAwayView | undefined,
+  leaving: LetterPutAwayView | null,
+): ShownArrival[] {
+  const shown = arrivals.map((arrival) => {
+    // Given on the very tick the letter was put away, into the slot the letter says: the two were
+    // counted from the same tick, so they are the same number.
+    const isFromLetter =
+      putAway?.gave?.slot === arrival.slot && putAway.putAwayFor === arrival.arrivedFor;
+    return {
+      slot: arrival.slot,
+      landedFor: arrival.arrivedFor - (isFromLetter ? PUT_AWAY.seconds : 0),
+      isFlyingIn: isFromLetter && leaving !== null,
+    };
+  });
+  // Once its ticks are rubbed out an arrival shows nothing, and is not among them.
+  return shown.filter((arrival) => isArrivalShown(arrival.landedFor));
+}
+
+/**
+ * The strokes of the letter `leaving` (`findLeavingLetter`), when the HUD camera sees `seen` and
+ * the slot it flies to is drawn in `slotBox`.
+ */
+export function buildLetterPutAwayStrokes(
+  leaving: LetterPutAwayView,
+  slotBox: Rectangle | null,
+  seen: Rectangle,
+): Stroke[] {
+  const progress = Math.max(0, leaving.putAwayFor) / PUT_AWAY.seconds;
+  const layout = buildLetterSheetLayout(leaving, seen);
   const { sheet } = layout;
 
   if (progress < PUT_AWAY.firstFoldEnd) {
     // The bottom edge comes up to the top one. What is on the sheet goes with the paper it is on,
-    // and is gone by the time the fold is flat.
-    const folded = getEased(progress / PUT_AWAY.firstFoldEnd);
-    const squash = 1 - folded / 2;
+    // as it was when the stick man looked up from it, and is gone by the time the fold is flat.
+    const foldProgress = getEased(progress / PUT_AWAY.firstFoldEnd);
+    const squash = 1 - foldProgress / 2;
     const drawing =
       layout.drawingBox === null
         ? []
-        : buildRecipeDrawingStrokes(putAway.letter.recipeDefId, 0, layout.drawingBox);
+        : buildRecipeDrawingStrokes(leaving.recipeDefId, leaving.readFor, layout.drawingBox);
     const onSheet = [...layout.writing, ...drawing].map((stroke) => ({
       ...stroke,
       points: stroke.points.map((point) => ({
@@ -73,48 +111,80 @@ export function buildLetterPutAwayStrokes(putAway: LetterPutAway, seen: Rectangl
     }));
     return [
       buildSheetOutline({ ...sheet, height: sheet.height * squash }, SHEET.askew),
-      ...getRubbedOutSoFar(onSheet, folded),
+      ...getRubbedOutSoFar(onSheet, foldProgress),
     ];
   }
 
   const half = { ...sheet, height: sheet.height / 2 };
   if (progress < PUT_AWAY.secondFoldEnd) {
     // The right edge comes over to the left one.
-    const folded = getEased(
+    const foldProgress = getEased(
       (progress - PUT_AWAY.firstFoldEnd) / (PUT_AWAY.secondFoldEnd - PUT_AWAY.firstFoldEnd),
     );
-    return [buildSheetOutline({ ...half, width: half.width * (1 - folded / 2) }, SHEET.askew)];
+    const folding = { ...half, width: half.width * (1 - foldProgress / 2) };
+    return buildFoldedSheet(folding, { folds: 1, askew: SHEET.askew });
   }
 
   const quarter = { ...half, width: half.width / 2 };
-  const gone = (progress - PUT_AWAY.secondFoldEnd) / (1 - PUT_AWAY.secondFoldEnd);
-  if (putAway.gave === null) {
+  const restProgress = (progress - PUT_AWAY.secondFoldEnd) / (1 - PUT_AWAY.secondFoldEnd);
+  const isFlying = leaving.gave !== null && slotBox !== null;
+  if (!isFlying) {
     // Nothing was given: the folded sheet is rubbed out where it is.
-    return [...getRubbedOutSoFar([buildSheetOutline(quarter, SHEET.askew)], gone)];
+    const folded = buildFoldedSheet(quarter, { folds: 2, askew: SHEET.askew });
+    return [...getRubbedOutSoFar(folded, restProgress)];
   }
   // It flies to the slot, getting as small as the drawing of the item it lands as.
-  const { slotBox } = putAway.gave;
-  const landing = getItemDrawingBounds(putAway.gave.itemDefId);
+  const landing = measureItemDrawingBounds(leaving.gave.itemDefId);
   const landed = {
     x: slotBox.x + landing.x * slotBox.width,
     y: slotBox.y + landing.y * slotBox.height,
     width: landing.width * slotBox.width,
     height: landing.height * slotBox.height,
   };
-  const flown = getEased(gone);
-  const getBetween = (start: number, end: number): number => start + (end - start) * flown;
+  const flightProgress = getEased(restProgress);
+  const getBetween = (start: number, end: number): number => start + (end - start) * flightProgress;
   const flying = {
     x: getBetween(quarter.x, landed.x),
     y: getBetween(quarter.y, landed.y),
     width: getBetween(quarter.width, landed.width),
     height: getBetween(quarter.height, landed.height),
   };
-  return [buildSheetOutline(flying, SHEET.askew * (flying.width / quarter.width))];
+  return buildFoldedSheet(flying, {
+    folds: 2,
+    askew: SHEET.askew * (flying.width / quarter.width),
+  });
 }
 
 // ---- Helpers ----
 
-/** Slow at both ends, as a hand moves: 0 to 1 for 0 to 1. */
-function getEased(share: number): number {
-  return share * share * (3 - 2 * share);
+/**
+ * A sheet folded to fill `rectangle`: its outline, and inside each edge it was folded to (the
+ * bottom one after one fold, the right one too after two) the edge of the half that lies under.
+ */
+function buildFoldedSheet(
+  rectangle: Rectangle,
+  options: { readonly folds: 1 | 2; readonly askew: number },
+): Stroke[] {
+  const inset = Math.min(rectangle.width, rectangle.height) * PUT_AWAY.foldedEdgeInset;
+  const right = rectangle.x + rectangle.width;
+  const bottom = rectangle.y + rectangle.height;
+  const bottomEdge: Stroke = {
+    points: [
+      { x: rectangle.x, y: bottom - inset },
+      { x: right, y: bottom - inset },
+    ],
+    thickness: PENCIL.thickness * 0.7,
+  };
+  const rightEdge: Stroke = {
+    points: [
+      { x: right - inset, y: rectangle.y },
+      { x: right - inset, y: bottom - inset },
+    ],
+    thickness: PENCIL.thickness * 0.7,
+  };
+  return [
+    buildSheetOutline(rectangle, options.askew),
+    bottomEdge,
+    ...(options.folds === 2 ? [rightEdge] : []),
+  ];
 }

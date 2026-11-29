@@ -7,6 +7,7 @@ What is verified, from the player's side, in the real app (`PORT=<n> pnpm dev`, 
 - A press of J while the sheet is still folding makes the airplane then and there.
 - Walking out of reach puts the letter away with the same gift.
 - A letter that gives nothing (the stick man already holds the paper) reports no gift and no arrival in the slot.
+- The slot is told of any arrival, not only a letter's: the airplane a level gives back when it starts again after a death arrives in the slot on the tick the level starts, with no letter put away.
 - How it looks: before and after screenshots of both letters, stills of the drawing's loop, stills of the half second of the putting away, and a screen recording of each letter read and put away.
 
 Being struck down while reading is the third way a letter is put away. No enemy reaches a letter in any level, so the app cannot be played into it; the sim test `is the paper once it is put away by being struck down` (`packages/sim/src/features/letter/letter.test.ts`) holds it.
@@ -23,8 +24,10 @@ The `before-*.png` screenshots were taken once, by `node capture-letters.mjs bef
 
 | Script | What it proves | Proof |
 |---|---|---|
-| `01-letter-is-the-paper.mjs` | The rules above, read from `window.__game` while the game is played with the keys (21 checks) | `proof/01-letter-is-the-paper.txt`, `.json`, `use-during-put-away.png` |
-| `02-stills-and-recording.mjs` | How it looks. The stills are taken with the page's clock held and stepped a frame at a time, and each is checked to be of the moment of the sim its name says (12 checks) | `proof/<letter>-drawing-{1-sheet,2-half-made,3-made}.png`, `proof/<letter>-put-away-{1..7}-*.png`, `proof/<letter>-letter-put-away.webm` |
+| `01-letter-is-the-paper.mjs` | The rules above, read from `window.__game` while the game is played with the keys (22 checks) | `proof/01-letter-is-the-paper.txt`, `.json`, `use-during-put-away.png` |
+| `02-stills-and-recording.mjs` | How it looks. The stills are taken with the page's clock held and stepped a frame at a time, and each is checked to be of the moment of the sim its name says. The last four are of the letter that gives nothing: folded the same, and rubbed out where it is (15 checks) | `proof/<letter>-drawing-{1-sheet,2-half-made,3-made}.png`, `proof/<letter>-put-away-{1..7}-*.png`, `proof/gives-nothing-{1-first-fold,2-folded-twice,3-rubbed-out,4-after}.png`, `proof/<letter>-letter-put-away.webm` |
 | `capture-letters.mjs` | Both letters held up, before the change | `proof/before-airplane-letter.png`, `proof/before-spear-letter.png`, `proof/capture-letters-before.txt` |
 
 `game.mjs` is what the scripts share: opening the app and playing it with the keys.
+
+Where a letter lies, what a slot holds and the ids of things are read from `window.__game`. The moments the stills are taken at (0.07 s to 1.4 s after the letter is put away, 0.3 s to 2.4 s into the drawing's loop) and the half second a press of J has to beat are the view's own timings (`PUT_AWAY` in `client/src/hud/letterPutAway.ts`, `ARRIVAL_TICKS` in `hud/itemSlots.ts`, `LOOP` in `hud/letterDrawing.ts`), which `window.__game` does not expose: they are typed into the scripts, and a change to those timings would need them changed here.
