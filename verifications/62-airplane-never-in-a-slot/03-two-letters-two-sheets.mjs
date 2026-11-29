@@ -50,7 +50,7 @@ try {
       const walkSpeed = (1.3 * (input.gap.end - input.gap.start)) / airSeconds;
       window.localStorage.setItem(
         input.storageKey,
-        JSON.stringify({ preset: 'current', tuning: { ...tuning, walkSpeed }, isOpen: true }),
+        JSON.stringify({ preset: 'current', tuning: { ...tuning, walkSpeed }, isOpen: false }),
       );
       return walkSpeed;
     },
