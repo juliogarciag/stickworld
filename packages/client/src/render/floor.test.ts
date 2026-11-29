@@ -22,7 +22,6 @@ describe('buildFloorStrokes', () => {
   it('leaves a gap between two segments undrawn', () => {
     const strokes = buildFloorStrokes({
       id: 99,
-      name: 'gap',
       floor: [makeSegment(0, 4), makeSegment(6, 9)],
       start: { x: 1, y: 0 },
       placements: [],

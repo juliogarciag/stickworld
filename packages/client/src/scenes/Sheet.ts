@@ -24,11 +24,7 @@ import { buildLetterStrokes, buildSparePaperStrokes } from '../render/letter';
 import { getZoomAtRest } from '../render/levelCamera';
 import { areNotesStill, buildNoteStrokes } from '../render/notes';
 import { layPaper, type Paper } from '../render/paper';
-import {
-  getLevelNameState,
-  buildLevelNameStrokes,
-  buildPageNumberStrokes,
-} from '../render/sheetWords';
+import { buildPageNumberStrokes } from '../render/sheetWords';
 import { easePosesOverTime, seatIn, buildStickManStrokes } from '../render/stickMan';
 import { createStrokeLayer, type Stroke, type StrokeLayer } from '../render/strokes';
 import { buildTornClubEnemyStrokes } from '../render/tornClubEnemy';
@@ -42,16 +38,13 @@ export interface SheetFrame {
   readonly sim: SimHandle;
   /** How long ago the last frame was. */
   readonly seconds: number;
-  /**
-   * How long this sheet has been the one on top: what was written as it arrived is rubbed out a few
-   * seconds later.
-   */
+  /** How long this sheet has been the one on top, or `Infinity` for one that is turned away. */
   readonly secondsOnSheet: number;
 }
 
 /**
  * One sheet of paper with a level drawn on it, in a scene of its own camera: the paper, what is
- * written on it (the level's name, its notes, the page number), the floor line, the flag, the
+ * written on it (its notes, the page number), the floor line, the flag, the
  * letters and the sheets of paper that are there again in place of those the stick man has read,
  * the airplane, the enemies, what the stick man holds in its hand and the stick man, each as the
  * sim it is shown says it is. The level being played is one of these, and so is the sheet that is
@@ -121,19 +114,11 @@ export class Sheet {
     this.paper.cover(camera);
     // Writing that does not change is the same list every frame, which a layer does not draw anew;
     // while some of it is being written or rubbed out it is made again each frame.
-    const levelName = getLevelNameState(frame.secondsOnSheet);
-    const isWritingStill =
-      areNotesStill(notes) && levelName !== 'beingWritten' && levelName !== 'beingRubbedOut';
-    // The notes first: a stroke's place in the list is what its wobble comes from, and the name's
-    // strokes come and go.
-    const buildWrittenStrokes = (): readonly Stroke[] => [
-      ...buildNoteStrokes(notes, MOVE_KEY_NAMES),
-      ...buildLevelNameStrokes(level, frame.secondsOnSheet),
-    ];
+    const buildWrittenStrokes = (): readonly Stroke[] => buildNoteStrokes(notes, MOVE_KEY_NAMES);
     this.written.show(
-      isWritingStill
+      areNotesStill(notes)
         ? this.getWrittenStrokes(
-            JSON.stringify([level.id, notes.map((note) => note.rubbedOutFor !== null), levelName]),
+            JSON.stringify([level.id, notes.map((note) => note.rubbedOutFor !== null)]),
             buildWrittenStrokes,
           )
         : buildWrittenStrokes(),

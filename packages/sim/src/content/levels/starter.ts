@@ -31,7 +31,6 @@ import type { Level } from './types';
  */
 export const starter: Level = {
   id: 5,
-  name: 'Starter',
   floor: [
     { start: { x: 0, y: 0 }, end: { x: 13, y: 0 } },
     { start: { x: 13.8, y: 0 }, end: { x: 18, y: 0 } },

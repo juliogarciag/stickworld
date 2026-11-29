@@ -56,7 +56,6 @@ export interface Level {
    * not its place in the game, which is its place in `levels`.
    */
   readonly id: number;
-  readonly name: string;
   /** Floor segments from left to right. */
   readonly floor: readonly FloorSegment[];
   /** Where the stick man's feet are when the level starts. */

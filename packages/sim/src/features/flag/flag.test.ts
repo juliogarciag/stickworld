@@ -109,9 +109,6 @@ describe('after the flag', () => {
 
 const { findLevelToStartNow } = __testing__;
 const PAUSE_TICKS = Math.round(LEVEL_END.pauseBeforeNextLevel / FIXED_DT);
-const TWO_LEVELS: readonly Level[] = [
-  getLevelById(1),
-  { ...getLevelById(1), id: 2, name: 'The one after' },
-];
+const TWO_LEVELS: readonly Level[] = [getLevelById(1), { ...getLevelById(1), id: 2 }];
 
 const LEVEL = getLevelById(1);

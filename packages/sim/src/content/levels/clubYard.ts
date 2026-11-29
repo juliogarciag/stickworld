@@ -17,7 +17,6 @@ import type { Level } from './types';
  */
 export const clubYard: Level = {
   id: 900,
-  name: 'A yard with a club in it',
   floor: [{ start: { x: 0, y: 0 }, end: { x: 24, y: 0 } }],
   start: { x: 2, y: 0 },
   placements: [
