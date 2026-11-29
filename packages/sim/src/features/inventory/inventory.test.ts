@@ -3,10 +3,11 @@ import type { Command } from '../../core/commands';
 import { Sim } from '../../core/sim';
 import { hashSnapshot } from '../../core/snapshot';
 import { getDef } from '../../content/defs';
-import { ITEM_SLOT_COUNT, PAPER_ITEM_ID } from './defs';
-import { giveItem } from './give';
+import { ITEM_SLOT_COUNT, PAPER_ITEM_ID, SPEAR_ITEM_ID } from './defs';
+import { giveItem, giveItemInHand } from './give';
+import { replaceSelectedItem } from './held';
 import { features } from '..';
-import { getItemSlots } from './view';
+import { getItemArrivals, getItemSlots } from './view';
 
 describe('inventory', () => {
   it('starts with every slot empty and none selected', () => {
@@ -35,6 +36,35 @@ describe('inventory', () => {
     expect(giveItem(sim, 0)).toBe(false);
     expect(giveItem(sim, Number.NaN)).toBe(false);
     expect(hashSnapshot(sim.takeSnapshot())).toBe(before);
+  });
+
+  it('says how long ago an item arrived in a slot, from 0 on, and nothing for a slot given nothing', () => {
+    const sim = createSimOnLevel(1);
+    expect(getItemArrivals(sim)).toEqual([]);
+    sim.step();
+    giveItem(sim, PAPER_ITEM_ID);
+    expect(getItemArrivals(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, arrivedFor: 0 }]);
+    sim.step();
+    sim.step();
+    expect(getItemArrivals(sim)[0]!.arrivedFor).toBeCloseTo(2 * sim.dt);
+    // Given what it holds already, nothing arrives.
+    giveItem(sim, PAPER_ITEM_ID);
+    giveItemInHand(sim, PAPER_ITEM_ID);
+    expect(getItemArrivals(sim)[0]!.arrivedFor).toBeCloseTo(2 * sim.dt);
+  });
+
+  it('counts an item given in place of another as arrived, not one made of the item in the slot, and says nothing for a slot that was emptied', () => {
+    const sim = createSimOnLevel(1);
+    giveItemInHand(sim, PAPER_ITEM_ID);
+    sim.step();
+    replaceSelectedItem(sim, SPEAR_ITEM_ID);
+    expect(getItemArrivals(sim)).toEqual([
+      { slot: 1, itemDefId: SPEAR_ITEM_ID, arrivedFor: sim.dt },
+    ]);
+    giveItemInHand(sim, PAPER_ITEM_ID);
+    expect(getItemArrivals(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, arrivedFor: 0 }]);
+    replaceSelectedItem(sim, null);
+    expect(getItemArrivals(sim)).toEqual([]);
   });
 
   it("selects slot 1 on 'inventory/select', and unselects it on the next one", () => {

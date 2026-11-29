@@ -1,12 +1,18 @@
-import { PAPER_ITEM_ID, SPEAR_ITEM_ID, type HeldItemView, type ItemSlot } from '@stickworld/sim';
+import {
+  PAPER_ITEM_ID,
+  SPEAR_ITEM_ID,
+  SPEAR_RECIPE_ID,
+  type HeldItemView,
+  type ItemSlot,
+} from '@stickworld/sim';
 import { describe, expect, it } from 'vitest';
 import type { Stroke } from '../render/strokes';
-import { getItemSlotBox, buildItemSlotStrokes } from './itemSlots';
+import { __testing__, buildItemSlotStrokes, getItemSlotBox, isArrivalShown } from './itemSlots';
 import { buildLetterSheetStrokes } from './panels';
 
 describe('buildItemSlotStrokes', () => {
   it('draws an empty slot as its box and nothing else: no number that could be read as a count', () => {
-    const strokes = buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, EMPTY_HAND);
+    const strokes = buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, { heldItem: EMPTY_HAND });
     expect(strokes).toHaveLength(1);
     expect(strokes[0]).toMatchObject({ isClosed: true });
     expect(strokes[0]?.points).toHaveLength(4);
@@ -15,11 +21,11 @@ describe('buildItemSlotStrokes', () => {
   });
 
   it('draws the paper inside the box of the slot that holds it', () => {
-    const empty = buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, EMPTY_HAND);
+    const empty = buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, { heldItem: EMPTY_HAND });
     const withPaper = buildItemSlotStrokes(
       [{ ...EMPTY_SLOT, itemDefId: PAPER_ITEM_ID }],
       CAMERA_SEES,
-      EMPTY_HAND,
+      { heldItem: EMPTY_HAND },
     );
     const paper = withPaper.slice(empty.length);
     expect(paper.length).toBeGreaterThan(0);
@@ -33,11 +39,11 @@ describe('buildItemSlotStrokes', () => {
   });
 
   it('draws the spear inside the box of the slot that holds it, with a drawing of its own that comes to a point', () => {
-    const empty = buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, EMPTY_HAND);
+    const empty = buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, { heldItem: EMPTY_HAND });
     const getItemStrokes = (itemDefId: number) =>
-      buildItemSlotStrokes([{ ...EMPTY_SLOT, itemDefId }], CAMERA_SEES, EMPTY_HAND).slice(
-        empty.length,
-      );
+      buildItemSlotStrokes([{ ...EMPTY_SLOT, itemDefId }], CAMERA_SEES, {
+        heldItem: EMPTY_HAND,
+      }).slice(empty.length);
     const spear = getItemStrokes(SPEAR_ITEM_ID);
     expect(spear.length).toBeGreaterThan(0);
     expect(spear).not.toEqual(getItemStrokes(987654));
@@ -53,17 +59,19 @@ describe('buildItemSlotStrokes', () => {
 
   it('shows an item it has no drawing for, so a held item never looks like an empty slot', () => {
     expect(
-      buildItemSlotStrokes([{ ...EMPTY_SLOT, itemDefId: 987654 }], CAMERA_SEES, EMPTY_HAND).length,
-    ).toBeGreaterThan(buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, EMPTY_HAND).length);
+      buildItemSlotStrokes([{ ...EMPTY_SLOT, itemDefId: 987654 }], CAMERA_SEES, {
+        heldItem: EMPTY_HAND,
+      }).length,
+    ).toBeGreaterThan(
+      buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, { heldItem: EMPTY_HAND }).length,
+    );
   });
 
   it('draws a second, heavier box around the slot the hand of the stick man is on', () => {
-    const unselected = buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, EMPTY_HAND);
-    const selected = buildItemSlotStrokes(
-      [{ ...EMPTY_SLOT, isSelected: true }],
-      CAMERA_SEES,
-      SLOT_1_IN_HAND,
-    );
+    const unselected = buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, { heldItem: EMPTY_HAND });
+    const selected = buildItemSlotStrokes([{ ...EMPTY_SLOT, isSelected: true }], CAMERA_SEES, {
+      heldItem: SLOT_1_IN_HAND,
+    });
     expect(selected).toHaveLength(unselected.length + 1);
     const outer = selected[selected.length - 1]!;
     const box = getItemSlotBox(1, CAMERA_SEES);
@@ -78,8 +86,8 @@ describe('buildItemSlotStrokes', () => {
       { slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true },
       { slot: 2, itemDefId: null, isSelected: false },
     ];
-    const inHand = buildItemSlotStrokes(slots, CAMERA_SEES, SLOT_1_IN_HAND);
-    const putAway = buildItemSlotStrokes(slots, CAMERA_SEES, PUT_AWAY);
+    const inHand = buildItemSlotStrokes(slots, CAMERA_SEES, { heldItem: SLOT_1_IN_HAND });
+    const putAway = buildItemSlotStrokes(slots, CAMERA_SEES, { heldItem: PUT_AWAY });
     expect(inHand.every((stroke) => stroke.colour === undefined)).toBe(true);
     expect(putAway.every((stroke) => stroke.colour === 'pale')).toBe(true);
     // The same boxes and the same spear, without the second box, which is the heaviest line.
@@ -121,24 +129,99 @@ describe('buildItemSlotStrokes', () => {
     expect(box.width).toBeLessThan(80);
     const sheet = buildLetterSheetStrokes(
       {
-        text: 'A sheet of paper can fly. Fold it into an airplane and carry it to the edge.',
-        teaches: 'paper airplane',
+        words: {
+          greeting: 'Dear stick man,',
+          fact: 'Rolled tight, paper has a point.',
+          request: 'Roll me into one.',
+          signOff: '— your letter',
+        },
+        recipeDefId: SPEAR_RECIPE_ID,
       },
       narrow,
     );
     const rightOfSheet = Math.max(
       ...sheet.flatMap((stroke) => stroke.points).map((point) => point.x),
     );
-    const selected = buildItemSlotStrokes(
-      [{ ...EMPTY_SLOT, isSelected: true }],
-      narrow,
-      SLOT_1_IN_HAND,
-    );
+    const selected = buildItemSlotStrokes([{ ...EMPTY_SLOT, isSelected: true }], narrow, {
+      heldItem: SLOT_1_IN_HAND,
+    });
     expect(Math.min(...getPoints(selected).map((point) => point.x))).toBeGreaterThan(rightOfSheet);
   });
 
+  it('marks a slot an item has just landed in with a few short ticks outside its box and its second box, drawn one after the other and then rubbed out', () => {
+    const held = { ...EMPTY_SLOT, itemDefId: PAPER_ITEM_ID, isSelected: true };
+    const unmarked = buildItemSlotStrokes([held], CAMERA_SEES, HELD);
+    const getTicksAfter = (landedFor: number): Stroke[] =>
+      buildItemSlotStrokes([held], CAMERA_SEES, {
+        ...HELD,
+        arrivals: [{ slot: 1, landedFor, isFlyingIn: false }],
+      })
+        .slice(unmarked.length)
+        .filter((stroke) => stroke.points.length > 1);
+    const measureLength = (strokes: readonly Stroke[]): number =>
+      strokes.reduce(
+        (sum, stroke) =>
+          sum +
+          Math.hypot(
+            stroke.points[1]!.x - stroke.points[0]!.x,
+            stroke.points[1]!.y - stroke.points[0]!.y,
+          ),
+        0,
+      );
+    const { ARRIVAL_TICKS } = __testing__;
+    const whole = getTicksAfter(ARRIVAL_TICKS.drawSeconds + ARRIVAL_TICKS.staySeconds / 2);
+    expect(whole).toHaveLength(ARRIVAL_TICKS.count);
+    const secondBox = getItemSlotBox(1, CAMERA_SEES);
+    const centre = { x: secondBox.x + secondBox.width / 2, y: secondBox.y + secondBox.height / 2 };
+    for (const point of getPoints(whole)) {
+      const fromCentre = Math.max(Math.abs(point.x - centre.x), Math.abs(point.y - centre.y));
+      // Clear of the second box of a selected slot, and short.
+      expect(fromCentre).toBeGreaterThan(secondBox.width / 2 + 9 + 4.5);
+      expect(fromCentre).toBeLessThan(secondBox.width);
+    }
+    // On its way to being drawn, and on its way to being rubbed out, there is less of them.
+    const drawing = getTicksAfter(ARRIVAL_TICKS.drawSeconds / 2);
+    const rubbing = getTicksAfter(
+      ARRIVAL_TICKS.drawSeconds + ARRIVAL_TICKS.staySeconds + ARRIVAL_TICKS.rubOutSeconds / 2,
+    );
+    expect(measureLength(drawing)).toBeCloseTo(measureLength(whole) / 2);
+    expect(measureLength(rubbing)).toBeCloseTo(measureLength(whole) / 2);
+    expect(drawing[0]).toEqual(whole[0]);
+    expect(rubbing.at(-1)).toEqual(whole.at(-1));
+    // And then nothing, as before anything arrived.
+    const longAfter =
+      ARRIVAL_TICKS.drawSeconds + ARRIVAL_TICKS.staySeconds + ARRIVAL_TICKS.rubOutSeconds;
+    expect(getTicksAfter(longAfter)).toEqual([]);
+    expect(isArrivalShown(longAfter)).toBe(false);
+    expect(isArrivalShown(longAfter - 0.01)).toBe(true);
+  });
+
+  it('shows nothing of an item that is still on its way to its slot: neither the item nor the ticks, only the box', () => {
+    const held = { ...EMPTY_SLOT, itemDefId: PAPER_ITEM_ID };
+    const inFlight = buildItemSlotStrokes([held], CAMERA_SEES, {
+      ...HELD,
+      arrivals: [{ slot: 1, landedFor: -0.2, isFlyingIn: true }],
+    });
+    expect(inFlight).toEqual(buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, HELD));
+    expect(isArrivalShown(-0.2)).toBe(true);
+    // What is in its slot already is shown, whatever is still to land of its ticks.
+    expect(
+      buildItemSlotStrokes([held], CAMERA_SEES, {
+        ...HELD,
+        arrivals: [{ slot: 1, landedFor: -0.2, isFlyingIn: false }],
+      }),
+    ).toEqual(buildItemSlotStrokes([held], CAMERA_SEES, HELD));
+    // An arrival in another slot marks only that one.
+    expect(
+      buildItemSlotStrokes([held], CAMERA_SEES, {
+        ...HELD,
+        arrivals: [{ slot: 2, landedFor: 0.2, isFlyingIn: false }],
+      }),
+    ).toEqual(buildItemSlotStrokes([held], CAMERA_SEES, HELD));
+  });
+
   it('draws nothing when there are no slots', () => {
-    expect(buildItemSlotStrokes([], CAMERA_SEES, EMPTY_HAND)).toEqual([]);
+    expect(buildItemSlotStrokes([], CAMERA_SEES, { heldItem: EMPTY_HAND })).toEqual([]);
   });
 });
 
@@ -147,6 +230,8 @@ describe('buildItemSlotStrokes', () => {
 const CAMERA_SEES = { x: 0, y: 0, width: 1920, height: 1080 };
 const EMPTY_SLOT: ItemSlot = { slot: 1, itemDefId: null, isSelected: false };
 const EMPTY_HAND: HeldItemView = { slot: null, itemDefId: null, isPutAway: false };
+/** The hand on slot 1, as the tests of what arrives in it have it. */
+const HELD = { heldItem: { slot: 1, itemDefId: null, isPutAway: false } };
 const SLOT_1_IN_HAND: HeldItemView = { slot: 1, itemDefId: null, isPutAway: false };
 const PUT_AWAY: HeldItemView = { slot: null, itemDefId: null, isPutAway: true };
 

@@ -9,6 +9,12 @@ export interface Inventory {
    * is.
    */
   selectedSlot: number | null;
+  /**
+   * For each slot, the tick on which the item it holds was given into it, or null for a slot that
+   * was given nothing yet: how a view knows that something has just arrived. An item made of the
+   * one in the slot (a recipe) is not an arrival and leaves it as it was.
+   */
+  arrivalTicks: (number | null)[];
 }
 
 /**
@@ -18,7 +24,11 @@ export interface Inventory {
  */
 export const inventorySlice = defineSlice<Inventory>(
   'inventory',
-  () => ({ slots: Array.from({ length: ITEM_SLOT_COUNT }, () => null), selectedSlot: null }),
+  () => ({
+    slots: Array.from({ length: ITEM_SLOT_COUNT }, () => null),
+    selectedSlot: null,
+    arrivalTicks: Array.from({ length: ITEM_SLOT_COUNT }, () => null),
+  }),
   {
     isCarriedAcrossLevels: true,
   },

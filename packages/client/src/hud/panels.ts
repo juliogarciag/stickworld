@@ -1,84 +1,122 @@
+import type { LetterWords } from '@stickworld/sim';
 import type { Stroke, StrokePoint } from '../render/strokes';
 import { PENCIL } from '../render/strokes/pencil';
 import { buildWriting } from './handwriting';
 import type { Rectangle } from './itemSlots';
+import { hasRecipeDrawing } from './letterDrawing';
 
 /**
  * What the stick man holds up to look at, drawn over the level: the letter the stick man is
- * reading, as a sheet with its text and, under it, what it has taught the stick man.
- * What the letter says, what it teaches and whether it is out are the sim's
- * (`getLetter`); only where and how they are drawn is decided here.
+ * reading, as a sheet with its few lines and, between them, a drawing of the paper becoming what
+ * the letter teaches. What the letter says, which recipe it is about and whether it is out are the
+ * sim's (`getLetters`); only where and how they are drawn is decided here. How the sheet is put
+ * away is `letterPutAway.ts`.
  */
 
-/**
- * A letter as it is held up: what it says, and the name of what reading it has taught the stick
- * man, or null when it teaches nothing.
- */
+/** A letter as it is held up: what is written on it, and the recipe its drawing is of. */
 export interface LetterHeldUp {
-  readonly text: string;
-  readonly teaches: string | null;
+  readonly words: LetterWords;
+  readonly recipeDefId: number;
+}
+
+/** Where everything of a letter that is held up is, in the HUD camera's world pixels. */
+export interface LetterSheetLayout {
+  /** The sheet itself, before it is drawn a little askew. */
+  readonly sheet: Rectangle;
+  /** Everything written on it. */
+  readonly writing: Stroke[];
+  /** The square its drawing is drawn in, or null for a letter with no drawing. */
+  readonly drawingBox: Rectangle | null;
 }
 
 /**
- * The sheet of the letter the stick man reads, centred near the top of what the HUD camera sees, as
- * tall as what is on it needs: its text and, a little apart under it, a line that says what the
- * stick man has learned.
+ * The letter the stick man reads laid out, centred near the top of what the HUD camera sees and as
+ * tall as what is on it needs: the greeting, what the paper can become, the drawing of it, what the
+ * letter asks for, and the sign-off at the right.
+ */
+export function buildLetterSheetLayout(letter: LetterHeldUp, seen: Rectangle): LetterSheetLayout {
+  const width = Math.min(SHEET.width, seen.width - 2 * SHEET.topMargin);
+  const left = seen.x + (seen.width - width) / 2 + SHEET.padding;
+  const top = seen.y + SHEET.topMargin + SHEET.padding;
+  const lineWidth = width - 2 * SHEET.padding;
+  const writing: Stroke[] = [];
+  let lineTop = top;
+  const writeLine = (text: string, isAtRight: boolean): void => {
+    const written = buildWriting(text, {
+      position: { x: left, y: lineTop },
+      letterHeight: SHEET.letterHeight,
+      lineWidth,
+    });
+    const offset = isAtRight ? lineWidth - written.width : 0;
+    writing.push(
+      ...written.strokes.map((stroke) => ({
+        ...stroke,
+        points: stroke.points.map((point) => ({ x: point.x + offset, y: point.y })),
+      })),
+    );
+    lineTop += written.height;
+  };
+
+  writeLine(letter.words.greeting, false);
+  lineTop += SHEET.lineGap;
+  writeLine(letter.words.fact, false);
+  let drawingBox: Rectangle | null = null;
+  if (hasRecipeDrawing(letter.recipeDefId)) {
+    // No room is left above or below: an item's drawing leaves the edges of its square empty.
+    const side = Math.min(SHEET.drawingSide, lineWidth);
+    drawingBox = { x: left + (lineWidth - side) / 2, y: lineTop, width: side, height: side };
+    lineTop += side;
+  } else {
+    lineTop += SHEET.lineGap;
+  }
+  writeLine(letter.words.request, false);
+  lineTop += SHEET.lineGap;
+  writeLine(letter.words.signOff, true);
+
+  return {
+    sheet: {
+      x: left - SHEET.padding,
+      y: top - SHEET.padding,
+      width,
+      height: lineTop - top + 2 * SHEET.padding,
+    },
+    writing,
+    drawingBox,
+  };
+}
+
+/**
+ * The sheet of the letter the stick man reads and what is written on it: first the sheet, then the
+ * writing. Its drawing moves, and is drawn in the layout's `drawingBox` by `letterDrawing.ts`.
  */
 export function buildLetterSheetStrokes(letter: LetterHeldUp, seen: Rectangle): Stroke[] {
-  const width = Math.min(SHEET.width, seen.width - 2 * SHEET.topMargin);
-  const textAt = {
-    x: seen.x + (seen.width - width) / 2 + SHEET.padding,
-    y: seen.y + SHEET.topMargin + SHEET.padding,
-  };
-  const lineWidth = width - 2 * SHEET.padding;
-  const words = buildWriting(letter.text, {
-    position: textAt,
-    letterHeight: SHEET.letterHeight,
-    lineWidth,
-  });
-  const learned =
-    letter.teaches === null
-      ? null
-      : buildWriting(`${SHEET.learned} ${letter.teaches}`, {
-          position: { x: textAt.x, y: textAt.y + words.height + SHEET.learnedTextGap },
-          letterHeight: SHEET.letterHeight,
-          lineWidth,
-        });
-  const writtenHeight =
-    learned === null ? words.height : words.height + SHEET.learnedTextGap + learned.height;
-  const sheet = {
-    x: textAt.x - SHEET.padding,
-    y: textAt.y - SHEET.padding,
-    width,
-    height: writtenHeight + 2 * SHEET.padding,
-  };
-  return [
-    { points: skew(sheet, SHEET.askew), thickness: PENCIL.thickness, isClosed: true },
-    ...words.strokes,
-    ...(learned?.strokes ?? []),
-  ];
+  const layout = buildLetterSheetLayout(letter, seen);
+  return [buildSheetOutline(layout.sheet, SHEET.askew), ...layout.writing];
 }
 
-// ---- Helpers ----
+/**
+ * The outline of a sheet that fills `rectangle`, each corner off a true rectangle by `askew`: it
+ * was cut by hand.
+ */
+export function buildSheetOutline(rectangle: Rectangle, askew: number): Stroke {
+  return { points: skew(rectangle, askew), thickness: PENCIL.thickness, isClosed: true };
+}
 
 /** Sizes in the HUD camera's world pixels, which are the level's. */
-const SHEET = {
+export const SHEET = {
   width: 900,
   topMargin: 64,
   padding: 44,
   letterHeight: 30,
-  /** How far each corner of the sheet is off a true rectangle: it was cut by hand. */
+  /** How far each corner of the sheet is off a true rectangle. */
   askew: 7,
-  /**
-   * From the bottom of the letter's text to the top of the line that says what the stick man
-   * learned.
-   */
-  learnedTextGap: 40,
-  /**
-   * What goes before the name of what the stick man learned. The HUD's own words: no def has them.
-   */
-  learned: 'learned:',
+  /** Between two lines of the letter. */
+  lineGap: 22,
+  /** The side of the square the drawing is drawn in. */
+  drawingSide: 200,
 } as const;
+
+// ---- Helpers ----
 
 /** The four corners of `box`, each a little off: clockwise from the top left. */
 function skew(rectangle: Rectangle, amount: number): StrokePoint[] {

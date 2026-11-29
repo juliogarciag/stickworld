@@ -24,15 +24,16 @@ import { SPEAR } from './defs';
 import { getSpear } from './view';
 
 describe('the paper and the spear', () => {
-  it('is a sheet of paper first: reading the letter puts it in the hand of the stick man, who can roll it and has nothing to thrust', () => {
+  it('is a sheet of paper first: the letter put away is in the hand of the stick man, who can roll it and has nothing to thrust', () => {
     const sim = createSim({ level: clubYard.id });
     expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: null, isSelected: false }]);
     readLetter(sim);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
-    expect(getCrafting(sim).canMake).toEqual({ defId: SPEAR_RECIPE_ID, name: 'spear' });
-    // While the stick man reads, its hands are full.
+    // While the stick man reads, its hands are full of the letter, and its slot is as it was.
+    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: null, isSelected: false }]);
     expect(getItemUse(sim)).toBeNull();
     sim.step([INTERACT]);
+    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getCrafting(sim).canMake).toEqual({ defId: SPEAR_RECIPE_ID, name: 'spear' });
     expect(getItemUse(sim)).toBe('craft');
     expect(getSpear(sim)).toBeUndefined();
   });
@@ -389,6 +390,7 @@ describe('dying with the spear', () => {
   it('keeps the paper too: the stick man who dies before rolling it has it in its hand again', () => {
     const sim = createSim({ level: clubYard.id });
     readLetter(sim);
+    sim.step([INTERACT]);
     sim.step([WALK_RIGHT]);
     stepUntil(sim, () => getStickMan(sim).action === 'struck');
     stepUntil(sim, () => getStickMan(sim).action !== 'struck');

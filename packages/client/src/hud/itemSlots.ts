@@ -1,12 +1,8 @@
-import {
-  AIRPLANE_ITEM_ID,
-  PAPER_ITEM_ID,
-  SPEAR_ITEM_ID,
-  type HeldItemView,
-  type ItemSlot,
-} from '@stickworld/sim';
+import type { HeldItemView, ItemSlot } from '@stickworld/sim';
 import type { Stroke, StrokePoint } from '../render/strokes';
+import { getRubbedOutSoFar, getWrittenSoFar } from '../render/strokes/partly';
 import { PENCIL } from '../render/strokes/pencil';
+import { buildStrokesInBox, getItemDrawing } from './itemDrawings';
 
 /**
  * The item slots, drawn in pencil in the top right corner of the screen, small,
@@ -19,6 +15,11 @@ import { PENCIL } from '../render/strokes/pencil';
  * box. What a slot holds is the sim's (`getItemSlots`), and so are which slot its hand is
  * on and whether the slots are put away (`getHeldItem`); only where and how it is drawn is
  * decided here.
+ *
+ * A slot that an item has just arrived in is marked for a moment: a few short
+ * ticks around its box, drawn and then rubbed out. When it arrived is the sim's
+ * (`getItemArrivals`); what arrives by flying in (the letter that is put away)
+ * lands a little later than the sim has it, and until then the slot shows nothing.
  *
  * A slot has no number written under it: with one slot the key that selects
  * it is never needed, and a "1" under the box read as how many the stick man has. When
@@ -48,32 +49,49 @@ export function getItemSlotBox(slot: number, seen: Rectangle): Rectangle {
   };
 }
 
+/** An item on its way into a slot or just arrived in it, as the HUD shows it. */
+export interface ShownArrival {
+  /** The slot's number, counted from 1. */
+  readonly slot: number;
+  /**
+   * How long ago it landed in the slot on screen, in seconds: what the ticks around the slot are
+   * timed by. Negative before it lands.
+   */
+  readonly landedFor: number;
+  /** True while it is still on its way there on screen: the slot shows nothing of it yet. */
+  readonly isFlyingIn: boolean;
+}
+
+/** What `buildItemSlotStrokes` is told beside the slots and what the camera sees. */
+export interface ItemSlotOptions {
+  /** The slot the stick man's hand is on and whether the slots are put away (`getHeldItem`). */
+  readonly heldItem: HeldItemView;
+  /** The items on their way into a slot or just landed in one. None when left out. */
+  readonly arrivals?: readonly ShownArrival[];
+}
+
 /**
  * The strokes that draw `slots` when the HUD camera sees `seen`. For each slot, in this order: its
- * box, the item it holds, and last the second box when it is the one the stick man's hand is
- * on (`heldItem`, what `getHeldItem` gave). Put away, every slot is drawn in the pale pencil.
+ * box, the item it holds, the second box when it is the one the stick man's hand is on
+ * (`options.heldItem`, what `getHeldItem` gave), and last the ticks around it while
+ * `options.arrivals` has it as just landed. Put away, every slot is drawn in the pale pencil.
  */
 export function buildItemSlotStrokes(
   slots: readonly ItemSlot[],
   seen: Rectangle,
-  heldItem: HeldItemView,
+  options: ItemSlotOptions,
 ): Stroke[] {
+  const arrivals = options.arrivals ?? [];
   // The pale pencil while the slots are put away. A stroke that names none is graphite.
-  const pencil: Pick<Stroke, 'colour'> = heldItem.isPutAway ? { colour: 'pale' } : {};
+  const pencil: Pick<Stroke, 'colour'> = options.heldItem.isPutAway ? { colour: 'pale' } : {};
   return slots.flatMap((itemSlot) => {
     const box = getItemSlotBox(itemSlot.slot, seen);
-    const buildStrokeIn = (shape: UnitPath): Stroke => ({
-      points: shape.map((point) => getPointIn(box, point)),
-      thickness: PENCIL.thickness,
-      ...pencil,
-    });
-    return [
-      { points: getCorners(box), thickness: PENCIL.thickness, isClosed: true, ...pencil },
-      ...(itemSlot.itemDefId === null
-        ? []
-        : (ITEM_DRAWINGS[itemSlot.itemDefId] ?? UNKNOWN_ITEM)
-      ).map(buildStrokeIn),
-      ...(itemSlot.slot === heldItem.slot
+    const arrival = arrivals.find((candidate) => candidate.slot === itemSlot.slot);
+    const isItemShown = itemSlot.itemDefId !== null && arrival?.isFlyingIn !== true;
+    const strokes: Stroke[] = [
+      { points: getCorners(box), thickness: PENCIL.thickness, isClosed: true },
+      ...(isItemShown ? buildStrokesInBox(box, getItemDrawing(itemSlot.itemDefId)) : []),
+      ...(itemSlot.slot === options.heldItem.slot
         ? [
             {
               points: getCorners(growBy(box, SLOT_LAYOUT.selectedOutset)),
@@ -82,8 +100,20 @@ export function buildItemSlotStrokes(
             },
           ]
         : []),
+      ...(arrival === undefined ? [] : buildArrivalTicks(box, arrival.landedFor)),
     ];
+    return strokes.map((stroke) => ({ ...stroke, ...pencil }));
   });
+}
+
+/**
+ * True while a slot whose item landed `landedFor` seconds ago still shows something of it: the item
+ * on its way, or the ticks.
+ */
+export function isArrivalShown(landedFor: number): boolean {
+  return (
+    landedFor < ARRIVAL_TICKS.drawSeconds + ARRIVAL_TICKS.staySeconds + ARRIVAL_TICKS.rubOutSeconds
+  );
 }
 
 // ---- Helpers ----
@@ -107,80 +137,6 @@ const SLOT_LAYOUT = {
   selectedWeight: 1.5,
 } as const;
 
-/**
- * A path in shares of a slot's box: (0, 0) is its top left corner and (1, 1) its bottom right. A
- * point may lie outside.
- */
-type UnitPath = readonly StrokePoint[];
-
-/** How each item looks in a slot, by its def id. */
-const ITEM_DRAWINGS: Readonly<Record<number, readonly UnitPath[]>> = {
-  // A sheet of paper, a little askew, with its top right corner folded over.
-  [PAPER_ITEM_ID]: [
-    [
-      { x: 0.3, y: 0.2 },
-      { x: 0.6, y: 0.17 },
-      { x: 0.74, y: 0.3 },
-      { x: 0.76, y: 0.8 },
-      { x: 0.32, y: 0.83 },
-      { x: 0.3, y: 0.2 },
-    ],
-    [
-      { x: 0.6, y: 0.17 },
-      { x: 0.61, y: 0.31 },
-      { x: 0.74, y: 0.3 },
-    ],
-  ],
-  // The paper airplane from the side: a dart, with the fold along its middle.
-  [AIRPLANE_ITEM_ID]: [
-    [
-      { x: 0.84, y: 0.44 },
-      { x: 0.16, y: 0.26 },
-      { x: 0.26, y: 0.52 },
-      { x: 0.38, y: 0.74 },
-      { x: 0.84, y: 0.44 },
-    ],
-    [
-      { x: 0.84, y: 0.44 },
-      { x: 0.26, y: 0.52 },
-    ],
-  ],
-  // The spear from corner to corner: a sheet rolled tight, wide at the lower end and coming to a
-  // point, with the edge of the sheet winding round it.
-  [SPEAR_ITEM_ID]: [
-    [
-      { x: 0.15, y: 0.75 },
-      { x: 0.84, y: 0.16 },
-      { x: 0.25, y: 0.85 },
-      { x: 0.15, y: 0.75 },
-    ],
-    [
-      { x: 0.27, y: 0.8 },
-      { x: 0.36, y: 0.56 },
-    ],
-    [
-      { x: 0.45, y: 0.61 },
-      { x: 0.53, y: 0.42 },
-    ],
-  ],
-};
-
-/** An item with no drawing yet still shows the slot is not empty: a cross. */
-const UNKNOWN_ITEM: readonly UnitPath[] = [
-  [
-    { x: 0.3, y: 0.3 },
-    { x: 0.7, y: 0.7 },
-  ],
-  [
-    { x: 0.7, y: 0.3 },
-    { x: 0.3, y: 0.7 },
-  ],
-];
-
-function getPointIn(box: Rectangle, share: StrokePoint): StrokePoint {
-  return { x: box.x + share.x * box.width, y: box.y + share.y * box.height };
-}
-
 /** The four corners of `box`, starting at the top left, the way a hand draws a square. */
 function getCorners(rectangle: Rectangle): StrokePoint[] {
   return [
@@ -191,6 +147,52 @@ function getCorners(rectangle: Rectangle): StrokePoint[] {
   ];
 }
 
+/**
+ * The ticks around `box` for an item that landed in it `landedFor` seconds ago: none before it
+ * lands, drawn one after the other, left for a moment, and rubbed out in the order they were drawn.
+ */
+function buildArrivalTicks(box: Rectangle, landedFor: number): readonly Stroke[] {
+  const isMarked = landedFor >= 0 && isArrivalShown(landedFor);
+  if (!isMarked) {
+    return [];
+  }
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const ticks = Array.from({ length: ARRIVAL_TICKS.count }, (_, index): Stroke => {
+    const angle = ARRIVAL_TICKS.firstAngle + (index / ARRIVAL_TICKS.count) * 2 * Math.PI;
+    const direction = { x: Math.cos(angle), y: Math.sin(angle) };
+    // From the square around the box, not a circle: every tick starts as far from its side.
+    const startDistance =
+      (box.width / 2 + ARRIVAL_TICKS.gap) / Math.max(Math.abs(direction.x), Math.abs(direction.y));
+    const getPointAt = (distance: number): StrokePoint => ({
+      x: centre.x + direction.x * distance,
+      y: centre.y + direction.y * distance,
+    });
+    return {
+      points: [getPointAt(startDistance), getPointAt(startDistance + ARRIVAL_TICKS.length)],
+      thickness: PENCIL.thickness,
+    };
+  });
+  const written = getWrittenSoFar(ticks, landedFor / ARRIVAL_TICKS.drawSeconds);
+  const rubbedOutFor = landedFor - ARRIVAL_TICKS.drawSeconds - ARRIVAL_TICKS.staySeconds;
+  return getRubbedOutSoFar(written, rubbedOutFor / ARRIVAL_TICKS.rubOutSeconds);
+}
+
+/**
+ * The ticks that mark a slot an item has just arrived in. World pixels of the HUD camera, radians
+ * and seconds.
+ */
+const ARRIVAL_TICKS = {
+  count: 8,
+  /** Where the first one points: none of them straight along a side of the box. */
+  firstAngle: Math.PI / 8,
+  /** From the box, and past the second box of a selected slot, to where a tick starts. */
+  gap: 20,
+  length: 16,
+  drawSeconds: 0.12,
+  staySeconds: 0.28,
+  rubOutSeconds: 0.22,
+} as const;
+
 function growBy(rectangle: Rectangle, outset: number): Rectangle {
   return {
     x: rectangle.x - outset,
@@ -199,3 +201,5 @@ function growBy(rectangle: Rectangle, outset: number): Rectangle {
     height: rectangle.height + 2 * outset,
   };
 }
+
+export const __testing__ = { ARRIVAL_TICKS };

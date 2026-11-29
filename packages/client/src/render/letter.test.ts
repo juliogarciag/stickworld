@@ -57,8 +57,14 @@ const LETTER: LetterView = {
   defId: 300,
   position: { x: 3.6, y: 0 },
   isBeingRead: false,
-  text: 'A letter.',
-  teaches: null,
+  readFor: null,
+  words: {
+    greeting: 'Dear stick man,',
+    fact: 'A fact.',
+    request: 'Use me.',
+    signOff: '— your letter',
+  },
+  recipeDefId: 400,
 };
 const LYING: SpareItemView = {
   position: { x: 3.6, y: 0 },
