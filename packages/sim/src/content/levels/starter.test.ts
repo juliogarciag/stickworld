@@ -598,7 +598,7 @@ describe('a death on the Starter level', () => {
     expectIntendedWayReachesFlag(sim);
   });
 
-  it('with the paper for the spear still unrolled starts again with that paper, for the airplane, and no airplane over its head: one press folds it past the gaps to jump, and the paper for the spear waits where its letter was', () => {
+  it('with the paper for the spear still unrolled starts again with that paper, for the airplane, and no airplane given: one press folds it past the gaps to jump, and the paper for the spear waits where its letter was', () => {
     const sim = restore(getSnapshotOnFarSide());
     walkTo(sim, SPEAR_LETTER_AT.x);
     sim.step([INTERACT]);

@@ -277,8 +277,9 @@ try {
       JSON.stringify({ slots: retry.slots, letters: retry.letters, spare: retry.spareItems }),
     ),
   );
-  // The picture is taken once the sim has stepped: the new airplane is drawn where it lies, at
-  // once, and not on its way there from where the old one lay.
+  // The picture is of the retry under way: the spear in its hand, the airplane two gaps ahead.
+  // That the new airplane is drawn where it lies at once, and not slid in from where the old one
+  // lay, is held by `render/airplane.test.ts`, not by this picture.
   await walkTo(page, smallGap.start - 2);
   await takeScreenshot(page, '07-retry-spear-in-hand-airplane-waits-at-its-letter');
 

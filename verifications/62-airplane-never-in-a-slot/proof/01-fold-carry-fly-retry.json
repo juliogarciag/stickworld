@@ -106,7 +106,7 @@
     {
       "name": "J folds the paper and the airplane is over the stick man’s head at once, carried",
       "pass": true,
-      "details": "{\"madeAtTick\":746,\"position\":{\"x\":22.60666666666655,\"y\":-1.82},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"carried\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":false}"
+      "details": "{\"madeAtTick\":680,\"position\":{\"x\":22.60666666666655,\"y\":-1.82},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"carried\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":false}"
     },
     {
       "name": "no slot holds an airplane: the paper left its slot and both slots are empty",
@@ -126,7 +126,7 @@
     {
       "name": "K puts the airplane down on the edge, where it is ready to board",
       "pass": true,
-      "details": "{\"airplane\":{\"madeAtTick\":746,\"position\":{\"x\":28.9,\"y\":0},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"resting\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":true},\"interaction\":\"board\"}"
+      "details": "{\"airplane\":{\"madeAtTick\":680,\"position\":{\"x\":28.85999999999968,\"y\":0},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"resting\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":true},\"interaction\":\"board\"}"
     },
     {
       "name": "J does nothing to an airplane on the floor: it is K’s alone",
@@ -136,7 +136,7 @@
     {
       "name": "the flight crosses the long gap and the airplane lies on the far side, still in the world",
       "pass": true,
-      "details": "stands at 42.23"
+      "details": "stands at 41.73"
     },
     {
       "name": "with an airplane in the world the fold is not offered: the paper is for the spear, with nothing to switch",
@@ -166,7 +166,7 @@
     {
       "name": "the level starts again with a new airplane lying where its letter was, not in a slot and not in its hands",
       "pass": true,
-      "details": "{\"madeAtTick\":2514,\"position\":{\"x\":22.5,\"y\":0},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"resting\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":false}"
+      "details": "{\"madeAtTick\":2288,\"position\":{\"x\":22.5,\"y\":0},\"facing\":1,\"length\":1.4,\"height\":0.34,\"state\":\"resting\",\"verticalSpeed\":0,\"speed\":0,\"pitch\":0,\"stallSpeed\":3,\"isOnEdge\":false}"
     },
     {
       "name": "the spear it died with is kept and in its hand, and no letter or sheet lies there to be read or picked up twice",

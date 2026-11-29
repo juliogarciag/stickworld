@@ -82,14 +82,17 @@ export function putNewAirplaneOverHead(sim: Sim): void {
 
 /**
  * A new airplane lies on the floor at `position`, its nose to the right, to be lifted: what a
- * level that gives the airplane back does, where its letter was. Nothing changes while there is
- * an airplane in the world already.
+ * level that gives the airplane back does, where its letter was. It lies on the floor line under
+ * that place, whatever height `position` says. Nothing changes while there is an airplane in the
+ * world already, nor where there is no floor under `position` to lay it on.
  */
 export function putNewAirplaneOnFloor(sim: Sim, position: Point): void {
-  if (hasAirplane(sim)) {
+  const floorHeight = getFloorHeightAt(sim.levelDef.floor, position.x);
+  const canLayDown = !hasAirplane(sim) && floorHeight !== undefined;
+  if (!canLayDown) {
     return;
   }
-  makeNewAirplane(sim, { isCarried: false, x: position.x, y: position.y });
+  makeNewAirplane(sim, { isCarried: false, x: position.x, y: floorHeight });
 }
 
 /**
