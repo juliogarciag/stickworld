@@ -117,6 +117,8 @@ describe('with both hands on the airplane over its head', () => {
     const sim = createSimNextToAirplaneWith(SPEAR_ITEM_ID);
     sim.step([INTERACT]);
     strikePlayerWith(sim, makeBlowAcross(sim));
+    // From the blow on it has let go: nothing is put away, before the airplane has begun to fall.
+    expect(getHeldItem(sim)).toEqual(SPEAR_IN_HAND);
     sim.step();
     expect(getStickMan(sim)).toMatchObject({ action: 'struck', isCarrying: false });
     expect(getAirplane(sim)!.state).toBe('falling');
@@ -143,6 +145,8 @@ describe('with both hands on the airplane over its head', () => {
 describe('seated in the airplane', () => {
   it('has nothing from a slot in its hand for the whole flight: no spear, no key for it, no slot chosen', () => {
     const sim = createSimSeatedWith(SPEAR_ITEM_ID);
+    const presses = [[USE_ITEM], [SELECT_SLOT_1], [SWITCH_USE], [USE_ITEM, SELECT_SLOT_1]];
+    expect(doesPressingChangeAnything(sim, presses)).toBe(false);
     let ticksSeated = 0;
     while (getStickMan(sim).action === 'seated') {
       expect(getHeldItem(sim)).toEqual(PUT_AWAY);

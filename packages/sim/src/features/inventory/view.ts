@@ -1,5 +1,6 @@
 import { Sim, type SimHandle } from '../../core/sim';
-import { areItemsPutAway, getItemInHand } from './held';
+import { arePlayerHandsFull } from '../player/body';
+import { getItemInHand } from './held';
 import { inventorySlice } from './state';
 
 /** One item slot as a view shows it. */
@@ -32,11 +33,14 @@ export function getItemSlots(handle: SimHandle): ItemSlot[] {
 /** What the stick man has in its hand of what its slots hold, as a view shows it. */
 export interface HeldItemView {
   /**
-   * The number of the slot whose item is in the stick man's hand, counted from 1, or null when
-   * nothing is: no slot is selected, the selected one is empty, or the slots are put away.
+   * The number of the slot the stick man's hand is on, counted from 1: the selected one, though
+   * it may be empty. Null when none is selected, and while the slots are put away.
    */
   readonly slot: number | null;
-  /** The def id of the item in its hand, or null when nothing is. */
+  /**
+   * The def id of the item in its hand, or null when nothing is. No view draws from it yet (only
+   * the spear is drawn in its hand, from `getSpear`); checks read it.
+   */
   readonly itemDefId: number | null;
   /**
    * True while both the stick man's hands are on something else (the airplane it carries or sits
@@ -47,18 +51,14 @@ export interface HeldItemView {
 }
 
 /**
- * The item in the stick man's hand right now and the slot it is from, and whether what the slots
- * hold is put away.
+ * The slot the stick man's hand is on and the item in its hand right now, and whether what the
+ * slots hold is put away.
  */
 export function getHeldItem(handle: SimHandle): HeldItemView {
   if (!(handle instanceof Sim)) {
     throw new TypeError('not a sim made by createSim or restoreSim');
   }
-  const itemDefId = getItemInHand(handle);
+  const isPutAway = arePlayerHandsFull(handle);
   const { selectedSlot } = handle.getStateOf(inventorySlice);
-  return {
-    slot: itemDefId === null ? null : selectedSlot,
-    itemDefId,
-    isPutAway: areItemsPutAway(handle),
-  };
+  return { slot: isPutAway ? null : selectedSlot, itemDefId: getItemInHand(handle), isPutAway };
 }

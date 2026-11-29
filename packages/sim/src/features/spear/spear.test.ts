@@ -187,6 +187,27 @@ describe('a thrust', () => {
     expect(getEnemies(sim)[0]!.torn).toBeNull();
   });
 
+  it('strikes nothing more though the airplane is put down again at once, with the point still on its way out', () => {
+    const sim = new Sim({ features, start: { seed: 1, level: clubYard.id } });
+    standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);
+    giveItem(sim, AIRPLANE_ITEM_ID);
+    sim.step([SELECT_FIRST]);
+    sim.step([USE]);
+    giveItem(sim, SPEAR_ITEM_ID);
+    sim.step([USE]);
+    sim.step([INTERACT]);
+    sim.step([INTERACT]);
+    expect(getStickMan(sim).isCarrying).toBe(false);
+    expect(getSpear(sim)!.action).toBe('thrusting');
+    stepFor(sim, THRUST_TICKS + RECOVER_TICKS);
+    expect(getEnemies(sim)[0]!.torn).toBeNull();
+    // The next thrust is a whole one again.
+    expect(getItemUse(sim)).toBe('thrust');
+    sim.step([USE]);
+    stepFor(sim, THRUST_TICKS);
+    expect(getEnemies(sim)[0]!.torn).not.toBeNull();
+  });
+
   it('costs a miss more than a moment: the stick man is without a thrust for longer than the enemy takes to cover the ground the spear outreaches its club by', () => {
     const secondsToCloseIn = SPEAR_OUTREACHES_CLUB_BY / clubEnemyDef.speed;
     expect(SPEAR.thrustSeconds + SPEAR.recoverSeconds).toBeGreaterThan(secondsToCloseIn);

@@ -1,6 +1,5 @@
 import type { Feature } from '../../core/feature';
-import { isPlayerStruck } from '../player/body';
-import { areItemsPutAway } from './held';
+import { arePlayerHandsFull, isPlayerStruck } from '../player/body';
 import { inventorySlice } from './state';
 
 /**
@@ -15,10 +14,10 @@ export const inventoryFeature: Feature = {
   slices: [inventorySlice],
 
   handleCommand(sim, command) {
-    // Struck down, the stick man takes no commands. With its items put away it has no hand to
+    // Struck down, the stick man takes no commands. With its hands full it has none to
     // take one in: the selected slot stays the selected one until its hands are free.
     const isHeard =
-      command.type === 'inventory/select' && !isPlayerStruck(sim) && !areItemsPutAway(sim);
+      command.type === 'inventory/select' && !isPlayerStruck(sim) && !arePlayerHandsFull(sim);
     if (!isHeard) {
       return;
     }

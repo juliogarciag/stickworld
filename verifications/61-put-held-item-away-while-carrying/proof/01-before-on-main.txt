@@ -1,0 +1,7 @@
+PASS  dev server up, started by this run
+PASS  on main, carrying the airplane, the sim still gives the spear as in its hand  (getSpear().action ready)
+PASS  on main, the slot key is heard while carrying: it unselects the slot  (isSelected false)
+PASS  on main, carrying the airplane, J is still offered for the paper  (getItemUse() craft)
+PASS  no page errors
+
+ALL 5 CHECKS PASSED

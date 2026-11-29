@@ -57,7 +57,7 @@ describe('buildItemSlotStrokes', () => {
     ).toBeGreaterThan(buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, EMPTY_HAND).length);
   });
 
-  it('draws a second, heavier box around the slot whose item is in the hand of the stick man', () => {
+  it('draws a second, heavier box around the slot the hand of the stick man is on', () => {
     const unselected = buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, EMPTY_HAND);
     const selected = buildItemSlotStrokes(
       [{ ...EMPTY_SLOT, isSelected: true }],
@@ -87,13 +87,6 @@ describe('buildItemSlotStrokes', () => {
     const heaviest = Math.max(...inHand.map((stroke) => stroke.thickness));
     expect(putAway.map((stroke) => stroke.points)).toEqual(
       inHand.filter((stroke) => stroke.thickness < heaviest).map((stroke) => stroke.points),
-    );
-  });
-
-  it('draws no second box for a selected slot whose item is not in the hand of the stick man', () => {
-    const selected = [{ ...EMPTY_SLOT, isSelected: true }];
-    expect(buildItemSlotStrokes(selected, CAMERA_SEES, EMPTY_HAND)).toEqual(
-      buildItemSlotStrokes([EMPTY_SLOT], CAMERA_SEES, EMPTY_HAND),
     );
   });
 
@@ -154,7 +147,7 @@ describe('buildItemSlotStrokes', () => {
 const CAMERA_SEES = { x: 0, y: 0, width: 1920, height: 1080 };
 const EMPTY_SLOT: ItemSlot = { slot: 1, itemDefId: null, isSelected: false };
 const EMPTY_HAND: HeldItemView = { slot: null, itemDefId: null, isPutAway: false };
-const SLOT_1_IN_HAND: HeldItemView = { slot: 1, itemDefId: SPEAR_ITEM_ID, isPutAway: false };
+const SLOT_1_IN_HAND: HeldItemView = { slot: 1, itemDefId: null, isPutAway: false };
 const PUT_AWAY: HeldItemView = { slot: null, itemDefId: null, isPutAway: true };
 
 function getPoints(strokes: readonly Stroke[]) {

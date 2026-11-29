@@ -35,10 +35,12 @@ export const spearFeature: Feature = {
     const ticks = countThrustTicks(sim.dt);
     // A thrust begun goes on to its end whatever the stick man does next, a letter picked up or
     // a flag reached included. Putting the spear out of its hand, or away to lift the airplane,
-    // only takes the point away: the time the thrust costs runs on, so that nothing gets the next
-    // thrust sooner.
-    const isStriking =
-      thrust.ticksSinceBegun <= ticks.goingOut && getItemInHand(sim) === SPEAR_ITEM_ID;
+    // only takes the point away, for the rest of this thrust, taken up again or not: the time the
+    // thrust costs runs on, so that nothing gets the next thrust sooner.
+    if (getItemInHand(sim) !== SPEAR_ITEM_ID) {
+      thrust.isSpent = true;
+    }
+    const isStriking = thrust.ticksSinceBegun <= ticks.goingOut && !thrust.isSpent;
     if (isStriking) {
       // Only what is in front of the stick man strikes: the shaft behind its hand does not.
       const spear = getSpearLine(sim);
@@ -71,6 +73,7 @@ export function getSpearUse(sim: Sim) {
     means: 'thrust' as const,
     perform: () => {
       thrust.ticksSinceBegun = 0;
+      thrust.isSpent = false;
       thrust.direction = getPlayerBody(sim).facing;
     },
   };

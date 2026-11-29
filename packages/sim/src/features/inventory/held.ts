@@ -16,20 +16,13 @@ import { inventorySlice } from './state';
  */
 
 /**
- * True while what the slots hold is put away: the stick man's hands are full of something else.
- */
-export function areItemsPutAway(sim: Sim): boolean {
-  return arePlayerHandsFull(sim);
-}
-
-/**
  * The def id of the item in the stick man's hand: the one in the selected slot, or null when no
- * slot is selected, the selected one is empty, or its items are put away. Every rule about using
- * the held item asks this, never the selected slot itself.
+ * slot is selected, the selected one is empty, or its hands are full and its items put away.
+ * Every rule about using the held item asks this, never the selected slot itself.
  */
 export function getItemInHand(sim: Sim): number | null {
   const { slots, selectedSlot } = sim.getStateOf(inventorySlice);
-  const isNothingInHand = selectedSlot === null || areItemsPutAway(sim);
+  const isNothingInHand = selectedSlot === null || arePlayerHandsFull(sim);
   return isNothingInHand ? null : (slots[selectedSlot - 1] ?? null);
 }
 

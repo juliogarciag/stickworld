@@ -95,7 +95,8 @@ export function getCraftingUse(sim: Sim) {
 
 // ---- Helpers ----
 
-/** The recipes the stick man knows that are made from the item it holds, as it learned them. */
+/** The recipes the stick man knows that are made from the item it has in its hand, as it learned
+ * them. */
 function getRecipesFromHeldItem(sim: Sim): RecipeDef[] {
   const held = getItemInHand(sim);
   return held === null ? [] : getKnownRecipes(sim).filter((known) => known.madeFrom === held);
