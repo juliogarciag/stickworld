@@ -35,15 +35,20 @@ describe('placing the airplane', () => {
       stallSpeed: FLIGHT.stallSpeed,
       isOnEdge: false,
     });
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: null, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getItemUse(sim)).toBeNull();
   });
 
   it("needs the airplane to be the selected item, and the stick man's feet on the floor", () => {
     const unselected = createSimHoldingAirplane();
-    unselected.step([SELECT_SLOT_1]);
+    // The paper in its other slot, and in its hand: the airplane is held, and not what is used.
+    giveItem(unselected, PAPER_ITEM_ID);
     unselected.step([USE_ITEM]);
     expect(getAirplane(unselected)).toBeUndefined();
+    expect(getItemSlots(unselected)[0]?.itemDefId).toBe(AIRPLANE_ITEM_ID);
 
     const jumping = createSimHoldingAirplane();
     jumping.step([{ type: 'player/jump' }]);
@@ -252,7 +257,10 @@ describe('losing the airplane', () => {
       sim.step();
     }
     expect(getAirplane(sim)).toBeUndefined();
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getStickMan(sim).feet).toEqual(airplaneYard.start);
   });
 
@@ -387,7 +395,6 @@ const FAR_SIDE = airplaneYard.floor[1]!.start.x;
  */
 const CLIMB_TICKS_THAT_CROSS = 28;
 
-const SELECT_SLOT_1: Command = { type: 'inventory/select', slot: 1 };
 const USE_ITEM: Command = { type: 'item/use' };
 const INTERACT: Command = { type: 'world/interact' };
 
@@ -400,7 +407,10 @@ function createSimHoldingAirplane(): Sim {
   for (const command of [INTERACT, INTERACT, USE_ITEM]) {
     sim.step([command]);
   }
-  expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
+  expect(getItemSlots(sim)).toEqual([
+    { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+    { slot: 2, itemDefId: null, isSelected: false },
+  ]);
   return sim;
 }
 

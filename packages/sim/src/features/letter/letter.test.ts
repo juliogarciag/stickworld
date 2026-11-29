@@ -46,11 +46,13 @@ describe('reading the letter', () => {
   it("teaches its recipe, gives nothing to the stick man who has the paper already, and puts that paper in the stick man's hand", () => {
     const sim = createSimInAirplaneYardWithPaper();
     expect(getCrafting(sim)).toMatchObject({ knownRecipes: [], canMake: null });
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: false }]);
     readLetter(sim);
     const taught = { defId: letterDefs[0]!.teachesRecipe, name: 'paper airplane' };
     expect(getCrafting(sim)).toMatchObject({ knownRecipes: [taught], canMake: taught });
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
   });
 
   it("gives the paper to the stick man who has none, in the stick man's hand: the letter is all a level needs to give", () => {
@@ -122,6 +124,7 @@ describe('a level that starts again', () => {
       expect(getAirplane(sim), way).toBeUndefined();
       expect(getItemSlots(sim), way).toEqual([
         { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+        { slot: 2, itemDefId: null, isSelected: false },
       ]);
       for (let tick = 0; tick < 5 * TICK_RATE; tick += 1) {
         sim.step();
@@ -154,7 +157,10 @@ describe('a level that starts again', () => {
     expect(getStickMan(sim).feet).toEqual(airplaneYard.start);
     expect(getLetters(sim)[0]).toBeUndefined();
     expect(getSpareItems(sim)[0]).toBeUndefined();
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
   });
 
   it('gives nothing to the stick man who has not read the letter: the stick man has not learned what to make', () => {
@@ -171,12 +177,14 @@ describe('a level that starts again', () => {
     withPaper.startLevel(withPaper.level);
     expect(getItemSlots(withPaper)).toEqual([
       { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
     ]);
 
     const withAirplane = createSimHoldingAirplane();
     withAirplane.startLevel(withAirplane.level);
     expect(getItemSlots(withAirplane)).toEqual([
       { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
     ]);
   });
 });
@@ -224,7 +232,10 @@ describe('a new sheet of paper', () => {
       sim.step([INTERACT]);
       expect(getSpareItems(sim)[0]).toBeUndefined();
       expect(getLetters(sim)[0]).toBeUndefined();
-      expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+      expect(getItemSlots(sim)).toEqual([
+        { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+        { slot: 2, itemDefId: null, isSelected: false },
+      ]);
       expect(getInteraction(sim)).toBeNull();
       sim.step([USE_ITEM]);
       expect(getItemSlots(sim)[0]?.itemDefId).toBe(AIRPLANE_ITEM_ID);
@@ -277,7 +288,7 @@ describe('a new sheet of paper', () => {
         ...snapshot,
         slices: {
           ...snapshot.slices,
-          inventory: { slots: [null], selectedSlot: 1 },
+          inventory: { slots: [null, null], selectedSlot: null },
           player: { ...(snapshot.slices.player as object), x: flagAt.x, y: flagAt.y },
         },
       },
@@ -408,23 +419,39 @@ describe('the letter about the spear', () => {
     expect(getLetters(sim)[0]).toMatchObject({ teaches: 'spear', isBeingRead: false });
     expect(letterDefs.find((def) => def.id === SPEAR_LETTER_ID)!.gives).toBe(PAPER_ITEM_ID);
     readSpearLetter(sim);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
   });
 
   it('gives no second sheet to the stick man that has the paper: that one is in its hand, and is for the spear now', () => {
     const sim = createSimKnowingAirplaneInYard(PAPER_ITEM_ID);
     readSpearLetter(sim);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getCrafting(sim).canMake?.name).toBe('spear');
     expect(getCrafting(sim).couldMakeInstead?.name).toBe('paper airplane');
   });
 
-  it('puts the paper in the hand of the stick man that holds a paper airplane in its only slot, in place of it', () => {
+  it('puts the paper in the empty slot, in its hand, of the stick man that holds a paper airplane: the airplane is kept, and both are held once the paper is rolled', () => {
     const sim = createSimKnowingAirplaneInYard(AIRPLANE_ITEM_ID);
     readSpearLetter(sim);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: PAPER_ITEM_ID, isSelected: true },
+    ]);
     sim.step([INTERACT]);
     expect(getItemUse(sim)).toBe('craft');
+    // The paper is for the spear, and for nothing else: it holds an airplane already.
+    expect(getCrafting(sim)).toMatchObject({ canMake: { name: 'spear' }, couldMakeInstead: null });
+    sim.step([USE_ITEM]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+    ]);
     // Nothing falls from the sky afterwards: the stick man has what the letter was for.
     for (let tick = 0; tick < 5 * TICK_RATE; tick += 1) {
       sim.step();
@@ -439,10 +466,13 @@ describe('the letter about the spear', () => {
     expect(hasAirplane(sim)).toBe(true);
     expect(getItemSlots(sim)[0]?.itemDefId).toBeNull();
     readSpearLetter(sim);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
   });
 
-  it('never leaves the stick man without a way on: the paper folded into an airplane instead, a new sheet falls, and picking it up takes the place of the airplane', () => {
+  it('never leaves the stick man without a way on: the paper folded into an airplane instead, a new sheet falls, and it is picked up into the empty slot, beside the airplane', () => {
     const sim = createSimKnowingAirplaneInYard(PAPER_ITEM_ID);
     readSpearLetter(sim);
     sim.step([INTERACT]);
@@ -454,25 +484,107 @@ describe('the letter about the spear', () => {
     }
     expect(getSpareItems(sim)[0]).toMatchObject({ itemDefId: PAPER_ITEM_ID, height: 0 });
     sim.step([INTERACT]);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: PAPER_ITEM_ID, isSelected: true },
+    ]);
     expect(getSpareItems(sim)[0]).toBeUndefined();
     sim.step([USE_ITEM]);
-    expect(getItemSlots(sim)[0]?.itemDefId).toBe(SPEAR_ITEM_ID);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+    ]);
   });
 
-  it('gives the spear back, in its hand, to the stick man that dies holding an airplane it folded of the paper instead', () => {
+  it('is not picked up by the stick man whose slots are both full, nor by one that holds a sheet already: K offers nothing, and the sheet stays where it lies', () => {
+    const full = createSimKnowingAirplaneInYard(AIRPLANE_ITEM_ID);
+    readSpearLetter(full);
+    full.step([INTERACT]);
+    full.step([USE_ITEM]);
+    full.step([{ type: 'inventory/select', slot: 1 }]);
+    // An airplane cannot be set down twice, so the spear is what the test takes away: the sheet
+    // falls for the stick man that has none.
+    const withoutSpear = full.takeSnapshot();
+    const inventory = withoutSpear.slices['inventory'] as { slots: (number | null)[] };
+    inventory.slots[1] = null;
+    const sim = new Sim({ features, snapshot: withoutSpear });
+    for (let tick = 0; tick < 10 * TICK_RATE && getInteraction(sim) !== 'pickUp'; tick += 1) {
+      sim.step();
+    }
+    expect(getInteraction(sim)).toBe('pickUp');
+
+    const holdingBoth = new Sim({ features, snapshot: sim.takeSnapshot() });
+    giveItem(holdingBoth, SPEAR_ITEM_ID);
+    expect(getInteraction(holdingBoth)).toBeNull();
+    holdingBoth.step([INTERACT]);
+    expect(getSpareItems(holdingBoth)).toHaveLength(1);
+    expect(getItemSlots(holdingBoth).map((itemSlot) => itemSlot.itemDefId)).toEqual([
+      AIRPLANE_ITEM_ID,
+      SPEAR_ITEM_ID,
+    ]);
+
+    const holdingPaper = new Sim({ features, snapshot: sim.takeSnapshot() });
+    holdingPaper.step([INTERACT]);
+    expect(getSpareItems(holdingPaper)).toHaveLength(0);
+    // A second sheet, as a level that starts again may leave one: it is not taken while the stick
+    // man holds the first.
+    const second = holdingPaper.takeSnapshot();
+    (second.slices['spareItems'] as { inLevel: unknown[] }).inLevel.push(
+      ...(sim.takeSnapshot().slices['spareItems'] as { inLevel: unknown[] }).inLevel,
+    );
+    const withSecondSheet = new Sim({ features, snapshot: second });
+    expect(getInteraction(withSecondSheet)).toBeNull();
+  });
+
+  it('teaches its recipe to the stick man whose slots are both full of something else, and leaves its sheet where the letter was: nothing held is replaced', () => {
+    // No two items the game has yet fill both slots and leave a letter's sheet wanted: a third
+    // thing to make will. Until then the test fills them by hand, with what is not this letter's.
+    const start = new Sim({ features, start: { seed: 1, level: airplaneYard.id } }).takeSnapshot();
+    (start.slices['inventory'] as { slots: (number | null)[]; selectedSlot: number }) = {
+      slots: [SPEAR_ITEM_ID, SPEAR_ITEM_ID],
+      selectedSlot: 1,
+    };
+    const sim = new Sim({ features, snapshot: start });
+    readLetter(sim);
+    expect(getCrafting(sim).knownRecipes.map((recipe) => recipe.name)).toEqual(['paper airplane']);
+    expect(getItemSlots(sim).map((itemSlot) => itemSlot.itemDefId)).toEqual([
+      SPEAR_ITEM_ID,
+      SPEAR_ITEM_ID,
+    ]);
+    expect(getSpareItems(sim)).toEqual([
+      {
+        position: LETTER_AT,
+        height: 0,
+        itemDefId: PAPER_ITEM_ID,
+        recipeDefId: PAPER_AIRPLANE_RECIPE_ID,
+      },
+    ]);
+    sim.step([INTERACT]);
+    expect(getLetters(sim)).toHaveLength(0);
+    expect(getInteraction(sim)).toBeNull();
+    // No second sheet falls while that one lies there.
+    for (let tick = 0; tick < 5 * TICK_RATE; tick += 1) {
+      sim.step();
+    }
+    expect(getSpareItems(sim)).toHaveLength(1);
+  });
+
+  it('gives the spear back, in its hand and beside the airplane, to the stick man that dies holding an airplane it folded of the paper instead', () => {
     const sim = createSimKnowingAirplaneInYard(PAPER_ITEM_ID);
     readSpearLetter(sim);
     sim.step([INTERACT]);
     sim.step([SWITCH_USE]);
     sim.step([USE_ITEM]);
     sim.startLevel(sim.level);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+    ]);
   });
 });
 
 describe('the yard with the airplane’s letter, for the stick man that knows the spear too', () => {
-  it('gives the airplane on a retry in place of a spear in its one slot: what a level gives back takes the place of what it held', () => {
+  it('gives the airplane on a retry beside the spear, and in its hand: what a level gives back takes the place of nothing', () => {
     const sim = createSimInAirplaneYardWithPaper();
     readLetter(sim);
     sim.step([INTERACT]);
@@ -480,7 +592,14 @@ describe('the yard with the airplane’s letter, for the stick man that knows th
     sim.step([USE_ITEM]);
     expect(getItemSlots(sim)[0]?.itemDefId).toBe(SPEAR_ITEM_ID);
     sim.startLevel(sim.level);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+    ]);
+    // And the airplane it still holds is in its hand on the next retry, whatever it chose since.
+    sim.step([{ type: 'inventory/select', slot: 1 }]);
+    sim.startLevel(sim.level);
+    expect(getItemSlots(sim).map((itemSlot) => itemSlot.isSelected)).toEqual([false, true]);
   });
 
   it('still folds the airplane with one press after its letter is read: the letter read last is what the paper is for', () => {
@@ -505,7 +624,10 @@ describe('the yard with the airplane’s letter, for the stick man that knows th
     replaceSelectedItem(sim, null);
     sim.step([{ type: 'inventory/select', slot: 1 }]);
     sim.startLevel(sim.level);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getItemUse(sim)).toBe('place');
   });
 });
@@ -602,7 +724,7 @@ function createSimInAirplaneYardWithPaper(): Sim {
 
 /**
  * A sim in the yard for the stick man that has read the airplane's letter before: it knows the
- * airplane and holds `itemDefId` in its slot, not selected.
+ * airplane and holds `itemDefId` in a slot, in its hand.
  */
 function createSimKnowingAirplaneInYard(itemDefId: number): Sim {
   const sim = new Sim({ features, start: { seed: 1, level: clubYard.id } });
@@ -633,7 +755,10 @@ function createSimHoldingAirplane(): Sim {
   for (const command of [INTERACT, USE_ITEM]) {
     sim.step([command]);
   }
-  expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
+  expect(getItemSlots(sim)).toEqual([
+    { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+    { slot: 2, itemDefId: null, isSelected: false },
+  ]);
   return sim;
 }
 

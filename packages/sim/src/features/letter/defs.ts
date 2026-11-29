@@ -17,10 +17,10 @@ export interface LetterDef extends Def {
   readonly teachesRecipe: number;
   /**
    * The def id of the item that reading it gives the stick man when the stick man has neither that
-   * item nor what the recipe makes of it: in its hand, in place of what it held when it has no
-   * slot free. The letter says that it does. It is also what is there again for the stick man who
-   * has read it: lying where the letter was when the level starts again, or fallen from the sky
-   * where the stick man stands (`index.ts` says when).
+   * item nor what the recipe makes of it: in its hand, in an empty slot, and lying where the letter
+   * was when no slot is empty. The letter says that it does. It is also what is there again for
+   * the stick man who has read it: lying where the letter was when the level starts again, or
+   * fallen from the sky where the stick man stands (`index.ts` says when).
    */
   readonly gives: number;
 }

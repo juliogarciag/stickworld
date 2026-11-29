@@ -11,7 +11,7 @@ import {
   getStickMan,
 } from '@stickworld/sim';
 import Phaser from 'phaser';
-import { buildItemSlotStrokes } from '../hud/itemSlots';
+import { buildItemSlotStrokes, measureItemSlotsRoom } from '../hud/itemSlots';
 import { buildPageEdgeStrokes } from '../hud/pageEdge';
 import { buildLetterSheetStrokes } from '../hud/panels';
 import { getPromptsFor, buildPromptStrokes } from '../hud/prompts';
@@ -19,6 +19,7 @@ import { getEndScreenProgress, isEndScreenShown, buildEndScreenStrokes } from '.
 import { keepUntilChanged } from '../hud/unchanged';
 import { ACTION_KEY_NAMES } from '../input/actionKeys';
 import { GAME_KEY_NAMES } from '../input/gameKeys';
+import { ITEM_SLOT_KEY_NAMES } from '../input/itemSlotKeys';
 import { FLIGHT_KEY_NAMES } from '../input/playerKeys';
 import type { GameLoop } from '../loop/GameLoop';
 import { getWorldSeenBy } from '../render/cameraView';
@@ -29,7 +30,8 @@ import { runEveryFrameAfterLevel } from './afterTheLevel';
 
 /**
  * What is shown over the sheet of paper and does not move with it: the item
- * slots, the letter the stick man reads, what the keys would do right now, the words
+ * slots with the key of the one that is not in the stick man's hand, the letter
+ * the stick man reads, what the keys would do right now, the words
  * that end the game with the key that plays it again, and the edge of a
  * sheet that is being turned away. It runs beside the level scene and is
  * drawn after it, above the paper's tooth, from the sim the level scene has
@@ -69,13 +71,15 @@ export class HudScene extends Phaser.Scene {
     camera.setZoom(getZoomAtRest(camera));
     const { sim } = this.loop;
     const seen = getWorldSeenBy(camera);
-    this.itemSlots.show(buildItemSlotStrokes(getItemSlots(sim), seen));
+    const itemSlots = getItemSlots(sim);
+    this.itemSlots.show(buildItemSlotStrokes(itemSlots, seen, ITEM_SLOT_KEY_NAMES));
+    const roomAtSide = measureItemSlotsRoom(itemSlots.length);
 
     const letter = getLetters(sim).find((candidate) => candidate.isBeingRead);
     const reading = letter ? { text: letter.text, teaches: letter.teaches } : null;
     this.heldUp.show(
-      this.getHeldUpStrokes(JSON.stringify([reading, seen]), () =>
-        reading === null ? [] : buildLetterSheetStrokes(reading, seen),
+      this.getHeldUpStrokes(JSON.stringify([reading, seen, roomAtSide]), () =>
+        reading === null ? [] : buildLetterSheetStrokes(reading, seen, roomAtSide),
       ),
     );
 

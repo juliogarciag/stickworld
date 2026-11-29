@@ -3,61 +3,102 @@ import type { Command } from '../../core/commands';
 import { Sim } from '../../core/sim';
 import { hashSnapshot } from '../../core/snapshot';
 import { getDef } from '../../content/defs';
-import { ITEM_SLOT_COUNT, PAPER_ITEM_ID } from './defs';
-import { giveItem } from './give';
+import { AIRPLANE_ITEM_ID, ITEM_SLOT_COUNT, PAPER_ITEM_ID, SPEAR_ITEM_ID } from './defs';
+import { canTakeItem, giveItem } from './give';
+import { getSelectedItem, replaceSelectedItem } from './held';
 import { features } from '..';
 import { getItemSlots } from './view';
 
 describe('inventory', () => {
-  it('starts with every slot empty and none selected', () => {
+  it('has two slots, and starts with both empty and none selected', () => {
     const sim = createSimOnLevel(1);
-    expect(getItemSlots(sim)).toEqual(
-      Array.from({ length: ITEM_SLOT_COUNT }, (_, index) => ({
-        slot: index + 1,
-        itemDefId: null,
-        isSelected: false,
-      })),
-    );
+    expect(ITEM_SLOT_COUNT).toBe(2);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
   });
 
-  it('holds the paper in slot 1 once it is given, and the paper is a def', () => {
+  it('holds the paper in slot 1 once it is given, in its hand, and the paper is a def', () => {
     const sim = createSimOnLevel(1);
     expect(giveItem(sim, PAPER_ITEM_ID)).toBe(true);
-    expect(getItemSlots(sim)[0]).toEqual({ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: false });
+    expect(getItemSlots(sim)[0]).toEqual({ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true });
     expect(getDef(PAPER_ITEM_ID)?.name).toBe('paper');
+  });
+
+  it('puts a second item in the empty slot and in its hand, and keeps the first', () => {
+    const sim = createSimOnLevel(1);
+    giveItem(sim, AIRPLANE_ITEM_ID);
+    expect(canTakeItem(sim, PAPER_ITEM_ID)).toBe(true);
+    expect(giveItem(sim, PAPER_ITEM_ID)).toBe(true);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: PAPER_ITEM_ID, isSelected: true },
+    ]);
+  });
+
+  it('takes no third item: with both slots full nothing is given and nothing held is replaced', () => {
+    const sim = createSimHoldingAirplaneAndSpear();
+    const before = hashSnapshot(sim.takeSnapshot());
+    expect(canTakeItem(sim, PAPER_ITEM_ID)).toBe(false);
+    expect(giveItem(sim, PAPER_ITEM_ID)).toBe(false);
+    expect(hashSnapshot(sim.takeSnapshot())).toBe(before);
   });
 
   it('does not give an item the stick man already holds a second time, nor something that is not an item', () => {
     const sim = createSimOnLevel(1);
     giveItem(sim, PAPER_ITEM_ID);
     const before = hashSnapshot(sim.takeSnapshot());
+    expect(canTakeItem(sim, PAPER_ITEM_ID)).toBe(false);
     expect(giveItem(sim, PAPER_ITEM_ID)).toBe(true);
+    expect(canTakeItem(sim, 0)).toBe(false);
     expect(giveItem(sim, 0)).toBe(false);
     expect(giveItem(sim, Number.NaN)).toBe(false);
     expect(hashSnapshot(sim.takeSnapshot())).toBe(before);
   });
 
-  it("selects slot 1 on 'inventory/select', and unselects it on the next one", () => {
-    const sim = createSimOnLevel(1);
-    giveItem(sim, PAPER_ITEM_ID);
-    sim.step([SELECT_SLOT_1]);
-    expect(getItemSlots(sim)[0]).toEqual({ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true });
-    sim.step();
-    expect(getItemSlots(sim)[0]?.isSelected).toBe(true);
-    sim.step([SELECT_SLOT_1]);
-    expect(getItemSlots(sim)[0]?.isSelected).toBe(false);
+  it('takes an item it holds already in its hand when that item is given again', () => {
+    const sim = createSimHoldingAirplaneAndSpear();
+    expect(getSelectedItem(sim)).toBe(SPEAR_ITEM_ID);
+    expect(giveItem(sim, AIRPLANE_ITEM_ID)).toBe(true);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: false },
+    ]);
   });
 
-  it('selects a slot that holds nothing: the key answers whether or not the stick man has an item yet', () => {
-    const sim = createSimOnLevel(1);
+  it("chooses between the two items on 'inventory/select', and the selected one stays selected when it is asked for again", () => {
+    const sim = createSimHoldingAirplaneAndSpear();
     sim.step([SELECT_SLOT_1]);
-    expect(getItemSlots(sim)[0]).toEqual({ slot: 1, itemDefId: null, isSelected: true });
+    expect(getSelectedItem(sim)).toBe(AIRPLANE_ITEM_ID);
+    sim.step();
+    expect(getSelectedItem(sim)).toBe(AIRPLANE_ITEM_ID);
+    sim.step([SELECT_SLOT_1]);
+    expect(getSelectedItem(sim)).toBe(AIRPLANE_ITEM_ID);
+    sim.step([SELECT_SLOT_2]);
+    expect(getSelectedItem(sim)).toBe(SPEAR_ITEM_ID);
+    expect(getItemSlots(sim).map((itemSlot) => itemSlot.isSelected)).toEqual([false, true]);
+  });
+
+  it('does not select a slot that holds nothing: there is no use for an empty hand', () => {
+    const emptyHanded = createSimOnLevel(1);
+    emptyHanded.step([SELECT_SLOT_1]);
+    emptyHanded.step([SELECT_SLOT_2]);
+    expect(getItemSlots(emptyHanded).some((itemSlot) => itemSlot.isSelected)).toBe(false);
+
+    const withPaper = createSimOnLevel(1);
+    giveItem(withPaper, PAPER_ITEM_ID);
+    withPaper.step([SELECT_SLOT_2]);
+    expect(getItemSlots(withPaper)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
   });
 
   it.each([0, -1, 1.5, ITEM_SLOT_COUNT + 1, Number.NaN, Infinity, '1', null, undefined, {}, [1]])(
     'ignores a select for slot %j',
     (slot) => {
-      const sim = createSimOnLevel(1);
+      const sim = createSimHoldingAirplaneAndSpear();
       const before = sim.takeSnapshot().slices;
       sim.step([{ type: 'inventory/select', slot } as unknown as Command]);
       expect(sim.takeSnapshot().slices).toEqual(before);
@@ -65,28 +106,75 @@ describe('inventory', () => {
   );
 
   it('keeps what the stick man holds and what is selected when a level restarts and when the next one starts', () => {
-    const sim = createSimOnLevel(1);
-    giveItem(sim, PAPER_ITEM_ID);
-    sim.step([SELECT_SLOT_1]);
+    const sim = createSimHoldingAirplaneAndSpear();
+    const held = getItemSlots(sim);
     sim.startLevel(sim.level);
-    expect(getItemSlots(sim)[0]).toEqual({ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true });
+    expect(getItemSlots(sim)).toEqual(held);
     sim.startLevel(2);
-    expect(getItemSlots(sim)[0]).toEqual({ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true });
+    expect(getItemSlots(sim)).toEqual(held);
   });
 
   it('is in the snapshot: a restored sim holds the same', () => {
-    const sim = createSimOnLevel(1);
-    giveItem(sim, PAPER_ITEM_ID);
+    const sim = createSimHoldingAirplaneAndSpear();
     sim.step([SELECT_SLOT_1]);
     const restored = new Sim({ features, snapshot: sim.takeSnapshot() });
     expect(getItemSlots(restored)).toEqual(getItemSlots(sim));
   });
 });
 
+describe('using up the item in its hand', () => {
+  it('turns it into another in the same slot, still in its hand', () => {
+    const sim = createSimOnLevel(1);
+    giveItem(sim, AIRPLANE_ITEM_ID);
+    giveItem(sim, PAPER_ITEM_ID);
+    expect(replaceSelectedItem(sim, SPEAR_ITEM_ID)).toBe(true);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+    ]);
+  });
+
+  it('leaves the other item in its hand when the slot is emptied, and no slot selected when it holds nothing more', () => {
+    const sim = createSimHoldingAirplaneAndSpear();
+    sim.step([SELECT_SLOT_1]);
+    expect(replaceSelectedItem(sim, null)).toBe(true);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+    ]);
+    expect(replaceSelectedItem(sim, null)).toBe(true);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
+  });
+
+  it('changes nothing with no item in its hand, for something that is not an item, or for an item the other slot holds', () => {
+    const emptyHanded = createSimOnLevel(1);
+    expect(replaceSelectedItem(emptyHanded, PAPER_ITEM_ID)).toBe(false);
+    expect(replaceSelectedItem(emptyHanded, null)).toBe(false);
+
+    const sim = createSimHoldingAirplaneAndSpear();
+    const before = hashSnapshot(sim.takeSnapshot());
+    expect(replaceSelectedItem(sim, 0)).toBe(false);
+    expect(replaceSelectedItem(sim, AIRPLANE_ITEM_ID)).toBe(false);
+    expect(hashSnapshot(sim.takeSnapshot())).toBe(before);
+  });
+});
+
 // ---- Helpers ----
 
 const SELECT_SLOT_1: Command = { type: 'inventory/select', slot: 1 };
+const SELECT_SLOT_2: Command = { type: 'inventory/select', slot: 2 };
 
 function createSimOnLevel(level: number): Sim {
   return new Sim({ features, start: { seed: 1, level } });
+}
+
+/** The airplane in slot 1 and the spear in slot 2, the spear in its hand. */
+function createSimHoldingAirplaneAndSpear(): Sim {
+  const sim = createSimOnLevel(1);
+  giveItem(sim, AIRPLANE_ITEM_ID);
+  giveItem(sim, SPEAR_ITEM_ID);
+  return sim;
 }

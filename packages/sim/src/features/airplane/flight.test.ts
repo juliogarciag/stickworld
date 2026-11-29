@@ -456,7 +456,10 @@ describe('falling while flying', () => {
     expect(getAirplane(sim)).toBeUndefined();
     // The stick man has read the letter, so it starts again with a new airplane in its hand and no
     // letter has to fall.
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     for (let tick = 0; tick < Math.round(LETTER.fallsAfter * TICK_RATE) + 2; tick += 1) {
       sim.step();
     }

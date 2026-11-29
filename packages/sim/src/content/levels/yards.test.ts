@@ -90,6 +90,7 @@ describe('the airplane yard', () => {
     expect(getAirplane(gliding)).toBeUndefined();
     expect(getItemSlots(gliding)).toEqual([
       { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
     ]);
   });
 });

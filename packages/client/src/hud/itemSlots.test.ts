@@ -1,7 +1,8 @@
-import { PAPER_ITEM_ID, SPEAR_ITEM_ID, type ItemSlot } from '@stickworld/sim';
+import { ITEM_SLOT_COUNT, PAPER_ITEM_ID, SPEAR_ITEM_ID, type ItemSlot } from '@stickworld/sim';
 import { describe, expect, it } from 'vitest';
+import { ITEM_SLOT_KEY_NAMES } from '../input/itemSlotKeys';
 import type { Stroke } from '../render/strokes';
-import { getItemSlotBox, buildItemSlotStrokes } from './itemSlots';
+import { buildItemSlotStrokes, getItemSlotBox, measureItemSlotsRoom } from './itemSlots';
 import { buildLetterSheetStrokes } from './panels';
 
 describe('buildItemSlotStrokes', () => {
@@ -10,7 +11,7 @@ describe('buildItemSlotStrokes', () => {
     expect(strokes).toHaveLength(1);
     expect(strokes[0]).toMatchObject({ isClosed: true });
     expect(strokes[0]?.points).toHaveLength(4);
-    const box = getItemSlotBox(1, CAMERA_SEES);
+    const box = getItemSlotBox(1, 1, CAMERA_SEES);
     expect(Math.max(...getPoints(strokes).map((point) => point.y))).toBe(box.y + box.height);
   });
 
@@ -22,7 +23,7 @@ describe('buildItemSlotStrokes', () => {
     );
     const paper = withPaper.slice(empty.length);
     expect(paper.length).toBeGreaterThan(0);
-    const box = getItemSlotBox(1, CAMERA_SEES);
+    const box = getItemSlotBox(1, 1, CAMERA_SEES);
     for (const point of getPoints(paper)) {
       expect(point.x).toBeGreaterThan(box.x);
       expect(point.x).toBeLessThan(box.x + box.width);
@@ -39,7 +40,7 @@ describe('buildItemSlotStrokes', () => {
     expect(spear.length).toBeGreaterThan(0);
     expect(spear).not.toEqual(getItemStrokes(987654));
     expect(spear).not.toEqual(getItemStrokes(PAPER_ITEM_ID));
-    const box = getItemSlotBox(1, CAMERA_SEES);
+    const box = getItemSlotBox(1, 1, CAMERA_SEES);
     for (const point of getPoints(spear)) {
       expect(point.x).toBeGreaterThan(box.x);
       expect(point.x).toBeLessThan(box.x + box.width);
@@ -59,41 +60,91 @@ describe('buildItemSlotStrokes', () => {
     const selected = buildItemSlotStrokes([{ ...EMPTY_SLOT, isSelected: true }], CAMERA_SEES);
     expect(selected).toHaveLength(unselected.length + 1);
     const outer = selected[selected.length - 1]!;
-    const box = getItemSlotBox(1, CAMERA_SEES);
+    const box = getItemSlotBox(1, 1, CAMERA_SEES);
     expect(outer.isClosed).toBe(true);
     expect(outer.thickness).toBeGreaterThan(unselected[0]!.thickness);
     expect(Math.min(...outer.points.map((point) => point.x))).toBeLessThan(box.x);
     expect(Math.max(...outer.points.map((point) => point.x))).toBeGreaterThan(box.x + box.width);
   });
 
-  it('keeps the slots in the top right corner of what the camera sees, wherever that is and however wide, side by side', () => {
+  it('keeps the slots in the top right corner of what the camera sees, wherever that is and however wide, side by side and in the order of their keys', () => {
     const moved = { ...CAMERA_SEES, x: 500, y: -300 };
-    const first = getItemSlotBox(1, moved);
-    const second = getItemSlotBox(2, moved);
+    const first = getItemSlotBox(1, 2, moved);
+    const second = getItemSlotBox(2, 2, moved);
     const measureFromRight = (
       box: { x: number; width: number },
       seen: typeof CAMERA_SEES,
     ): number => seen.x + seen.width - (box.x + box.width);
-    expect(measureFromRight(first, moved)).toBe(
-      measureFromRight(getItemSlotBox(1, CAMERA_SEES), CAMERA_SEES),
+    expect(measureFromRight(second, moved)).toBe(
+      measureFromRight(getItemSlotBox(2, 2, CAMERA_SEES), CAMERA_SEES),
     );
-    expect(first.y - moved.y).toBe(getItemSlotBox(1, CAMERA_SEES).y - CAMERA_SEES.y);
-    expect(measureFromRight(first, moved)).toBeGreaterThan(0);
-    expect(first.x).toBeGreaterThan(moved.x + moved.width * 0.9);
-    expect(first.y).toBeGreaterThan(moved.y);
-    // The next slot is to its left, clear of it.
-    expect(second.x + second.width).toBeLessThan(first.x);
-    expect(second.y).toBe(first.y);
+    expect(second.y - moved.y).toBe(getItemSlotBox(2, 2, CAMERA_SEES).y - CAMERA_SEES.y);
+    expect(measureFromRight(second, moved)).toBeGreaterThan(0);
+    expect(second.x).toBeGreaterThan(moved.x + moved.width * 0.9);
+    expect(second.y).toBeGreaterThan(moved.y);
+    // The first slot is to its left, clear of it: 1 then 2, as on the keyboard.
+    expect(first.x + first.width).toBeLessThan(second.x);
+    expect(first.y).toBe(second.y);
     // On a narrow view it is the same distance from the right side.
     const narrow = { ...CAMERA_SEES, width: 1200 };
-    expect(measureFromRight(getItemSlotBox(1, narrow), narrow)).toBe(
-      measureFromRight(first, moved),
+    expect(measureFromRight(getItemSlotBox(2, 2, narrow), narrow)).toBe(
+      measureFromRight(second, moved),
     );
+  });
+
+  it('shows a slot’s key in a box under it only while that key would do something: under the slot that holds an item and is not the selected one', () => {
+    const held: ItemSlot[] = [
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: false },
+    ];
+    const withoutKeys = buildItemSlotStrokes(held, CAMERA_SEES);
+    const withKeys = buildItemSlotStrokes(held, CAMERA_SEES, ['1', '2']);
+    const keyStrokes = withKeys.filter(
+      (stroke) => !withoutKeys.some((other) => JSON.stringify(other) === JSON.stringify(stroke)),
+    );
+    // A box, and the 2 in it: under the second slot, within its width.
+    expect(keyStrokes.length).toBeGreaterThan(1);
+    expect(keyStrokes[0]).toMatchObject({ isClosed: true });
+    const second = getItemSlotBox(2, 2, CAMERA_SEES);
+    for (const point of getPoints(keyStrokes)) {
+      expect(point.y).toBeGreaterThan(second.y + second.height);
+      expect(point.x).toBeGreaterThanOrEqual(second.x);
+      expect(point.x).toBeLessThanOrEqual(second.x + second.width);
+    }
+    // The other way round the key is under the first slot.
+    const swapped = held.map((itemSlot) => ({ ...itemSlot, isSelected: !itemSlot.isSelected }));
+    const first = getItemSlotBox(1, 2, CAMERA_SEES);
+    const underFirst = getPoints(buildItemSlotStrokes(swapped, CAMERA_SEES, ['1', '2'])).filter(
+      (point) => point.y > first.y + first.height + 12,
+    );
+    expect(underFirst.length).toBeGreaterThan(0);
+    expect(Math.max(...underFirst.map((point) => point.x))).toBeLessThanOrEqual(
+      first.x + first.width,
+    );
+  });
+
+  it('shows no key with one item held or none: there is nothing to choose between', () => {
+    for (const slots of [
+      [EMPTY_SLOT, { ...EMPTY_SLOT, slot: 2 }],
+      [
+        { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+        { ...EMPTY_SLOT, slot: 2 },
+      ],
+      [EMPTY_SLOT, { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: true }],
+    ]) {
+      expect(buildItemSlotStrokes(slots, CAMERA_SEES, ['1', '2'])).toEqual(
+        buildItemSlotStrokes(slots, CAMERA_SEES),
+      );
+    }
+  });
+
+  it('has a key for every slot the stick man has', () => {
+    expect(ITEM_SLOT_KEY_NAMES).toHaveLength(ITEM_SLOT_COUNT);
   });
 
   it('is small and clear of the letter the stick man holds up, on the narrowest view the HUD has', () => {
     const narrow = { ...CAMERA_SEES, width: 1200 };
-    const box = getItemSlotBox(1, narrow);
+    const box = getItemSlotBox(1, 1, narrow);
     expect(box.width).toBeLessThan(80);
     const sheet = buildLetterSheetStrokes(
       {
@@ -101,12 +152,20 @@ describe('buildItemSlotStrokes', () => {
         teaches: 'paper airplane',
       },
       narrow,
+      measureItemSlotsRoom(2),
     );
     const rightOfSheet = Math.max(
       ...sheet.flatMap((stroke) => stroke.points).map((point) => point.x),
     );
-    const selected = buildItemSlotStrokes([{ ...EMPTY_SLOT, isSelected: true }], narrow);
-    expect(Math.min(...getPoints(selected).map((point) => point.x))).toBeGreaterThan(rightOfSheet);
+    const slots = buildItemSlotStrokes(
+      [
+        { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+        { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: false },
+      ],
+      narrow,
+      ['1', '2'],
+    );
+    expect(Math.min(...getPoints(slots).map((point) => point.x))).toBeGreaterThan(rightOfSheet);
   });
 
   it('draws nothing when there are no slots', () => {

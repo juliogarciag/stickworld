@@ -10,7 +10,7 @@ import { AIRPLANE } from '../airplane/defs';
 import { getAirplane } from '../airplane/view';
 import { flagDef } from '../flag/defs';
 import { getFlag } from '../flag/view';
-import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID } from '../inventory/defs';
+import { AIRPLANE_ITEM_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID } from '../inventory/defs';
 import { giveItem } from '../inventory/give';
 import { getItemSlots } from '../inventory/view';
 import { getItemUse } from '../item/view';
@@ -167,13 +167,17 @@ describe('the stick man struck down', () => {
   it('does nothing with either action key, and selects no slot', () => {
     const sim = createSimOn(3);
     giveItem(sim, PAPER_ITEM_ID);
+    giveItem(sim, SPEAR_ITEM_ID);
     walkUntil(sim, () => getInteraction(sim) === 'read');
     strikePlayerWith(sim, makeBlowAcross(sim, { direction: 1 }));
     expect(getInteraction(sim)).toBeNull();
     expect(getItemUse(sim)).toBeNull();
     stepFor(sim, 5, [INTERACT, USE_ITEM, { type: 'inventory/select', slot: 1 }]);
     expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: false });
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: false }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+    ]);
   });
 
   it('puts away the letter it was reading', () => {

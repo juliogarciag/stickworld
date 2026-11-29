@@ -5,7 +5,7 @@ import { hasAirplane } from '../airplane';
 import { selectRecipe, teachRecipe } from '../crafting';
 import { getRecipeDef } from '../crafting/defs';
 import { AIRPLANE_ITEM_ID } from '../inventory/defs';
-import { giveItemInHand } from '../inventory/give';
+import { canTakeItem, giveItem } from '../inventory/give';
 import { isHoldingItem, selectItem } from '../inventory/held';
 import { isFlagReached } from '../flag';
 import { getPlayerBody, isPlayerStruck } from '../player/body';
@@ -26,10 +26,15 @@ import { lettersReadSlice, lettersSlice, spareItemsSlice } from './state';
  *   the part it starts in, and has nothing left of what that letter was for,
  *   what its recipe makes at once, in its hand.
  * - Where any other letter it has read was, the item that letter gave lies
- *   when the level starts again, and interacting next to it picks it up.
+ *   when the level starts again, unless the stick man still holds what that
+ *   letter's recipe makes; interacting next to it picks it up.
  * - And whenever the stick man has nothing of what the letter of the part it
  *   stands in was for, without dying, that item falls from the sky to where
  *   the stick man stands, to be picked up the same way.
+ *
+ * None of this takes the place of an item the stick man holds (ADR 0012): what
+ * is given goes into an empty slot, and with no slot empty it lies where the
+ * letter was instead, to be picked up once one is.
  *
  * An item picked up is for what its letter taught: that recipe is the chosen
  * one from then on. And the stick man that comes on to the part of a letter
@@ -53,23 +58,28 @@ export const letterFeature: Feature = {
       if (!lettersRead.includes(letter.def.id)) {
         continue;
       }
+      const made = getRecipeDef(letter.def.teachesRecipe)?.makes ?? letter.def.gives;
       if (letter.def.id !== startLetter?.def.id) {
-        // The stick man comes to where this one was later, with its hands full of what it needs
-        // first: what the letter gave waits there.
-        sim.getStateOf(spareItemsSlice).inLevel.push({
-          letterDefId: letter.def.id,
-          x: letter.position.x,
-          y: letter.position.y,
-          height: 0,
-        });
+        // The stick man comes to where this one was later. What it made of what the letter gave it
+        // may still hold, since a slot is kept; otherwise what the letter gave waits there.
+        if (!isHoldingItem(sim, made)) {
+          putSpareItemDown(sim, letter);
+        }
         continue;
       }
       // What the letter of this part of the level taught is what the paper is for here.
       selectRecipe(sim, letter.def.teachesRecipe);
-      if (!hasRecipeResult(sim, letter.def)) {
-        // The stick man has learned what it teaches and lost what the stick man made of it with the
-        // level: the stick man starts again with that in the stick man's hand.
-        giveItemInHand(sim, getRecipeDef(letter.def.teachesRecipe)?.makes ?? letter.def.gives);
+      // The stick man that has learned what it teaches and lost what it made of it with the level
+      // starts again with that, in an empty slot.
+      const hasWayOn = hasRecipeResult(sim, letter.def) || giveItem(sim, made);
+      if (!hasWayOn) {
+        // Every slot holds something else, and nothing held is replaced: the sheet lies there.
+        putSpareItemDown(sim, letter);
+      }
+      // What this part asks for first is in its hand, so a retry begins with no slot to choose.
+      const isMadeItemInHand = selectItem(sim, made);
+      if (!isMadeItemInHand) {
+        selectItem(sim, letter.def.gives);
       }
     }
   },
@@ -204,20 +214,25 @@ export function getLetterInteraction(sim: Sim) {
       }
       teachRecipe(sim, def.teachesRecipe);
       // What the letter is about is in the stick man's hand when the stick man looks up from it, so
-      // the key that uses it has a use at once. With no slot free it takes the place of what the
-      // stick man held: the letter is read once, and what it gives is the way on.
+      // the key that uses it has a use at once.
       if (hasRecipeResult(sim, def)) {
         selectItem(sim, def.gives);
         return;
       }
-      giveItemInHand(sim, def.gives);
+      const isTaken = giveItem(sim, def.gives);
+      if (!isTaken) {
+        // With no slot empty nothing it holds is replaced: what the letter gives lies where the
+        // letter was, to be picked up once a slot is empty. What it taught, the stick man knows.
+        putSpareItemDown(sim, withinReach);
+      }
     },
   };
 }
 
 /**
  * What interacting does next to an item given again that lies on the floor, for `features/world`:
- * the stick man picks it up, into the stick man's hand.
+ * the stick man picks it up, into the stick man's hand. Undefined while the stick man has no empty
+ * slot for it, or holds that item already: it is not taken, and stays where it lies.
  */
 export function getSpareItemInteraction(sim: Sim) {
   const spareItems = sim.getStateOf(spareItemsSlice);
@@ -225,13 +240,14 @@ export function getSpareItemInteraction(sim: Sim) {
     (item) => item.height <= 0 && isWithinReach(sim, item),
   );
   const def = withinReach && getLetterDef(withinReach.letterDefId);
-  if (!def) {
+  const canPickUp = def !== undefined && canTakeItem(sim, def.gives);
+  if (!canPickUp) {
     return undefined;
   }
   return {
     means: 'pickUp' as const,
     perform: () => {
-      giveItemInHand(sim, def.gives);
+      giveItem(sim, def.gives);
       // It is given again for what its letter taught, whatever was made of the last.
       selectRecipe(sim, def.teachesRecipe);
       spareItems.inLevel = spareItems.inLevel.filter((item) => item !== withinReach);
@@ -240,6 +256,16 @@ export function getSpareItemInteraction(sim: Sim) {
 }
 
 // ---- Helpers ----
+
+/** What `letter` gave lies on the floor where the letter was, to be picked up. */
+function putSpareItemDown(sim: Sim, letter: PlacedLetter): void {
+  sim.getStateOf(spareItemsSlice).inLevel.push({
+    letterDefId: letter.def.id,
+    x: letter.position.x,
+    y: letter.position.y,
+    height: 0,
+  });
+}
 
 /**
  * The stick man stops reading, and the letter it was reading is gone. Nothing changes when the

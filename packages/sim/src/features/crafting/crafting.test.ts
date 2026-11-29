@@ -18,7 +18,10 @@ describe('making a recipe', () => {
     expect(getItemUse(sim)).toBe('craft');
     expect(getCrafting(sim).canMake).toEqual(PAPER_AIRPLANE);
     sim.step([USE_ITEM]);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getCrafting(sim).canMake).toBeNull();
   });
 
@@ -33,8 +36,9 @@ describe('making a recipe', () => {
   it("needs the paper in the stick man's hand", () => {
     const unselected = createSimWithPaperSelected();
     teachRecipe(unselected, PAPER_AIRPLANE_RECIPE_ID);
-    unselected.step([SELECT_SLOT_1]);
-    expect(getItemUse(unselected)).toBeNull();
+    // The spear in its other slot, and in its hand: the paper is held, and not what is used.
+    giveItem(unselected, SPEAR_ITEM_ID);
+    expect(getItemUse(unselected)).toBe('thrust');
     expect(getCrafting(unselected)).toEqual({
       knownRecipes: [PAPER_AIRPLANE],
       canMake: null,
@@ -117,7 +121,8 @@ describe('two recipes made from the same item', () => {
     expect(getCrafting(one).canMake).toEqual(PAPER_AIRPLANE);
 
     const unselected = createSimKnowingBoth();
-    unselected.step([SELECT_SLOT_1]);
+    // An airplane in its other slot, and in its hand: the paper is held, and not what is used.
+    giveItem(unselected, AIRPLANE_ITEM_ID);
     expect(canSwitchItemUse(unselected)).toBe(false);
     unselected.step([SWITCH_USE]);
     unselected.step([SELECT_SLOT_1]);
@@ -136,6 +141,31 @@ describe('two recipes made from the same item', () => {
     const madeFirst = createSimKnowingBoth();
     madeFirst.step([USE_ITEM, SWITCH_USE]);
     expect(getItemSlots(madeFirst)[0]?.itemDefId).toBe(SPEAR_ITEM_ID);
+  });
+
+  it('makes nothing the stick man holds already: with the spear in its other slot the paper is for the airplane, whatever was chosen, and there is nothing to switch', () => {
+    const sim = createSimKnowingBoth();
+    expect(getCrafting(sim).canMake).toEqual(SPEAR);
+    giveItem(sim, SPEAR_ITEM_ID);
+    sim.step([SELECT_SLOT_1]);
+    expect(getCrafting(sim)).toMatchObject({ canMake: PAPER_AIRPLANE, couldMakeInstead: null });
+    expect(canSwitchItemUse(sim)).toBe(false);
+    sim.step([USE_ITEM]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: false },
+    ]);
+  });
+
+  it('has no use for the paper once the stick man holds everything it knows to make of it', () => {
+    const sim = createSimWithPaperSelected();
+    teachRecipe(sim, SPEAR_RECIPE_ID);
+    giveItem(sim, SPEAR_ITEM_ID);
+    sim.step([SELECT_SLOT_1]);
+    expect(getCrafting(sim).canMake).toBeNull();
+    expect(getItemUse(sim)).toBeNull();
+    sim.step([USE_ITEM]);
+    expect(getItemSlots(sim)[0]?.itemDefId).toBe(PAPER_ITEM_ID);
   });
 
   it('makes a recipe learned again the chosen one', () => {

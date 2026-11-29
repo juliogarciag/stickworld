@@ -5,7 +5,8 @@ import { inventorySlice } from './state';
 /**
  * What the stick man holds, for the features whose rules depend on it or change it: a
  * recipe turns the item in the selected slot into another, placing an
- * airplane empties the slot.
+ * airplane empties the slot. Using an item up like that (`replaceSelectedItem`) is the only way
+ * an item leaves a slot (ADR 0012).
  */
 
 /**
@@ -37,19 +38,27 @@ export function selectItem(sim: Sim, itemDefId: number): boolean {
 }
 
 /**
- * Puts the item `itemDefId` in the selected slot in place of what it holds, or empties the slot for
- * null, and says whether it did. With no slot selected, or for an id that is not an item's, nothing
- * changes.
+ * Uses up the item in the selected slot: the item `itemDefId` is there in its place (what a recipe
+ * made of it), or for null the slot is empty (the airplane set down), and it says whether it did.
+ * A slot left empty is not left selected: the other item the stick man holds is in its hand, or
+ * nothing when it holds none. With no slot selected, for an id that is not an item's, or for an
+ * item another slot holds already, nothing changes.
  */
 export function replaceSelectedItem(sim: Sim, itemDefId: number | null): boolean {
-  const { slots, selectedSlot } = sim.getStateOf(inventorySlice);
+  const inventory = sim.getStateOf(inventorySlice);
+  const { slots, selectedSlot } = inventory;
   const isValidItem = itemDefId === null || isItemDefId(itemDefId);
-  if (selectedSlot === null) {
-    return false;
-  }
-  if (!isValidItem) {
+  const isHeldElsewhere =
+    itemDefId !== null &&
+    slots.some((held, index) => held === itemDefId && index + 1 !== selectedSlot);
+  const canReplace = selectedSlot !== null && isValidItem && !isHeldElsewhere;
+  if (!canReplace) {
     return false;
   }
   slots[selectedSlot - 1] = itemDefId;
+  if (itemDefId === null) {
+    const otherHeld = slots.findIndex((held) => held !== null);
+    inventory.selectedSlot = otherHeld === -1 ? null : otherHeld + 1;
+  }
   return true;
 }

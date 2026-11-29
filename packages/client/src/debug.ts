@@ -264,8 +264,9 @@ export function exposeDebugApi(sources: {
       // World pixels to canvas pixels by the camera's zoom, canvas pixels to CSS pixels by the
       // game's.
       const cssPixelsPerWorldPixel = seen.zoom * sources.game.scale.zoom;
-      return getItemSlots(sources.loop.sim).map((itemSlot) => {
-        const box = getItemSlotBox(itemSlot.slot, seen);
+      const itemSlots = getItemSlots(sources.loop.sim);
+      return itemSlots.map((itemSlot) => {
+        const box = getItemSlotBox(itemSlot.slot, itemSlots.length, seen);
         return {
           ...itemSlot,
           onPage: {

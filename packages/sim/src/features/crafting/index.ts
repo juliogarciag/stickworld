@@ -1,6 +1,6 @@
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
-import { replaceSelectedItem, getSelectedItem } from '../inventory/held';
+import { getSelectedItem, isHoldingItem, replaceSelectedItem } from '../inventory/held';
 import { getRecipeDef, type RecipeDef } from './defs';
 import { chosenRecipeSlice, knownRecipesSlice } from './state';
 
@@ -11,7 +11,8 @@ import { chosenRecipeSlice, knownRecipesSlice } from './state';
  * knows no recipe for has no use here. When the item makes more than one recipe the
  * stick man knows (the paper: an airplane, a spear), one of them is the chosen
  * one, which the press makes, and switching the use of the item chooses the
- * next (ADR 0009).
+ * next (ADR 0009). A recipe for an item the stick man already holds in its
+ * other slot is not made (ADR 0012).
  */
 export const craftingFeature: Feature = {
   name: 'crafting',
@@ -94,8 +95,17 @@ export function getCraftingUse(sim: Sim) {
 
 // ---- Helpers ----
 
-/** The recipes the stick man knows that are made from the item it holds, as it learned them. */
+/**
+ * The recipes the stick man knows that are made from the item in its hand, as it learned them. One
+ * that makes an item the stick man holds in another slot is not among them: it makes nothing it
+ * already holds, so no two slots hold the same item (ADR 0012).
+ */
 function getRecipesFromHeldItem(sim: Sim): RecipeDef[] {
   const held = getSelectedItem(sim);
-  return held === null ? [] : getKnownRecipes(sim).filter((known) => known.madeFrom === held);
+  if (held === null) {
+    return [];
+  }
+  return getKnownRecipes(sim).filter(
+    (known) => known.madeFrom === held && !isHoldingItem(sim, known.makes),
+  );
 }

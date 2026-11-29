@@ -20,8 +20,12 @@ export const AIRPLANE_ITEM_ID = 201;
  */
 export const SPEAR_ITEM_ID = 202;
 
-/** How many item slots the stick man has. The player counts them from 1. */
-export const ITEM_SLOT_COUNT = 1;
+/**
+ * How many item slots the stick man has. The player counts them from 1. Two: what the stick man
+ * flies and what it fights with can both be held, and no slot ever holds what another does
+ * (ADR 0012).
+ */
+export const ITEM_SLOT_COUNT = 2;
 
 export const itemDefs: readonly Def[] = [
   { id: PAPER_ITEM_ID, name: 'paper' },

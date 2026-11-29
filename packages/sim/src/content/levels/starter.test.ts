@@ -73,7 +73,10 @@ describe('the Starter level', () => {
 
   it('is finished the intended way: walk, jump both gaps, read the letter, fold the paper and fly, read the second letter, roll the spear, tear the enemy and walk to the flag, which ends the game', () => {
     const sim = createSim();
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: null, isSelected: false }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getLetters(sim).map((letter) => letter.defId)).toEqual([
       AIRPLANE_LETTER_ID,
       SPEAR_LETTER_ID,
@@ -97,7 +100,10 @@ describe('the Starter level', () => {
     sim.step([INTERACT]);
     expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: true, teaches: 'paper airplane' });
     expect(getLetters(sim)[0]!.text).toMatch(/sheet of paper/);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getInteraction(sim)).toBe('putLetterAway');
     sim.step([INTERACT]);
     expect(getLetters(sim).map((letter) => letter.defId)).toEqual([SPEAR_LETTER_ID]);
@@ -126,7 +132,10 @@ describe('the Starter level', () => {
     sim.step([INTERACT]);
     expect(getLetters(sim)[0]).toMatchObject({ isBeingRead: true, teaches: 'spear' });
     expect(getLetters(sim)[0]!.text).toMatch(/sheet of paper/);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     sim.step([INTERACT]);
     expect(getLetters(sim)).toEqual([]);
     expect(getEnemies(sim)[0]!.action).toBe('waiting');
@@ -157,7 +166,10 @@ describe('the Starter level', () => {
     expect(sim.level).toBe(starter.id);
     expect(getStickMan(sim)).toMatchObject({ action: 'standing', feet: starter.start });
     expect(getGame(sim)).toEqual({ isOver: false, isPlayAgainOffered: false });
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: null, isSelected: false }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getCrafting(sim).knownRecipes).toEqual([]);
     expect(getLetters(sim).map((letter) => letter.defId)).toEqual([
       AIRPLANE_LETTER_ID,
@@ -422,7 +434,10 @@ describe('a death on the Starter level', () => {
     sim.step([WALK_RIGHT]);
     stepUntilLevelStartsAgain(sim);
     sim.step([STOP]);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: null, isSelected: false }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getLetters(sim).map((letter) => letter.defId)).toEqual([
       AIRPLANE_LETTER_ID,
       SPEAR_LETTER_ID,
@@ -442,51 +457,42 @@ describe('a death on the Starter level', () => {
     expectIntendedWayReachesFlag(sim);
   });
 
-  it('at the enemy, with both letters read, gives the airplane first and the paper for the spear where its letter was: no letter is read twice, and no switch is asked', () => {
+  it('at the enemy, with both letters read and the spear in its hand, keeps the spear and gives the airplane beside it, in its hand: no letter is read twice, nothing is picked up, and a retry is walk, jump, set down, board, thrust', () => {
     const sim = restore(getSnapshotWithSpear());
-    // It walks into the club without thrusting.
     sim.step([WALK_RIGHT]);
     stepUntil(sim, () => getStickMan(sim).action === 'struck');
     stepUntil(sim, () => getStickMan(sim).action !== 'struck');
     sim.step([STOP]);
     expect(getStickMan(sim).feet).toEqual(starter.start);
-    // One slot: the airplane it needs first takes the place of the spear it died with.
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true }]);
-    expect(getLetters(sim)).toEqual([]);
-    expect(getSpareItems(sim)).toEqual([
-      {
-        position: SPEAR_LETTER_AT,
-        height: 0,
-        itemDefId: PAPER_ITEM_ID,
-        recipeDefId: SPEAR_RECIPE_ID,
-      },
+    // Two slots: the spear it died with is kept, and the airplane it needs first is in its hand.
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
     ]);
+    expect(getLetters(sim)).toEqual([]);
+    // It holds what the spear's letter was for: no sheet waits where that letter was.
+    expect(getSpareItems(sim)).toEqual([]);
     expect(getEnemies(sim)).toMatchObject([{ position: { x: POST.x }, torn: null }]);
     // Nothing falls from the sky at the start, however long it stands there.
     for (let tick = 0; tick < 5 * TICK_RATE; tick += 1) {
       sim.step();
     }
-    expect(getSpareItems(sim)).toHaveLength(1);
+    expect(getSpareItems(sim)).toEqual([]);
 
     walkToLongGap(sim);
     playFlightAcross(sim);
-    // The sheet waits where the letter was; nothing else falls while it does.
-    expect(getSpareItems(sim)).toHaveLength(1);
-    expect(getInteraction(sim)).not.toBe('pickUp');
+    // The airplane set down, the spear is the item in its hand without a slot being chosen.
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
+    expect(getItemUse(sim)).toBe('thrust');
     walkTo(sim, SPEAR_LETTER_AT.x);
     for (let tick = 0; tick < 3 * TICK_RATE; tick += 1) {
       sim.step();
     }
-    expect(getSpareItems(sim)).toHaveLength(1);
-    expect(getInteraction(sim)).toBe('pickUp');
-    sim.step([INTERACT]);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
     expect(getSpareItems(sim)).toEqual([]);
-    // The paper picked up there is for the spear, though the level started with it for the
-    // airplane.
-    expect(getCrafting(sim).canMake!.defId).toBe(SPEAR_RECIPE_ID);
-    sim.step([USE_ITEM]);
-    expect(getItemSlots(sim)[0]!.itemDefId).toBe(SPEAR_ITEM_ID);
+    expect(getInteraction(sim)).toBeNull();
     expect(thrustAtEnemyAndWalkToFlag(sim)).toBe(false);
     expect(getGame(sim).isOver).toBe(true);
   });
@@ -512,11 +518,60 @@ describe('a death on the Starter level', () => {
     stepUntil(sim, () => getStickMan(sim).action === 'struck');
     stepUntil(sim, () => getStickMan(sim).action !== 'struck');
     sim.step([STOP]);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getCrafting(sim).canMake!.defId).toBe(PAPER_AIRPLANE_RECIPE_ID);
     expect(getSpareItems(sim)).toMatchObject([{ position: SPEAR_LETTER_AT, height: 0 }]);
     sim.step([USE_ITEM]);
     expectIntendedWayReachesFlag(sim);
+  });
+});
+
+describe('the two item slots, on the Starter level', () => {
+  it('keeps the airplane when the spear’s letter is read with it in a slot: the paper goes into the empty slot, is rolled there, and both are held', () => {
+    // No flight ends with the airplane in a slot, so the stick man is put there: what the owner
+    // did with the movement panel's speed.
+    const snapshot = getSnapshotBeforeLongGap();
+    const sim = restore({
+      ...snapshot,
+      slices: {
+        ...snapshot.slices,
+        player: { ...(snapshot.slices['player'] as object), x: SPEAR_LETTER_AT.x - 0.2 },
+      },
+    });
+    sim.step();
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
+    expect(getInteraction(sim)).toBe('read');
+    sim.step([INTERACT]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: PAPER_ITEM_ID, isSelected: true },
+    ]);
+    sim.step([INTERACT]);
+    expect(getCrafting(sim).canMake!.defId).toBe(SPEAR_RECIPE_ID);
+    expect(canSwitchItemUse(sim)).toBe(false);
+    sim.step([USE_ITEM]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+    ]);
+    // Each slot's key takes its item in the stick man's hand, and J is that item's use.
+    sim.step([{ type: 'inventory/select', slot: 1 }]);
+    expect(getItemUse(sim)).toBe('place');
+    sim.step([{ type: 'inventory/select', slot: 2 }]);
+    expect(getItemUse(sim)).toBe('thrust');
+    // Nothing falls from the sky and nothing lies about: it has everything.
+    for (let tick = 0; tick < 5 * TICK_RATE; tick += 1) {
+      sim.step();
+    }
+    expect(getSpareItems(sim)).toEqual([]);
+    expect(thrustAtEnemyAndWalkToFlag(sim)).toBe(false);
+    expect(getGame(sim).isOver).toBe(true);
   });
 });
 
@@ -551,7 +606,11 @@ describe('what a letter gave, on the Starter level', () => {
     sim.step([INTERACT]);
     expect(getCrafting(sim).canMake!.defId).toBe(SPEAR_RECIPE_ID);
     sim.step([USE_ITEM]);
-    expect(getItemSlots(sim)[0]!.itemDefId).toBe(SPEAR_ITEM_ID);
+    // The sheet went into the empty slot: the second airplane is still held.
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+      { slot: 2, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+    ]);
   });
 
   it('does not fall for the airplane on the far side, where the spear is what the paper is for: with the spear in its hand and the airplane it came in pushed off the sheet, the stick man is left alone', () => {
@@ -919,6 +978,7 @@ function expectLevelStartedAgainWithAirplaneInHand(sim: Sim, context: string): v
   expect(getAirplane(sim), context).toBeUndefined();
   expect(getItemSlots(sim), context).toEqual([
     { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
+    { slot: 2, itemDefId: null, isSelected: false },
   ]);
   expect(getFlag(sim)!.isReached).toBe(false);
   expect(getLetters(sim).map((letter) => letter.defId)).not.toContain(AIRPLANE_LETTER_ID);

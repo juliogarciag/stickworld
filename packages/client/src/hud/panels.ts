@@ -22,10 +22,17 @@ export interface LetterHeldUp {
 /**
  * The sheet of the letter the stick man reads, centred near the top of what the HUD camera sees, as
  * tall as what is on it needs: its text and, a little apart under it, a line that says what the
- * stick man has learned.
+ * stick man has learned. `roomAtSide` is how far in from a side of the view something else is
+ * drawn (the item slots, `measureItemSlotsRoom`): on a narrow view the sheet is narrower, and its
+ * text has more lines, so that it stays clear of that.
  */
-export function buildLetterSheetStrokes(letter: LetterHeldUp, seen: Rectangle): Stroke[] {
-  const width = Math.min(SHEET.width, seen.width - 2 * SHEET.topMargin);
+export function buildLetterSheetStrokes(
+  letter: LetterHeldUp,
+  seen: Rectangle,
+  roomAtSide = 0,
+): Stroke[] {
+  const marginAtSide = Math.max(SHEET.topMargin, roomAtSide + SHEET.clearOfSide);
+  const width = Math.min(SHEET.width, seen.width - 2 * marginAtSide);
   const textAt = {
     x: seen.x + (seen.width - width) / 2 + SHEET.padding,
     y: seen.y + SHEET.topMargin + SHEET.padding,
@@ -65,6 +72,8 @@ export function buildLetterSheetStrokes(letter: LetterHeldUp, seen: Rectangle): 
 const SHEET = {
   width: 900,
   topMargin: 64,
+  /** The least room between the sheet and what is drawn at a side of the view. */
+  clearOfSide: 16,
   padding: 44,
   letterHeight: 30,
   /** How far each corner of the sheet is off a true rectangle: it was cut by hand. */

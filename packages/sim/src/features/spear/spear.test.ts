@@ -26,9 +26,15 @@ import { getSpear } from './view';
 describe('the paper and the spear', () => {
   it('is a sheet of paper first: reading the letter puts it in the hand of the stick man, who can roll it and has nothing to thrust', () => {
     const sim = createSim({ level: clubYard.id });
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: null, isSelected: false }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: null, isSelected: false },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     readLetter(sim);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getCrafting(sim).canMake).toEqual({ defId: SPEAR_RECIPE_ID, name: 'spear' });
     // While the stick man reads, its hands are full.
     expect(getItemUse(sim)).toBeNull();
@@ -42,7 +48,10 @@ describe('the paper and the spear', () => {
     readLetter(sim);
     sim.step([INTERACT]);
     sim.step([USE]);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getCrafting(sim).canMake).toBeNull();
     expect(getItemUse(sim)).toBe('thrust');
     expect(getSpear(sim)).toMatchObject({ action: 'ready', progress: 0, direction: 1 });
@@ -99,25 +108,26 @@ describe('a thrust', () => {
   });
 
   it('is not had sooner by putting the spear out of its hand and taking it up again: the drawing back runs on, and the point strikes nothing meanwhile', () => {
-    const sim = createSimWithSpear();
+    const sim = createSimWithSpearAndAirplane();
+    const tickOfFirstPress = sim.tick;
     sim.step([USE]);
-    sim.step([SELECT_FIRST]);
+    sim.step([SELECT_SECOND]);
     expect(getSpear(sim)).toBeUndefined();
-    expect(getItemUse(sim)).toBeNull();
+    expect(getItemUse(sim)).not.toBe('thrust');
     sim.step([SELECT_FIRST, USE]);
     expect(getSpear(sim)!.action).toBe('thrusting');
     stepUntil(sim, () => getSpear(sim)!.action === 'recovering');
-    sim.step([SELECT_FIRST]);
+    sim.step([SELECT_SECOND]);
     sim.step([SELECT_FIRST, USE]);
     expect(getSpear(sim)!.action).toBe('recovering');
     stepUntil(sim, () => getSpear(sim)!.action === 'ready');
-    expect(sim.tick - TICK_OF_FIRST_PRESS).toBe(THRUST_TICKS + RECOVER_TICKS);
+    expect(sim.tick - tickOfFirstPress).toBe(THRUST_TICKS + RECOVER_TICKS);
   });
 
   it('strikes nothing while the spear is out of its hand', () => {
-    const sim = createSimWithSpear();
+    const sim = createSimWithSpearAndAirplane();
     standInFrontOfEnemy(sim, SPEAR_HITS_FROM - 0.1);
-    sim.step([USE, SELECT_FIRST]);
+    sim.step([USE, SELECT_SECOND]);
     stepFor(sim, THRUST_TICKS + RECOVER_TICKS);
     expect(getEnemies(sim)[0]!.torn).toBeNull();
   });
@@ -139,7 +149,6 @@ describe('a thrust', () => {
     giveItem(sim, AIRPLANE_ITEM_ID);
     sim.step([SELECT_FIRST]);
     sim.step([USE]);
-    // The slot the airplane left is still the selected one.
     giveItem(sim, SPEAR_ITEM_ID);
     expect(getItemUse(sim)).toBe('thrust');
     sim.step([INTERACT]);
@@ -162,7 +171,10 @@ describe('a thrust', () => {
       sim.step([USE]);
       stepUntil(sim, () => getSpear(sim)!.action === 'ready');
     }
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
   });
 
   it('continues from a snapshot taken in the middle of it exactly as the sim it was taken from', () => {
@@ -296,7 +308,10 @@ describe('dying with the spear', () => {
     stepUntil(sim, () => getStickMan(sim).action === 'struck');
     stepUntil(sim, () => getStickMan(sim).action !== 'struck');
     expect(getStickMan(sim).feet).toEqual(clubYard.start);
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getLetters(sim)[0]).toBeUndefined();
     expect(getItemUse(sim)).toBe('thrust');
     expect(getSpear(sim)!.action).toBe('ready');
@@ -324,7 +339,10 @@ describe('dying with the spear', () => {
     sim.step([WALK_RIGHT]);
     stepUntil(sim, () => getStickMan(sim).action === 'struck');
     stepUntil(sim, () => getStickMan(sim).action !== 'struck');
-    expect(getItemSlots(sim)).toEqual([{ slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true }]);
+    expect(getItemSlots(sim)).toEqual([
+      { slot: 1, itemDefId: PAPER_ITEM_ID, isSelected: true },
+      { slot: 2, itemDefId: null, isSelected: false },
+    ]);
     expect(getItemUse(sim)).toBe('craft');
   });
 });
@@ -337,6 +355,7 @@ const STOP: Command = { type: 'player/walk', direction: 0 };
 const USE: Command = { type: 'item/use' };
 const INTERACT: Command = { type: 'world/interact' };
 const SELECT_FIRST: Command = { type: 'inventory/select', slot: 1 };
+const SELECT_SECOND: Command = { type: 'inventory/select', slot: 2 };
 
 const LETTER_X = findLettersPlacedIn(clubYard)[0]!.position.x;
 const TICKS = Math.round(1 / createSim({ level: clubYard.id }).dt);
@@ -414,6 +433,21 @@ function createSimWithSpear(): SimHandle {
   // Walking is at walk speed at once, so the stick man stands still here.
   expect(getStickMan(sim).horizontalSpeed).toBe(0);
   expect(PLAYER.walkSpeed).toBeGreaterThan(clubEnemyDef.speed);
+  return sim;
+}
+
+/**
+ * As `createSimWithSpear`, with a paper airplane in its other slot: the spear is still the item in
+ * its hand, and the second slot's key puts it out of its hand.
+ */
+function createSimWithSpearAndAirplane(): SimHandle {
+  const sim = createSimWithSpear();
+  giveItem(sim as Sim, AIRPLANE_ITEM_ID);
+  giveItem(sim as Sim, SPEAR_ITEM_ID);
+  expect(getItemSlots(sim)).toEqual([
+    { slot: 1, itemDefId: SPEAR_ITEM_ID, isSelected: true },
+    { slot: 2, itemDefId: AIRPLANE_ITEM_ID, isSelected: false },
+  ]);
   return sim;
 }
 
