@@ -2,16 +2,16 @@ PASS  dev server up, started by this run
 PASS  airplane: recording of the letter read and put away  (airplane-letter-put-away.webm)
 PASS  dev server up, started by this run
 PASS  airplane: stills of the drawing at each step of its loop  (airplane-drawing-1-sheet.png, airplane-drawing-2-creased.png, airplane-drawing-3-corners-folded-in.png, airplane-drawing-4-edges-folded-in.png, airplane-drawing-5-turning-on-its-side.png, airplane-drawing-6-made.png)
-PASS  airplane: stills of the letter put away, each taken at its moment of the sim  (0.08 s, 0.20 s, 0.30 s, 0.42 s, 0.53 s, 0.68 s, 0.77 s, 1.00 s, 1.80 s)
+PASS  airplane: stills of the letter put away, each taken at its moment of the sim  (0.13 s, 0.40 s, 0.62 s, 0.85 s, 1.15 s, 1.30 s, 1.47 s, 1.70 s, 2.50 s)
 PASS  airplane: no page errors
 PASS  dev server up, started by this run
 PASS  spear: recording of the letter read and put away  (spear-letter-put-away.webm)
 PASS  dev server up, started by this run
 PASS  spear: stills of the drawing at each step of its loop  (spear-drawing-1-sheet.png, spear-drawing-2-rolled-loosely.png, spear-drawing-3-made.png)
-PASS  spear: stills of the letter put away, each taken at its moment of the sim  (0.08 s, 0.20 s, 0.30 s, 0.40 s, 0.53 s, 0.67 s, 0.78 s, 1.00 s, 1.80 s)
+PASS  spear: stills of the letter put away, each taken at its moment of the sim  (0.13 s, 0.40 s, 0.62 s, 0.85 s, 1.15 s, 1.30 s, 1.45 s, 1.70 s, 2.50 s)
 PASS  spear: no page errors
 PASS  dev server up, started by this run
-PASS  gives nothing: stills of the letter folded and rubbed out where it is, each taken at its moment of the sim  (0.10 s, 0.53 s, 0.67 s, 1.20 s)
+PASS  gives nothing: stills of the letter folded and rubbed out where it is, each taken at its moment of the sim  (0.20 s, 1.15 s, 1.30 s, 1.90 s)
 PASS  gives nothing: no page errors
 
 ALL 15 CHECKS PASSED
