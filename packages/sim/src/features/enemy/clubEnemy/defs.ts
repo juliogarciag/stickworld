@@ -35,7 +35,7 @@ export interface ClubEnemyDef extends EnemyDef {
 export type ClubEnemyAction = 'waiting' | 'approaching' | 'windingUp' | 'swinging' | 'recovering';
 
 /** The club a club enemy holds, and the arc it swings it through. */
-export interface ClubDef {
+interface ClubDef {
   /** How high above its underside its shoulder is, in metres. The shoulder is over its middle. */
   readonly shoulderHeight: number;
   /** From its shoulder to its hand, in metres. The arm does not hurt. */

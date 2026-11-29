@@ -96,7 +96,7 @@ export interface PaperPieces {
 }
 
 /** Where a piece of paper lies, in world pixels. */
-export interface PaperRectangle {
+interface PaperRectangle {
   readonly x: number;
   readonly y: number;
   readonly width: number;

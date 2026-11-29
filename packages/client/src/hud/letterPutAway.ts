@@ -45,7 +45,7 @@ export const PUT_AWAY = {
 } as const;
 
 /** A piece of paper and the lines on it. No paper where there is nothing to cover. */
-export interface PaperWithStrokes {
+interface PaperWithStrokes {
   readonly paper: Rectangle | null;
   readonly strokes: readonly Stroke[];
 }

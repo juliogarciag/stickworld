@@ -1,0 +1,7 @@
+# knip on this branch.
+$ pnpm knip
+
+> stickworld@0.0.0 knip <repo>
+> knip
+
+exit code: 0

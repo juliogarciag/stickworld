@@ -17,13 +17,15 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm test && pnpm typecheck && pnpm lint && pnpm format:check"
+    "knip": "knip",
+    "check": "pnpm test && pnpm typecheck && pnpm lint && pnpm format:check && pnpm knip"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "globals": "catalog:",
+    "knip": "catalog:",
     "prettier": "catalog:",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",

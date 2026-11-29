@@ -41,14 +41,6 @@ export function countHeldItems(sim: Sim, itemDefId: number): number {
 }
 
 /**
- * The number of the slot that holds the item `itemDefId`, counted from 1, or null when none does.
- */
-export function findSlotHolding(sim: Sim, itemDefId: number): number | null {
-  const index = sim.getStateOf(inventorySlice).slots.indexOf(itemDefId);
-  return index === -1 ? null : index + 1;
-}
-
-/**
  * Selects the slot that holds the item `itemDefId`, and says whether one does. Nothing changes when
  * none does.
  */

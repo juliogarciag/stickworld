@@ -1,0 +1,22 @@
+# knip on main as it was (commit bd18071), with this PR's knip.jsonc: what the PR had to resolve.
+$ pnpm knip
+Unused exports (5)
+SHEET                         packages/client/src/hud/panels.ts:117:14            
+TURNED_SHEET_SCENE            packages/client/src/scenes/TurnedSheetScene.ts:47:14
+stopGliding         function  packages/sim/src/features/airplane/flight.ts:75:17  
+findSlotHolding     function  packages/sim/src/features/inventory/held.ts:46:17   
+findLetterFor       function  packages/sim/src/features/letter/index.ts:184:17    
+Unused exported types (12)
+GameDebugApi      interface  packages/client/src/debug.ts:67:18                     
+CameraView        interface  packages/client/src/debug.ts:197:18                    
+MetresInView      interface  packages/client/src/debug.ts:206:18                    
+ShownItemSlot     interface  packages/client/src/debug.ts:217:18                    
+KeySizes          interface  packages/client/src/hud/keysAndWords.ts:13:18          
+PaperWithStrokes  interface  packages/client/src/hud/letterPutAway.ts:48:18         
+FinishedSheet     interface  packages/client/src/render/pageTurn.ts:15:18           
+TurningPage       interface  packages/client/src/render/pageTurn.ts:22:18           
+PaperRectangle    interface  packages/client/src/render/paper.ts:99:18              
+ClubDef           interface  packages/sim/src/features/enemy/clubEnemy/defs.ts:38:18
+EnemyAction       type       packages/sim/src/features/enemy/state.ts:7:13          
+SpareItemState    interface  packages/sim/src/features/letter/state.ts:60:18        
+exit code: 1
