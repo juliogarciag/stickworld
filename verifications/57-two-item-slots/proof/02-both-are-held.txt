@@ -3,7 +3,8 @@ PASS  the slots are side by side in the top right corner, slot 1 to the left of 
 PASS  the airplane folded from the first letter’s paper is in slot 1, in its hand  (["paper airplane",null])
 PASS  no slot key is shown with one item held: there is nothing to choose between
 PASS  K offers to read the spear’s letter
-PASS  reading the spear’s letter keeps the airplane: the paper goes into slot 2, in its hand  (["paper airplane","paper"])
+PASS  while the stick man reads the spear’s letter nothing is given yet: the letter is the paper  (["paper airplane",null])
+PASS  putting the spear’s letter away keeps the airplane: the paper goes into slot 2, in its hand  (["paper airplane","paper"])
 PASS  and teaches the spear  (["paper airplane","spear"])
 PASS  the next prompt is the roll, and there is nothing to switch: it holds an airplane already  (J: craft spear, L: false)
 PASS  rolled, the airplane and the spear are both held, the spear in its hand  (["paper airplane","spear"])
@@ -21,4 +22,4 @@ PASS  J sets the airplane down, its slot is empty, and the spear is in its hand 
 PASS  the key of the empty slot selects nothing
 PASS  no page errors
 
-ALL 22 CHECKS PASSED
+ALL 23 CHECKS PASSED

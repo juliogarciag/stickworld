@@ -29,6 +29,9 @@ try {
   await takeScreenshot(page, 'before-1-airplane-held.png');
 
   await standAt(page, (await findLetter(page, 'spear')) - 0.2);
+  // Read, then put away: the main this ran against gives the paper on the first press, and a
+  // main with "the letter is the paper" (#56) on the second.
+  await press(page, 'k');
   await press(page, 'k');
   report.afterReading = await readHeld(page);
   await takeScreenshot(page, 'before-2-spear-letter-read-airplane-gone.png');

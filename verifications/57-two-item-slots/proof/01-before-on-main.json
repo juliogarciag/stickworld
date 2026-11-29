@@ -1,6 +1,6 @@
 {
   "holdingAirplane": {
-    "tick": 68,
+    "tick": 88,
     "slots": [
       {
         "slot": 1,
@@ -32,7 +32,7 @@
     "airplaneInWorld": null
   },
   "afterReading": {
-    "tick": 114,
+    "tick": 169,
     "slots": [
       {
         "slot": 1,
@@ -46,17 +46,15 @@
         }
       }
     ],
-    "itemUse": null,
-    "canSwitchItemUse": false,
+    "itemUse": "craft",
+    "canSwitchItemUse": true,
     "wouldMake": "spear",
     "knownRecipes": [
       "paper airplane",
       "spear"
     ],
-    "interaction": "putLetterAway",
-    "letters": [
-      "spear"
-    ],
+    "interaction": null,
+    "letters": [],
     "spareItems": 0,
     "stickMan": {
       "action": "standing",

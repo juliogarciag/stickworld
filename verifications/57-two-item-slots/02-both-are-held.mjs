@@ -68,22 +68,29 @@ try {
   report.reading = reading;
   results.push(
     check(
-      'reading the spear’s letter keeps the airplane: the paper goes into slot 2, in its hand',
-      isSame(getItems(reading), ['paper airplane', 'paper']) && getSelected(reading) === 'paper',
+      'while the stick man reads the spear’s letter nothing is given yet: the letter is the paper',
+      isSame(getItems(reading), ['paper airplane', null]) && reading.interaction === 'putLetterAway',
       JSON.stringify(getItems(reading)),
+    ),
+  );
+
+  await press(page, 'k');
+  const putAway = await readHeld(page);
+  report.putAway = putAway;
+  results.push(
+    check(
+      'putting the spear’s letter away keeps the airplane: the paper goes into slot 2, in its hand',
+      isSame(getItems(putAway), ['paper airplane', 'paper']) && getSelected(putAway) === 'paper',
+      JSON.stringify(getItems(putAway)),
     ),
   );
   results.push(
     check(
       'and teaches the spear',
-      isSame(reading.knownRecipes, ['paper airplane', 'spear']),
-      JSON.stringify(reading.knownRecipes),
+      isSame(putAway.knownRecipes, ['paper airplane', 'spear']),
+      JSON.stringify(putAway.knownRecipes),
     ),
   );
-  await takeScreenshot(page, 'after-2-spear-letter-read-both-held.png');
-
-  await press(page, 'k');
-  const putAway = await readHeld(page);
   results.push(
     check(
       'the next prompt is the roll, and there is nothing to switch: it holds an airplane already',
@@ -91,6 +98,9 @@ try {
       `J: ${putAway.itemUse} ${putAway.wouldMake}, L: ${putAway.canSwitchItemUse}`,
     ),
   );
+  // The folded letter has flown to slot 2 and landed there as the paper.
+  await page.waitForTimeout(1200);
+  await takeScreenshot(page, 'after-2-spear-letter-read-both-held.png');
   await press(page, 'j');
   const both = await readHeld(page);
   report.both = both;

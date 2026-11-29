@@ -1,6 +1,6 @@
 {
   "atStart": {
-    "tick": 18,
+    "tick": 21,
     "slots": [
       {
         "slot": 1,
@@ -33,8 +33,8 @@
     "knownRecipes": [],
     "interaction": null,
     "letters": [
-      "paper airplane",
-      "spear"
+      400,
+      401
     ],
     "spareItems": 0,
     "stickMan": {
@@ -44,7 +44,7 @@
     "airplaneInWorld": null
   },
   "holdingAirplane": {
-    "tick": 70,
+    "tick": 83,
     "slots": [
       {
         "slot": 1,
@@ -79,7 +79,7 @@
     ],
     "interaction": null,
     "letters": [
-      "spear"
+      401
     ],
     "spareItems": 0,
     "stickMan": {
@@ -89,7 +89,52 @@
     "airplaneInWorld": null
   },
   "reading": {
-    "tick": 124,
+    "tick": 156,
+    "slots": [
+      {
+        "slot": 1,
+        "item": "paper airplane",
+        "isSelected": true,
+        "isKeyShown": false,
+        "onPage": {
+          "x": 1136,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      },
+      {
+        "slot": 2,
+        "item": null,
+        "isSelected": false,
+        "isKeyShown": false,
+        "onPage": {
+          "x": 1200,
+          "y": 32,
+          "width": 48,
+          "height": 48
+        }
+      }
+    ],
+    "itemUse": null,
+    "canSwitchItemUse": false,
+    "wouldMake": null,
+    "knownRecipes": [
+      "paper airplane"
+    ],
+    "interaction": "putLetterAway",
+    "letters": [
+      401
+    ],
+    "spareItems": 0,
+    "stickMan": {
+      "action": "standing",
+      "x": 43.8
+    },
+    "airplaneInWorld": null
+  },
+  "putAway": {
+    "tick": 176,
     "slots": [
       {
         "slot": 1,
@@ -116,17 +161,15 @@
         }
       }
     ],
-    "itemUse": null,
+    "itemUse": "craft",
     "canSwitchItemUse": false,
     "wouldMake": "spear",
     "knownRecipes": [
       "paper airplane",
       "spear"
     ],
-    "interaction": "putLetterAway",
-    "letters": [
-      "spear"
-    ],
+    "interaction": null,
+    "letters": [],
     "spareItems": 0,
     "stickMan": {
       "action": "standing",
@@ -135,7 +178,7 @@
     "airplaneInWorld": null
   },
   "both": {
-    "tick": 173,
+    "tick": 306,
     "slots": [
       {
         "slot": 1,
@@ -179,7 +222,7 @@
     "airplaneInWorld": null
   },
   "retry": {
-    "tick": 825,
+    "tick": 995,
     "slots": [
       {
         "slot": 1,
@@ -223,7 +266,7 @@
     "airplaneInWorld": null
   },
   "setDown": {
-    "tick": 868,
+    "tick": 1099,
     "slots": [
       {
         "slot": 1,
@@ -291,7 +334,12 @@
       "pass": true
     },
     {
-      "name": "reading the spear’s letter keeps the airplane: the paper goes into slot 2, in its hand",
+      "name": "while the stick man reads the spear’s letter nothing is given yet: the letter is the paper",
+      "pass": true,
+      "details": "[\"paper airplane\",null]"
+    },
+    {
+      "name": "putting the spear’s letter away keeps the airplane: the paper goes into slot 2, in its hand",
       "pass": true,
       "details": "[\"paper airplane\",\"paper\"]"
     },
