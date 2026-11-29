@@ -31,7 +31,7 @@ export {
 } from './features/player/defs';
 export { getFlag, type FlagView } from './features/flag/view';
 export type { InventoryCommand, InventorySelectCommand } from './features/inventory/commands';
-export { AIRPLANE_ITEM_ID, PAPER_ITEM_ID, SPEAR_ITEM_ID } from './features/inventory/defs';
+export { PAPER_ITEM_ID, SPEAR_ITEM_ID } from './features/inventory/defs';
 export {
   canSelectItemSlot,
   getHeldItem,

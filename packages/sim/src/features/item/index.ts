@@ -1,6 +1,5 @@
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
-import { getAirplaneItemUse } from '../airplane';
 import { getCraftingUse } from '../crafting';
 import { isReadingLetter } from '../letter';
 import { isFlagReached } from '../flag';
@@ -63,14 +62,13 @@ export function findItemUseSwitch(sim: Sim): (() => void) | undefined {
  * Every use an item has. Each asks what is in the stick man's hand (`getItemInHand`), so none
  * answers while its items are put away: with both hands on the airplane the command does nothing.
  * No item is answered for by two of these yet, so the order decides
- * nothing so far; the two things the paper is made into are one answer, crafting's.
+ * nothing so far; the two things the paper is made into are one answer, crafting's. The airplane
+ * has none: it is never an item (ADR 0013), and what is done with it is `'world/interact'`.
  */
-const ANSWERS = [getCraftingUse, getAirplaneItemUse, getSpearUse] as const;
+const ANSWERS = [getCraftingUse, getSpearUse] as const;
 
 export type ItemUse = NonNullable<ReturnType<(typeof ANSWERS)[number]>>;
 
-/**
- * What using the held item means: make the recipe the stick man knows for it, put the airplane on
- * the floor, or thrust the spear.
- */
+/** What using the held item means: make the recipe the stick man knows for it, or thrust the
+ * spear. */
 export type ItemUseMeaning = ItemUse['means'];

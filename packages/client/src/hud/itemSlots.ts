@@ -1,10 +1,4 @@
-import {
-  AIRPLANE_ITEM_ID,
-  PAPER_ITEM_ID,
-  SPEAR_ITEM_ID,
-  type HeldItemView,
-  type ItemSlot,
-} from '@stickworld/sim';
+import { PAPER_ITEM_ID, SPEAR_ITEM_ID, type HeldItemView, type ItemSlot } from '@stickworld/sim';
 import type { Stroke, StrokePoint } from '../render/strokes';
 import { PENCIL } from '../render/strokes/pencil';
 import { buildKeysAndWords } from './keysAndWords';
@@ -164,7 +158,10 @@ function buildSlotKeyStrokes(keyName: string, box: Rectangle): Stroke[] {
  */
 type UnitPath = readonly StrokePoint[];
 
-/** How each item looks in a slot, by its def id. */
+/**
+ * How each item looks in a slot, by its def id. The airplane has no drawing here: it is never in
+ * a slot.
+ */
 const ITEM_DRAWINGS: Readonly<Record<number, readonly UnitPath[]>> = {
   // A sheet of paper, a little askew, with its top right corner folded over.
   [PAPER_ITEM_ID]: [
@@ -180,20 +177,6 @@ const ITEM_DRAWINGS: Readonly<Record<number, readonly UnitPath[]>> = {
       { x: 0.6, y: 0.17 },
       { x: 0.61, y: 0.31 },
       { x: 0.74, y: 0.3 },
-    ],
-  ],
-  // The paper airplane from the side: a dart, with the fold along its middle.
-  [AIRPLANE_ITEM_ID]: [
-    [
-      { x: 0.84, y: 0.44 },
-      { x: 0.16, y: 0.26 },
-      { x: 0.26, y: 0.52 },
-      { x: 0.38, y: 0.74 },
-      { x: 0.84, y: 0.44 },
-    ],
-    [
-      { x: 0.84, y: 0.44 },
-      { x: 0.26, y: 0.52 },
     ],
   ],
   // The spear from corner to corner: a sheet rolled tight, wide at the lower end and coming to a

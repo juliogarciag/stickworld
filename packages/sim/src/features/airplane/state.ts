@@ -4,8 +4,7 @@ import type { SteerDirection } from './commands';
 export interface AirplaneState {
   /**
    * True while there is an airplane in the level: on the floor, over the stick man's head, flying,
-   * sliding or falling. False while it is an item in the stick man's slot, or lost, or not made
-   * yet.
+   * sliding or falling. False once it is lost, and while none is made yet.
    */
   isInWorld: boolean;
   /** The middle of its underside, in metres. Only read while it is in the world. */
@@ -42,7 +41,8 @@ export interface AirplaneState {
 
 /**
  * It starts each level out of the world: an airplane left on the floor is gone when the level
- * starts again.
+ * starts again. No slot holds one (ADR 0013), so this is all there is of the airplane, and a
+ * level that gives it back makes a new one (`putNewAirplaneOverHead`).
  */
 export const airplaneSlice = defineSlice<AirplaneState>(
   'airplane',

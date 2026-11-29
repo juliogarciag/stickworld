@@ -5,7 +5,7 @@ import { hashSnapshot } from '../../core/snapshot';
 import { getDef } from '../../content/defs';
 import { AIRPLANE_ITEM_ID, ITEM_SLOT_COUNT, PAPER_ITEM_ID, SPEAR_ITEM_ID } from './defs';
 import { canTakeItem, giveItem } from './give';
-import { getSelectedItem, replaceSelectedItem } from './held';
+import { getItemInHand, replaceSelectedItem } from './held';
 import { features } from '..';
 import { strikePlayerWith } from '../player/body';
 import { canSelectItemSlot, getItemSlots } from './view';
@@ -60,7 +60,7 @@ describe('inventory', () => {
 
   it('takes an item it holds already in its hand when that item is given again', () => {
     const sim = createSimHoldingAirplaneAndSpear();
-    expect(getSelectedItem(sim)).toBe(SPEAR_ITEM_ID);
+    expect(getItemInHand(sim)).toBe(SPEAR_ITEM_ID);
     expect(giveItem(sim, AIRPLANE_ITEM_ID)).toBe(true);
     expect(getItemSlots(sim)).toEqual([
       { slot: 1, itemDefId: AIRPLANE_ITEM_ID, isSelected: true },
@@ -71,13 +71,13 @@ describe('inventory', () => {
   it("chooses between the two items on 'inventory/select', and the selected one stays selected when it is asked for again", () => {
     const sim = createSimHoldingAirplaneAndSpear();
     sim.step([SELECT_SLOT_1]);
-    expect(getSelectedItem(sim)).toBe(AIRPLANE_ITEM_ID);
+    expect(getItemInHand(sim)).toBe(AIRPLANE_ITEM_ID);
     sim.step();
-    expect(getSelectedItem(sim)).toBe(AIRPLANE_ITEM_ID);
+    expect(getItemInHand(sim)).toBe(AIRPLANE_ITEM_ID);
     sim.step([SELECT_SLOT_1]);
-    expect(getSelectedItem(sim)).toBe(AIRPLANE_ITEM_ID);
+    expect(getItemInHand(sim)).toBe(AIRPLANE_ITEM_ID);
     sim.step([SELECT_SLOT_2]);
-    expect(getSelectedItem(sim)).toBe(SPEAR_ITEM_ID);
+    expect(getItemInHand(sim)).toBe(SPEAR_ITEM_ID);
     expect(getItemSlots(sim).map((itemSlot) => itemSlot.isSelected)).toEqual([false, true]);
   });
 
@@ -120,7 +120,7 @@ describe('inventory', () => {
     });
     expect([1, 2].map((slot) => canSelectItemSlot(sim, slot))).toEqual([false, false]);
     sim.step([SELECT_SLOT_2]);
-    expect(getSelectedItem(sim)).toBe(AIRPLANE_ITEM_ID);
+    expect(getItemInHand(sim)).toBe(AIRPLANE_ITEM_ID);
   });
 
   it.each([0, -1, 1.5, ITEM_SLOT_COUNT + 1, Number.NaN, Infinity, '1', null, undefined, {}, [1]])(

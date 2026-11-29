@@ -1,11 +1,9 @@
 import type { Level, Point } from '../../content/levels/types';
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
-import { hasAirplane } from '../airplane';
-import { selectRecipe, teachRecipe } from '../crafting';
+import { giveRecipeResult, hasRecipeResult, selectRecipe, teachRecipe } from '../crafting';
 import { getRecipeDef } from '../crafting/defs';
-import { AIRPLANE_ITEM_ID } from '../inventory/defs';
-import { canTakeItem, giveItem } from '../inventory/give';
+import { giveItem } from '../inventory/give';
 import { isHoldingItem, selectItem } from '../inventory/held';
 import { isFlagReached } from '../flag';
 import { getPlayerBody, isPlayerStruck } from '../player/body';
@@ -24,17 +22,18 @@ import { lettersReadSlice, lettersSlice, spareItemsSlice } from './state';
  *   before the first letter are the first letter's.
  * - A level that starts again gives the stick man who has read the letter of
  *   the part it starts in, and has nothing left of what that letter was for,
- *   what its recipe makes at once, in its hand.
+ *   what its recipe makes at once: the spear in its hand, the airplane over
+ *   its head, which is where a new one is made (ADR 0013).
  * - Where any other letter it has read was, the item that letter gave lies
- *   when the level starts again, unless the stick man still holds what that
+ *   when the level starts again, unless the stick man still has what that
  *   letter's recipe makes; interacting next to it picks it up.
  * - And whenever the stick man has nothing of what the letter of the part it
  *   stands in was for, without dying, that item falls from the sky to where
  *   the stick man stands, to be picked up the same way.
  *
  * None of this takes the place of an item the stick man holds (ADR 0012): what
- * is given goes into an empty slot, and with no slot empty it lies where the
- * letter was instead, to be picked up once one is.
+ * is given goes into an empty slot. There always is one: two slots, and only the
+ * paper and the spear to go in them, neither twice (ADR 0013).
  *
  * An item picked up is for what its letter taught: that recipe is the chosen
  * one from then on. And the stick man that comes on to the part of a letter
@@ -58,11 +57,11 @@ export const letterFeature: Feature = {
       if (!lettersRead.includes(letter.def.id)) {
         continue;
       }
-      const made = getRecipeDef(letter.def.teachesRecipe)?.makes ?? letter.def.gives;
+      const recipe = getRecipeDef(letter.def.teachesRecipe);
       if (letter.def.id !== startLetter?.def.id) {
         // The stick man comes to where this one was later. What it made of what the letter gave it
         // may still hold, since a slot is kept; otherwise what the letter gave waits there.
-        if (!isHoldingItem(sim, made)) {
+        if (!hasMade(sim, letter.def)) {
           putSpareItemDown(sim, letter);
         }
         continue;
@@ -70,17 +69,14 @@ export const letterFeature: Feature = {
       // What the letter of this part of the level taught is what the paper is for here.
       selectRecipe(sim, letter.def.teachesRecipe);
       // The stick man that has learned what it teaches and lost what it made of it with the level
-      // starts again with that, in an empty slot.
-      if (!hasRecipeResult(sim, letter.def)) {
-        const isGiven = giveItem(sim, made);
-        if (!isGiven) {
-          // Every slot holds something else, and nothing held is replaced: the sheet lies there.
-          putSpareItemDown(sim, letter);
-        }
+      // starts again with that: an item in an empty slot, the airplane over its head.
+      const isMadeGivenBack = recipe !== undefined && !hasItemOrMade(sim, letter.def);
+      if (isMadeGivenBack) {
+        giveRecipeResult(sim, recipe);
       }
       // What this part asks for first is in its hand, so a retry begins with no slot to choose:
-      // what the recipe makes when the stick man holds it, and otherwise the paper.
-      const isMadeItemInHand = selectItem(sim, made);
+      // what the recipe makes when that is an item the stick man holds, and otherwise the paper.
+      const isMadeItemInHand = recipe !== undefined && selectItem(sim, recipe.makes);
       if (!isMadeItemInHand) {
         selectItem(sim, letter.def.gives);
       }
@@ -122,7 +118,7 @@ export const letterFeature: Feature = {
       sim.getStateOf(lettersReadSlice).includes(here.id) &&
       !letters.inLevel.includes(here.id) &&
       !spareItems.inLevel.some((item) => item.letterDefId === here.id) &&
-      !hasRecipeResult(sim, here) &&
+      !hasItemOrMade(sim, here) &&
       !isFlagReached(sim);
     if (!isItemNeeded) {
       spareItems.ticksUntilFall = null;
@@ -218,25 +214,23 @@ export function getLetterInteraction(sim: Sim) {
       teachRecipe(sim, def.teachesRecipe);
       // What the letter is about is in the stick man's hand when the stick man looks up from it, so
       // the key that uses it has a use at once.
-      if (hasRecipeResult(sim, def)) {
+      // The stick man that has what the letter is for already is given no second one. Otherwise
+      // the item goes into an empty slot, and there is one: the stick man does not hold it, and
+      // only one other item goes in a slot (ADR 0013).
+      if (hasItemOrMade(sim, def)) {
         selectItem(sim, def.gives);
         return;
       }
-      const isTaken = giveItem(sim, def.gives);
-      if (!isTaken) {
-        // With no slot empty nothing it holds is replaced: what the letter gives lies where the
-        // letter was, to be picked up once a slot is empty. What it taught, the stick man knows.
-        putSpareItemDown(sim, withinReach);
-      }
+      giveItem(sim, def.gives);
     },
   };
 }
 
 /**
  * What interacting does next to an item given again that lies on the floor, for `features/world`:
- * the stick man picks it up, into the stick man's hand. Undefined while the stick man has no empty
- * slot for it, holds that item already, or holds what its letter's recipe makes of it: it is not
- * taken, and stays where it lies.
+ * the stick man picks it up, into the stick man's hand. Undefined while the stick man holds that
+ * item already, or has what its letter's recipe makes of it: it is not taken, and stays where it
+ * lies. Otherwise there is an empty slot for it (ADR 0013).
  */
 export function getSpareItemInteraction(sim: Sim) {
   const spareItems = sim.getStateOf(spareItemsSlice);
@@ -244,10 +238,9 @@ export function getSpareItemInteraction(sim: Sim) {
     (item) => item.height <= 0 && isWithinReach(sim, item),
   );
   const def = withinReach && getLetterDef(withinReach.letterDefId);
-  const made = def && getRecipeDef(def.teachesRecipe)?.makes;
-  // A sheet is for what its letter taught, and the stick man makes nothing it already holds.
-  const isAlreadyMade = made !== undefined && isHoldingItem(sim, made);
-  const canPickUp = def !== undefined && canTakeItem(sim, def.gives) && !isAlreadyMade;
+  // A sheet is for what its letter taught, and the stick man makes nothing it already has; nor
+  // does a slot hold what another does.
+  const canPickUp = def !== undefined && !hasItemOrMade(sim, def);
   if (!canPickUp) {
     return undefined;
   }
@@ -297,16 +290,18 @@ function isWithinReach(sim: Sim, position: { readonly x: number }): boolean {
 }
 
 /**
- * True while the stick man still has the item the letter gives, or what its recipe makes of that
- * item. The only thing a recipe makes that leaves the stick man's slots for the world is the
- * airplane, so that is the one asked about here, for the letter whose recipe makes it.
+ * True while the stick man has what the recipe of the letter `def` makes: the spear in a slot, the
+ * airplane in the world.
  */
-function hasRecipeResult(sim: Sim, def: LetterDef): boolean {
-  const made = getRecipeDef(def.teachesRecipe)?.makes;
-  const isMadeInWorld = made === AIRPLANE_ITEM_ID && hasAirplane(sim);
-  return (
-    isHoldingItem(sim, def.gives) ||
-    (made !== undefined && isHoldingItem(sim, made)) ||
-    isMadeInWorld
-  );
+function hasMade(sim: Sim, def: LetterDef): boolean {
+  const recipe = getRecipeDef(def.teachesRecipe);
+  return recipe !== undefined && hasRecipeResult(sim, recipe);
+}
+
+/**
+ * True while the stick man still has the item the letter `def` gives, or what its recipe makes of
+ * that item: it is not without what that letter was for.
+ */
+function hasItemOrMade(sim: Sim, def: LetterDef): boolean {
+  return isHoldingItem(sim, def.gives) || hasMade(sim, def);
 }

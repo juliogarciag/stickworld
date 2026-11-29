@@ -2,8 +2,6 @@ import type { FloorSegment } from '../../content/levels/types';
 import { STICK_MAN_HEIGHT } from '../../content/tuning';
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
-import { AIRPLANE_ITEM_ID } from '../inventory/defs';
-import { getItemInHand, isHoldingItem, replaceSelectedItem } from '../inventory/held';
 import { startCarrying, stopCarrying, getPlayerBody, isPlayerStruck } from '../player/body';
 import { getFloorHeightAt, getLowestFloorHeight } from '../player/floor';
 import type { SteerDirection } from './commands';
@@ -12,9 +10,11 @@ import { boardAndLaunch, moveOneTick } from './flight';
 import { airplaneSlice, hasBoardedSlice, type AirplaneState } from './state';
 
 /**
- * The paper airplane in the world. Using the airplane item puts it on the
- * floor in front of the stick man; interacting next to it lifts it over the stick man's head, and
- * interacting again puts it down in front of the stick man. It rests wherever its
+ * The paper airplane, which is only ever a thing in the world: no slot holds it (ADR 0013). It
+ * is made over the stick man's head, carried (`putNewAirplaneOverHead`: the paper folded, or a
+ * level that gives it back); interacting puts it down in front of the stick man, and
+ * interacting next to it lifts it over the stick man's head again. There is one at a time. It
+ * rests wherever its
  * middle has floor under it, so near the end of a line it sits on the edge
  * with its nose out. Put down too far past the edge, or still over the stick man's head
  * when the stick man drops off one, it falls and is lost. Where it sits on an edge with
@@ -58,11 +58,32 @@ export const airplaneFeature: Feature = {
 };
 
 /**
- * True while the stick man has an airplane, as an item in a slot or in the world. False once it is
- * lost, and before the stick man has made one.
+ * True while there is an airplane in the world: over the stick man's head, on the floor, flying,
+ * sliding or falling. False once it is lost, and before the stick man has made one.
  */
 export function hasAirplane(sim: Sim): boolean {
-  return isHoldingItem(sim, AIRPLANE_ITEM_ID) || sim.getStateOf(airplaneSlice).isInWorld;
+  return sim.getStateOf(airplaneSlice).isInWorld;
+}
+
+/**
+ * A new airplane is over the stick man's head, in both its hands, as one it has lifted is: what
+ * folding the paper does, and what a level that gives the airplane back does. Nothing changes
+ * while there is an airplane in the world already: there is one at a time.
+ */
+export function putNewAirplaneOverHead(sim: Sim): void {
+  if (hasAirplane(sim)) {
+    return;
+  }
+  // Which way the player last asked to steer is the player's, not the airplane's: it is kept.
+  const { steering } = sim.getStateOf(airplaneSlice);
+  sim.setStateOf(airplaneSlice, {
+    ...airplaneSlice.getInitialFor(sim.levelDef),
+    steering,
+    isInWorld: true,
+    isCarried: true,
+  });
+  startCarrying(sim);
+  carryOverhead(sim);
 }
 
 /**
@@ -86,8 +107,8 @@ export function isSittingOnEdge(sim: Sim): boolean {
 }
 
 /**
- * True while the stick man has an airplane that it has still to take to an edge: it is in the stick
- * man's slot, on the floor away from an edge or over the stick man's head, the level has an edge to
+ * True while the stick man has an airplane that it has still to take to an edge: it is on the
+ * floor away from an edge or over the stick man's head, the level has an edge to
  * fly from, and the stick man has not boarded one since the level started. It is true again when
  * the level starts again, a death included.
  */
@@ -110,27 +131,6 @@ export function hasYetToReachEdge(sim: Sim): boolean {
  */
 export function isReadyToBoard(sim: Sim): boolean {
   return !sim.getStateOf(hasBoardedSlice) && isSittingOnEdge(sim);
-}
-
-/**
- * What using the held item does when it is the airplane, for `features/item`: it is put on the
- * floor in front of the stick man.
- */
-export function getAirplaneItemUse(sim: Sim) {
-  const canPlace =
-    getItemInHand(sim) === AIRPLANE_ITEM_ID &&
-    getPlayerBody(sim).isOnFloor &&
-    !sim.getStateOf(airplaneSlice).isInWorld;
-  if (!canPlace) {
-    return undefined;
-  }
-  return {
-    means: 'place' as const,
-    perform: () => {
-      replaceSelectedItem(sim, null);
-      putDownInFront(sim);
-    },
-  };
 }
 
 /**
@@ -172,8 +172,8 @@ function isSteerDirection(value: unknown): value is SteerDirection {
 }
 
 /**
- * The airplane leaves the stick man's hands or the stick man's slot for the floor in front of the
- * stick man, or for the air past the end of it.
+ * The airplane leaves the stick man's hands for the floor in front of the stick man, or for the
+ * air past the end of it.
  */
 function putDownInFront(sim: Sim): void {
   const airplane = sim.getStateOf(airplaneSlice);

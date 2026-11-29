@@ -144,7 +144,6 @@ function getCraftWords(recipe: RecipeView | null): string {
  */
 const ITEM_USE_WORDS: Readonly<Record<ItemUseMeaning, (wouldMake: RecipeView | null) => string>> = {
   craft: getCraftWords,
-  place: () => 'set the airplane down',
   thrust: () => 'thrust the spear',
 };
 

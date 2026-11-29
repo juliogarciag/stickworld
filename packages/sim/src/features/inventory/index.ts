@@ -33,8 +33,9 @@ export const inventoryFeature: Feature = {
  * True when `'inventory/select'` for `slot` would take another item in the stick man's hand: it is
  * the number of a slot that holds an item and is not the selected one, and the stick man is neither
  * struck down, when it takes no commands, nor has its hands full, when its items are put away and
- * the selected slot stays the selected one until its hands are free. An empty slot is not selected, and the selected one
- * stays selected when it is asked for again: there is no use for an empty hand.
+ * the selected slot stays the selected one until its hands are free. An empty slot is not
+ * selected, and the selected one stays selected when it is asked for again: there is no use for an
+ * empty hand.
  */
 export function canSelectSlot(sim: Sim, slot: number): boolean {
   const inventory = sim.getStateOf(inventorySlice);

@@ -45,8 +45,8 @@ export interface AirplaneView {
 }
 
 /**
- * The airplane in the world, or undefined while there is none: it is an item in the stick man's
- * slot, or lost, or not made yet.
+ * The airplane, or undefined while there is none: it is lost, or not made yet. It is never an
+ * item in a slot (ADR 0013).
  */
 export function getAirplane(handle: SimHandle): AirplaneView | undefined {
   if (!(handle instanceof Sim)) {
@@ -92,7 +92,7 @@ export function getSteeringAsked(handle: SimHandle): SteerDirection {
 /**
  * What the stick man is told about the airplane the stick man has before the stick man has flown
  * it, for a view that says so beside the keys: `takeToEdge` until it sits on an edge, then
- * `createSimReadyToBoard` while it sits there, where the key boards it.
+ * `readyToBoard` while it sits there, where the key boards it.
  */
 export type FlyingHint = 'takeToEdge' | 'readyToBoard';
 

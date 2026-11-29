@@ -1,18 +1,24 @@
 import type { Feature } from '../../core/feature';
 import type { Sim } from '../../core/sim';
+import { hasAirplane, putNewAirplaneOverHead } from '../airplane';
+import { AIRPLANE_DEF_ID } from '../airplane/defs';
+import { giveItem } from '../inventory/give';
 import { getItemInHand, isHoldingItem, replaceSelectedItem } from '../inventory/held';
 import { getRecipeDef, type RecipeDef } from './defs';
 import { chosenRecipeSlice, knownRecipesSlice } from './state';
 
 /**
- * Making one item out of another. Using an item that a recipe the stick man knows is
- * made from makes it: the item turns into another in the same slot, with one
- * press. Recipes are learned (`teachRecipe`), which a letter does; an item the stick man
- * knows no recipe for has no use here. When the item makes more than one recipe the
- * stick man knows (the paper: an airplane, a spear), one of them is the chosen
- * one, which the press makes, and switching the use of the item chooses the
- * next (ADR 0009). A recipe for an item the stick man already holds in its
- * other slot is not made (ADR 0012).
+ * Making something out of an item. Using an item that a recipe the stick man knows is
+ * made from makes it, with one press: an item turns into another in the same slot (the
+ * paper rolled into the spear), and a thing too big for a slot is made in the world,
+ * leaving the slot empty (the paper folded into the airplane, which is over the stick
+ * man's head at once, ADR 0013). Recipes are learned (`teachRecipe`), which a letter
+ * does; an item the stick man knows no recipe for has no use here. When the item makes
+ * more than one recipe the stick man knows (the paper: an airplane, a spear), one of
+ * them is the chosen one, which the press makes, and switching the use of the item
+ * chooses the next (ADR 0009). A recipe is not made while the stick man has what it
+ * makes (`hasRecipeResult`): the spear in its other slot (ADR 0012), an airplane in the
+ * world. The paper is then for the other recipe, or waits in its slot.
  */
 export const craftingFeature: Feature = {
   name: 'crafting',
@@ -41,6 +47,29 @@ export function teachRecipe(sim: Sim, recipeDefId: number): void {
 export function selectRecipe(sim: Sim, recipeDefId: number): void {
   if (sim.getStateOf(knownRecipesSlice).includes(recipeDefId)) {
     sim.setStateOf(chosenRecipeSlice, recipeDefId);
+  }
+}
+
+/**
+ * True while the stick man has what `recipe` makes: the item in one of its slots, or the thing in
+ * the world, wherever it is.
+ */
+export function hasRecipeResult(sim: Sim, recipe: RecipeDef): boolean {
+  const thing = THINGS_MADE_IN_WORLD[recipe.makes];
+  return thing ? thing.isInWorld(sim) : isHoldingItem(sim, recipe.makes);
+}
+
+/**
+ * The stick man has what `recipe` makes, with nothing used up for it: the item in a slot and in
+ * its hand, or the thing in the world where it is made. What a level that starts again does for
+ * the stick man that lost it. Nothing changes while the stick man has it already.
+ */
+export function giveRecipeResult(sim: Sim, recipe: RecipeDef): void {
+  const thing = THINGS_MADE_IN_WORLD[recipe.makes];
+  if (thing) {
+    thing.make(sim);
+  } else {
+    giveItem(sim, recipe.makes);
   }
 }
 
@@ -89,7 +118,15 @@ export function getCraftingUse(sim: Sim) {
   const next = findRecipeToSwitchTo(sim);
   return {
     means: 'craft' as const,
-    perform: () => void replaceSelectedItem(sim, recipe.makes),
+    perform: () => {
+      const thing = THINGS_MADE_IN_WORLD[recipe.makes];
+      // An item takes the place of the one it is made from. A thing of the world leaves the slot
+      // empty, and the other item the stick man holds, if any, is the selected one.
+      const isUsedUp = replaceSelectedItem(sim, thing ? null : recipe.makes);
+      if (isUsedUp) {
+        thing?.make(sim);
+      }
+    },
     switchUse: next ? () => sim.setStateOf(chosenRecipeSlice, next.id) : undefined,
   };
 }
@@ -97,9 +134,19 @@ export function getCraftingUse(sim: Sim) {
 // ---- Helpers ----
 
 /**
+ * What a recipe makes that is not an item, by its def id: a thing of the world, made by the
+ * feature whose it is. Whatever is not listed here is an item, made in the slot.
+ */
+const THINGS_MADE_IN_WORLD: Readonly<
+  Record<number, { isInWorld: (sim: Sim) => boolean; make: (sim: Sim) => void } | undefined>
+> = {
+  [AIRPLANE_DEF_ID]: { isInWorld: hasAirplane, make: putNewAirplaneOverHead },
+};
+
+/**
  * The recipes the stick man knows that are made from the item it has in its hand, as it learned
- * them. One that makes an item the stick man holds in another slot is not among them: it makes
- * nothing it already holds, so no two slots hold the same item (ADR 0012).
+ * them. One whose result the stick man has is not among them: it makes nothing it already has, so
+ * no two slots hold the same item (ADR 0012) and there is one airplane at a time (ADR 0013).
  */
 function getRecipesFromHeldItem(sim: Sim): RecipeDef[] {
   const held = getItemInHand(sim);
@@ -107,6 +154,6 @@ function getRecipesFromHeldItem(sim: Sim): RecipeDef[] {
     return [];
   }
   return getKnownRecipes(sim).filter(
-    (known) => known.madeFrom === held && !isHoldingItem(sim, known.makes),
+    (known) => known.madeFrom === held && !hasRecipeResult(sim, known),
   );
 }

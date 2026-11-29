@@ -5,9 +5,9 @@ import { inventorySlice } from './state';
 
 /**
  * What the stick man holds, for the features whose rules depend on it or change it: a
- * recipe turns the item in the selected slot into another, placing an
- * airplane empties the slot. Using an item up like that (`replaceSelectedItem`) is the only way
- * an item leaves a slot (ADR 0012).
+ * recipe turns the item in the selected slot into another, or, folding the paper into the
+ * airplane, which no slot holds, leaves the slot empty. Using an item up like that
+ * (`replaceSelectedItem`) is the only way an item leaves a slot (ADR 0012).
  *
  * What is in a slot is not always in the stick man's hand. With both hands on something else
  * (`arePlayerHandsFull`: the airplane over its head, or the one it sits in) every slot is put
@@ -48,7 +48,8 @@ export function selectItem(sim: Sim, itemDefId: number): boolean {
 
 /**
  * Uses up the item in the selected slot: the item `itemDefId` is there in its place (what a recipe
- * made of it), or for null the slot is empty (the airplane set down), and it says whether it did.
+ * made of it), or for null the slot is empty (the paper folded into the airplane, which is made in
+ * the world), and it says whether it did.
  * A slot left empty is not left selected: the other item the stick man holds is in its hand, or
  * nothing when it holds none. With no slot selected, for an id that is not an item's, or for an
  * item another slot holds already, nothing changes.
